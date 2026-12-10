@@ -36,6 +36,8 @@ export type DocPage = {
   signature?: L
   /** Shown first on the page and used as the card preview. */
   hero?: string
+  /** Components with a `tempo` prop: the hero preview offers Default / Quick. */
+  tempo?: boolean
   blocks: Block[]
 }
 
@@ -68,20 +70,13 @@ export type RegistryItem = {
 
 const liquid = (file: string) => `src/components/liquid-glass/${file}`
 
-export const REGISTRY: RegistryItem[] = [
-  {
-    name: 'liquid-glass',
-    title: 'Liquid Glass (everything)',
-    description: 'GlassButton, GlassActionButton, GlassTabs, GlassBadge, GlassSlideToConfirm, GlassCard, GlassTable, GlassButtonGroup, GlassInput and GlassToaster on one WebGL2 engine. GlassButton, GlassTabs, GlassInput and GlassToaster need @ui-sdk/core and @ui-sdk/react.',
-    entries: [liquid('index.ts')],
-    dependencies: ['@ui-sdk/core'],
-    docs: 'introduction',
-  },
+/** One item per component. The item that installs all of them is built from this list below, so it can never fall behind it. */
+const ITEMS: RegistryItem[] = [
   { name: 'button', title: 'GlassButton', description: 'Press: a clear or tinted glass button that swells under the pointer. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-button.tsx')], dependencies: ['@ui-sdk/core'] },
   {
     name: 'action-button',
     title: 'GlassActionButton',
-    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays.',
+    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included).',
     entries: [liquid('glass-action-button.tsx')],
   },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx')], dependencies: ['@ui-sdk/core'] },
@@ -101,31 +96,25 @@ export const REGISTRY: RegistryItem[] = [
   {
     name: 'table',
     title: 'GlassTable',
-    description: 'Sort: rows of data on one large sheet of glass, with a header, a totals row and column heads that sort when pressed.',
+    description: 'Sort: rows of data on one large sheet of glass, with a header, a totals row and column heads that sort when pressed; thousands of rows keep their frost and scroll smoothly.',
     entries: [liquid('glass-table.tsx')],
   },
   {
     name: 'button-group',
     title: 'GlassButtonGroup',
-    description: 'Share: related actions in one body of glass, side by side or stacked, with separators and text.',
+    description: 'Share: related actions in one body of glass, side by side or stacked, with separators and text; a toolbar with one tab stop and arrow keys between its items. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-button-group.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
-  // The controls below are drawn by their own renderer (controls/glass), which needs `three`; their behaviour is UI SDK's.
-  { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
-  { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
-  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs three, @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
+  // The controls below are drawn by their own renderer (controls/glass), plain WebGL2 like the engine; their behaviour is UI SDK's.
+  { name: 'slider', title: 'RangeSlider', description: 'Slide: a range slider whose glass thumb opens into a wide lens while held. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/RangeSlider.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'switch', title: 'Switch', description: 'Flip: an on/off switch whose knob swells into a clear lens as it crosses the track. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Switch.tsx')], dependencies: ['@ui-sdk/core'] },
+  { name: 'checkbox', title: 'Checkbox', description: 'Tick: a checkbox under a cap of clear glass. Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('controls/Checkbox.tsx')], dependencies: ['@ui-sdk/core'] },  // Behaviour (keyboard, focus, the top layer, ARIA) comes from UI SDK; the glass is the kit's own engine.
   {
     name: 'select',
     title: 'GlassSelect',
     description: 'Stretch: a select whose list swells out of its button as one body of glass, on a neck that stretches and snaps (GlassPopup included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-select.tsx')],
-    dependencies: ['@ui-sdk/core'],
-  },
-  {
-    name: 'input',
-    title: 'GlassInput',
-    description: 'Type: a glass text field with a label above it; type="search" adds a magnifier and a clear button. Needs @ui-sdk/core and @ui-sdk/react.',
-    entries: [liquid('glass-input.tsx')],
     dependencies: ['@ui-sdk/core'],
   },
   {
@@ -150,6 +139,48 @@ export const REGISTRY: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'search',
+    title: 'GlassSearch',
+    description: 'Find: a search field that looks in several layers at once, lets them bud off its end as droplets when it is left empty, and grows down into its results. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-search.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'input',
+    title: 'GlassInput',
+    description: 'Type: a text field of frosted glass whose clear button pinches off its end as a droplet while there is text, and melts back in as the text goes; a value that fails its check shakes it, and its message rises in under it as a pill (GlassInputError). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-input.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'dialog',
+    title: 'GlassDialog',
+    description: 'Rise: a pane of frosted glass that rises over the whole page while the page dims and waits, as a dialog or an alert dialog that asks a question (GlassCard and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-dialog.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'accordion',
+    title: 'GlassAccordion',
+    description: 'Expand: a list of glass pills that each expand into a card while the others make room, with up, down and close buttons; or, as tiles, a block that parts to let one open. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-accordion.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'toast',
+    title: 'GlassToaster',
+    description: 'Arrive: toasts of frosted glass that the page leans in towards as they arrive, piled up behind the newest, opened by a press into a list with a header that shows less or clears it, and swiped away (the page\'s gather and GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-toast.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
+    name: 'date-reel',
+    title: 'GlassDateReel',
+    description: 'Spin: a date and time picker of wheels that glide on when flicked and land on an entry, each wheel a segment of UI SDK\'s Date Input, so the keyboard, typing and the form are its. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-date-reel.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'date-picker',
     title: 'GlassDatePicker',
     description: 'Circle: a date field to type into, whose calendar swells out of the whole field as one body of glass; the value is a plain YYYY-MM-DD date (GlassPopup included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -157,12 +188,24 @@ export const REGISTRY: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
-    name: 'toast',
-    title: 'GlassToaster',
-    description: 'Rise: a short message on frosted glass after an action, which stays a moment and goes; several gather into a stack. Plain, error and loading forms, one action. Needs @ui-sdk/core and @ui-sdk/react.',
-    entries: [liquid('glass-toast.tsx')],
-    dependencies: ['@ui-sdk/core'],
+    name: 'sweep',
+    title: 'sweepPage',
+    description: 'Turn: a page that turns behind a wave of colour that bends and blurs it as it crosses the screen, from the side you choose and in your colours, while the page leans in towards where the wave will come from and is struck as it leaves (the page\'s gather and the wave\'s two files included). No packages.',
+    entries: [liquid('glass-sweep.ts')],
   },
+]
+
+export const REGISTRY: RegistryItem[] = [
+  {
+    name: 'liquid-glass',
+    title: 'Liquid Glass (everything)',
+    description: 'Every component of the kit and its building blocks, in `components/liquid-glass/`. Needs @ui-sdk/core and @ui-sdk/react.',
+    // The index, and every file a component's own item installs: the controls and the components imported from their own file are not in the index.
+    entries: [liquid('index.ts'), ...ITEMS.flatMap((item) => item.entries)],
+    dependencies: ['@ui-sdk/core'],
+    docs: 'introduction',
+  },
+  ...ITEMS,
 ]
 
 // ── Pages ───────────────────────────────────────────────────────────────────
@@ -193,7 +236,7 @@ export const PAGES: DocPage[] = [
       {
         type: 'list',
         items: [
-          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files; only Slider, Switch and Checkbox keep a renderer of their own, built on three.js. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında; yalnızca Slider, Switch ve Checkbox three.js üzerine kurulu kendi çizicisini kullanır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
+          t('**One engine.** One WebGL2 context draws every glass surface on the page, in plain TypeScript files with no graphics library; only Slider, Switch and Checkbox keep a renderer of their own, a second context in the same plain WebGL2. Where a component needs behaviour (keyboard, focus, forms, ARIA), it comes from UI SDK.', '**Tek motor.** Sayfadaki cam yüzeyleri tek bir WebGL2 bağlamı çizer, düz TypeScript dosyalarında, grafik kütüphanesi olmadan; yalnızca Slider, Switch ve Checkbox kendi çizicisini kullanır, o da aynı düz WebGL2 ile ikinci bir bağlamdır. Bir bileşenin davranışa (klavye, odak, formlar, ARIA) ihtiyacı varsa, o UI SDK\'dan gelir.'),
           t('**Your DOM.** The glass is a canvas behind your own elements, so any router, any styling and your own markup keep working.', '**Senin DOM\'un.** Cam, senin öğelerinin arkasındaki bir tuvaldir; her router, her stil ve kendi işaretlemen çalışmaya devam eder.'),
           t('**Free at rest.** The render loop runs only while a spring moves and stops completely when nothing does.', '**Dururken bedava.** Çizim döngüsü yalnız bir yay hareket ederken çalışır, hiçbir şey kıpırdamıyorsa tamamen durur.'),
         ],
@@ -276,6 +319,231 @@ export function Hero() {
     ],
   },
   {
+    slug: 'layout',
+    group: 'start',
+    title: t('Building a screen', 'Ekran kurmak'),
+    description: t(
+      'The rules for a whole screen of glass: where it goes, one height per row, icons, gaps, and a list to check before you finish.',
+      'Camdan bütün bir ekranın kuralları: nereye konur, her satıra tek boy, ikonlar, boşluklar ve bitirmeden önce bakılacak bir liste.',
+    ),
+    blocks: [
+      {
+        type: 'p',
+        text: t(
+          'Each component page shows one glass on its own. A real screen (an editor, a dashboard, a settings page) holds many at once, and the layout is yours: panels, grid and spacing are your own plain markup. The heights and the 8 px between glass buttons are the kit\'s and always hold. The gaps are starting points: where your project has a spacing scale, use its tokens.',
+          'Her bileşen sayfası tek bir camı tek başına gösterir. Gerçek bir ekranda (bir editör, bir pano, bir ayarlar sayfası) aynı anda pek çoğu durur ve yerleşim senindir: paneller, ızgara ve boşluklar kendi düz işaretlemen. Boylar ve cam butonlar arasındaki 8 px kitindir, her zaman geçerlidir. Boşluklar başlangıç değeridir: projenin bir boşluk ölçeği varsa onun değerlerini kullan.',
+        ),
+      },
+      h('Glass on the controls, plain panels', 'Cam kontrollerde, paneller düz'),
+      {
+        type: 'p',
+        text: t(
+          'Buttons, a toolbar, tabs, a slider and a menu are glass. The panels that hold them (a sidebar, an inspector, a timeline) are plain elements with your own background and border. `GlassCard` is a small card of content over colour or motion, never a layout box. Keep `GlassActionButton` to one per screen, for the action the screen exists for.',
+          'Butonlar, araç çubuğu, sekmeler, kaydırıcı ve menü camdır. Onları taşıyan paneller (kenar çubuğu, denetçi, zaman çizelgesi) kendi arka planı ve kenarlığı olan düz öğelerdir. `GlassCard` renk ya da hareket üstünde duran küçük bir içerik kartıdır, asla yerleşim kutusu değil. `GlassActionButton` ekranda bir tane olsun: ekranın var olma sebebi olan eylem için.',
+        ),
+      },
+      h('Give clear glass something to bend', 'Berrak cama bükecek bir şey ver'),
+      {
+        type: 'p',
+        text: t(
+          'Clear glass shows what is behind it: colour, an image, text, shapes. Over a flat, empty panel it reads as a grey pill; there, use `material="tinted"` with a `bg-*` class. The backdrop is painted from your DOM: background colours, linear and radial gradients, images, text and inline SVG. The glass does not see shadows, `::before`/`::after`, conic gradients, masks, rotation or CSS filters.',
+          'Berrak cam arkasındakini gösterir: renk, görsel, yazı, şekiller. Düz, boş bir panelin üstünde gri bir hap gibi okunur; orada `material="tinted"` ile bir `bg-*` sınıfı kullan. Zemin senin DOM\'undan boyanır: arka plan renkleri, doğrusal ve dairesel gradyanlar, görseller, yazı ve satır içi SVG. Cam gölgeleri, `::before`/`::after` öğelerini, konik gradyanları, maskeleri, döndürmeyi ve CSS filtrelerini görmez.',
+        ),
+      },
+      h('One height per row', 'Her satıra tek boy'),
+      {
+        type: 'p',
+        text: t(
+          'A row of controls is 40 or 48 px tall, and everything in it takes the `size` that gives that height. Set density with `size`, never by scaling or by overriding the height.',
+          'Bir kontrol satırı 40 ya da 48 px boyundadır ve içindeki her şey o boyu veren `size`\'ı alır. Sıklığı `size` ile kur; ölçekleyerek ya da yüksekliği ezerek değil.',
+        ),
+      },
+      {
+        type: 'list',
+        items: [
+          t(
+            'A 40 px row: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` and `GlassTabs` at `md` (their default), `GlassSlideToConfirm` at `sm`.',
+            '40 px\'lik satır: `GlassButton`, `GlassActionButton`, `GlassButtonGroup` ve `GlassTabs` `md` boyda (varsayılanları), `GlassSlideToConfirm` `sm` boyda.',
+          ),
+          t(
+            'A 48 px row: the same four at `lg`, `GlassSlideToConfirm` at `md`, and `GlassSelect` and `GlassSearch`, which are 48 px and take no `size`. A row that holds a select or a search is a 48 px row.',
+            '48 px\'lik satır: aynı dördü `lg` boyda, `GlassSlideToConfirm` `md` boyda, bir de 48 px olan ve `size` almayan `GlassSelect` ile `GlassSearch`. İçinde select ya da arama olan satır 48 px\'lik satırdır.',
+          ),
+          t(
+            'A compact 32 px row: `GlassButton`, `GlassActionButton` and `GlassButtonGroup` at `sm`. `GlassTabs` at `sm` is 36 px.',
+            'Sıkışık, 32 px\'lik satır: `GlassButton`, `GlassActionButton` ve `GlassButtonGroup` `sm` boyda. `GlassTabs` `sm` boyda 36 px\'tir.',
+          ),
+          t(
+            '`Switch` (22, 28, 36 px) and `Checkbox` (18, 22, 28 px) sit centred in the row. `RangeSlider` and `GlassSlideToConfirm` fill the width of their container; `GlassSelect` is 256 px wide unless `className` gives it a width (`w-full`), and `GlassSearch` takes its width from `className`.',
+            '`Switch` (22, 28, 36 px) ve `Checkbox` (18, 22, 28 px) satırın ortasında durur. `RangeSlider` ve `GlassSlideToConfirm` kabının genişliğini doldurur; `GlassSelect`, `className` bir genişlik vermedikçe (`w-full`) 256 px enindedir, `GlassSearch` enini `className`\'den alır.',
+          ),
+        ],
+      },
+      h('Icons for actions, words for choices', 'Eylemlere ikon, seçimlere kelime'),
+      {
+        type: 'p',
+        text: t(
+          'The kit ships no icons: install an icon set before you build a toolbar. The examples use Hugeicons (`@hugeicons/react` with `@hugeicons/core-free-icons`), written `<HugeiconsIcon icon={PlayIcon} />`; any set of inline SVG icons works. Transport and editing actions (play, skip, undo, redo, split, zoom) are icons, each with an `aria-label`. Choices the user reads (tabs, options, the main call to action) stay words. `GlassButton` takes its icon as `icon`; an icon alone is `className="w-10 !px-0"` at `md`. The component sizes the icon: never set its size.',
+          'Kit ikon getirmez: araç çubuğu kurmadan önce bir ikon seti kur. Örnekler Hugeicons kullanır (`@hugeicons/react` ile `@hugeicons/core-free-icons`), `<HugeiconsIcon icon={PlayIcon} />` diye yazılır; satır içi SVG olan her set çalışır. Oynatma ve düzenleme eylemleri (oynat, atla, geri al, yinele, böl, yakınlaştır) ikondur ve her biri bir `aria-label` taşır. Kullanıcının okuduğu seçimler (sekmeler, seçenekler, ana eylem) kelime kalır. `GlassButton` ikonunu `icon` ile alır; tek başına ikon `md` boyda `className="w-10 !px-0"` olur. İkonun boyunu bileşen kurar: asla kendin verme.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'toolbar.tsx',
+        code: `import { HugeiconsIcon } from '@hugeicons/react'
+import { PlayIcon, Redo02Icon, ScissorsIcon, SkipBackIcon, SkipForwardIcon, Undo02Icon } from '@hugeicons/core-free-icons'
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
+
+// Good: one 40 px row. Actions that belong together share a group, icons carry the
+// actions, the action that cannot run is disabled, and one tinted button is the main action.
+export function Toolbar() {
+  return (
+    <header className="flex h-14 items-center gap-2 px-4">
+      <span className="text-sm font-semibold">Untitled project</span>
+      <GlassButtonGroup aria-label="Transport" className="mx-auto">
+        <GlassButtonGroupItem aria-label="Back 2 seconds"><HugeiconsIcon icon={SkipBackIcon} /></GlassButtonGroupItem>
+        <GlassButtonGroupItem aria-label="Play"><HugeiconsIcon icon={PlayIcon} /></GlassButtonGroupItem>
+        <GlassButtonGroupItem aria-label="Forward 2 seconds"><HugeiconsIcon icon={SkipForwardIcon} /></GlassButtonGroupItem>
+      </GlassButtonGroup>
+      <GlassButtonGroup aria-label="Edit">
+        <GlassButtonGroupItem aria-label="Undo"><HugeiconsIcon icon={Undo02Icon} /></GlassButtonGroupItem>
+        <GlassButtonGroupItem aria-label="Redo" disabled><HugeiconsIcon icon={Redo02Icon} /></GlassButtonGroupItem>
+        <GlassButtonGroupSeparator />
+        <GlassButtonGroupItem aria-label="Split"><HugeiconsIcon icon={ScissorsIcon} /></GlassButtonGroupItem>
+      </GlassButtonGroup>
+      <GlassButton material="tinted" className="bg-blue-600 text-white">Export</GlassButton>
+    </header>
+  )
+}`,
+      },
+      {
+        type: 'code',
+        title: 'toolbar.tsx',
+        code: `// Bad: words where icons belong, three heights in one row, buttons 4 px apart (they melt),
+// a button faded by hand, a badge holding a sentence and an empty strip in the middle.
+<header className="flex items-center gap-1 px-2">
+  <GlassBadge>draft · saved</GlassBadge>
+  <div className="flex-1" />
+  <GlassButton size="sm">Undo</GlassButton>
+  <GlassButton size="lg">Redo</GlassButton>
+  <GlassButton className="opacity-40">Split</GlassButton>
+</header>`,
+      },
+      h('Group with space, on one scale', 'Boşlukla grupla, tek ölçekte'),
+      {
+        type: 'list',
+        items: [
+          t(
+            'Without a scale of your own, start here: 8 px between the controls of a row, 12 px between rows, 16 px of padding inside a panel, 12 px between panels. The gap between two groups is at least twice the gap inside one.',
+            'Kendi ölçeğin yoksa buradan başla: bir satırın kontrolleri arasında 8 px, satırlar arasında 12 px, panelin içinde 16 px dolgu, paneller arasında 12 px. İki grup arasındaki boşluk, grubun içindekinin en az iki katıdır.',
+          ),
+          t(
+            'Two glass buttons closer than 6 px begin to melt into one body. Keep separate buttons 8 px or more apart, whatever your scale says; actions that belong together go into one `GlassButtonGroup` instead of standing side by side.',
+            'Aralarında 6 px\'ten az kalan iki cam buton tek gövdede erimeye başlar. Ölçeğin ne derse desin ayrı butonları 8 px ya da daha uzak tut; birbirine ait eylemler yan yana durmak yerine tek bir `GlassButtonGroup` içine girer.',
+          ),
+          t(
+            'Every label, value and control of a panel sits on the panel\'s two edges: the label on the leading edge, the value on the trailing one. A control that floats between them looks misplaced.',
+            'Bir panelin her etiketi, değeri ve kontrolü panelin iki kenarına oturur: etiket baştaki kenara, değer sondakine. İkisinin arasında yüzen kontrol yanlış yerde durur gibi görünür.',
+          ),
+        ],
+      },
+      h('Fill the screen', 'Ekranı doldur'),
+      {
+        type: 'p',
+        text: t(
+          'The columns stretch to the bottom and each scrolls inside itself; a panel that ends where its content ends leaves a hole under it. A bar across the top is full: the name at one end, the actions at the other and the screen\'s main control between them.',
+          'Sütunlar en alta kadar uzar ve her biri kendi içinde kayar; içeriğinin bittiği yerde biten panel altında bir boşluk bırakır. Üstteki çubuk doludur: bir ucunda ad, öbür ucunda eylemler, ikisinin arasında ekranın ana kontrolü.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'editor.tsx',
+        code: `// Good: the page is as tall as the viewport, the row under the bar takes what is left
+// (minmax(0, 1fr), so a long list scrolls instead of pushing the page) and every panel scrolls inside itself.
+<div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
+  <Toolbar />
+  <main className="grid min-h-0 grid-cols-[280px_minmax(0,1fr)_320px] gap-3 p-3">
+    <aside className="min-h-0 overflow-auto rounded-2xl border border-white/10 bg-white/5 p-4">{/* media */}</aside>
+    <section className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-3">{/* preview, timeline */}</section>
+    <aside className="min-h-0 overflow-auto rounded-2xl border border-white/10 bg-white/5 p-4">{/* inspector */}</aside>
+  </main>
+</div>`,
+      },
+      h('One word in a badge', 'Rozete tek kelime'),
+      {
+        type: 'p',
+        text: t(
+          '`GlassBadge` is 22 by 64 px and its text flows through the glass, over and over. It is made for one short word that fits the glass whole ("New", "Beta": about six letters). Anything longer is never seen in one piece: a status with more to say ("Draft · saved") is a plain element of your own.',
+          '`GlassBadge` 22\'ye 64 px\'tir ve yazısı camın içinden durmadan akar. Cama bütün olarak sığan tek, kısa bir kelime içindir ("Yeni", "Beta": altı harf kadar). Daha uzunu hiçbir an tek parça görünmez: söyleyecek daha çok şeyi olan durum ("Taslak · kaydedildi") senin kendi düz öğendir.',
+        ),
+      },
+      h('Pick what opens by what it holds', 'Açılanı, taşıdığına göre seç'),
+      {
+        type: 'list',
+        items: [
+          t('A value of a form field, one among several (a blend mode, a role): `GlassSelect`.', 'Bir form alanının değeri, birkaçından biri (bir karışım modu, bir rol): `GlassSelect`.'),
+          t('A few plain actions out of a button, or out of the three dots of a `GlassButtonGroup`: `GlassDropdownMenu`.', 'Bir butondan ya da bir `GlassButtonGroup`\'un üç noktasından çıkan birkaç düz eylem: `GlassDropdownMenu`.'),
+          t('Checkbox or radio items, groups, shortcuts, submenus, or a menu that must open on a set side: `GlassMenu`.', 'Onay ya da radyo öğeleri, gruplar, kısayollar, alt menüler ya da belli bir yöne açılması gereken menü: `GlassMenu`.'),
+          t('A little more about one control, with the page still usable around it: `GlassPopover`.', 'Tek bir kontrol hakkında biraz daha fazlası, çevresindeki sayfa kullanılır kalırken: `GlassPopover`.'),
+          t('A task the whole page waits for: `GlassDialog`.', 'Bütün sayfanın beklediği bir iş: `GlassDialog`.'),
+        ],
+      },
+      h('Before you finish', 'Bitirmeden önce'),
+      {
+        type: 'p',
+        text: t(
+          'Look for each of these in what you built. Each is a mistake a first draft of a screen makes, with its fix.',
+          'Kurduğun şeyde bunların her birini ara. Her biri bir ekranın ilk taslağında yapılan bir hata ve düzeltmesi.',
+        ),
+      },
+      {
+        type: 'list',
+        items: [
+          t(
+            'A word on a transport or editing action (`>Undo<`, `>Play<`, `>+2s<`) → an icon with an `aria-label`.',
+            'Oynatma ya da düzenleme eyleminde kelime (`>Undo<`, `>Play<`, `>+2s<`) → `aria-label` taşıyan bir ikon.',
+          ),
+          t(
+            'Two values of `size` in one row, or `h-*` and `scale-*` on a glass control → one `size` for the row: 40 or 48 px.',
+            'Aynı satırda iki ayrı `size` ya da cam bir kontrolde `h-*` ve `scale-*` → satıra tek `size`: 40 ya da 48 px.',
+          ),
+          t(
+            '`gap-1` or `gap-0.5` between `GlassButton`s → `gap-2` or more, or one `GlassButtonGroup`.',
+            '`GlassButton`\'lar arasında `gap-1` ya da `gap-0.5` → `gap-2` ya da fazlası, ya da tek bir `GlassButtonGroup`.',
+          ),
+          t(
+            '`GlassBadge` with a space or more than about six letters in it → a plain element.',
+            'İçinde boşluk ya da altı harften fazlası olan `GlassBadge` → düz bir öğe.',
+          ),
+          t(
+            '`opacity-*` on a button that cannot be used → `disabled`.',
+            'Kullanılamayan butonda `opacity-*` → `disabled`.',
+          ),
+          t(
+            '`GlassCard` around a sidebar, an inspector or the whole page → a plain panel.',
+            'Kenar çubuğunu, denetçiyi ya da bütün sayfayı saran `GlassCard` → düz bir panel.',
+          ),
+          t(
+            'Clear glass over a panel of one flat colour → `material="tinted"` and a `bg-*` class.',
+            'Tek düz renkli bir panelin üstünde berrak cam → `material="tinted"` ve bir `bg-*` sınıfı.',
+          ),
+          t(
+            'A panel shorter than its column, or `1fr` beside a long list → `min-h-0` on the panel, `minmax(0, 1fr)` on the track, the scrolling inside the panel.',
+            'Sütunundan kısa bir panel ya da uzun bir listenin yanında `1fr` → panelde `min-h-0`, izde `minmax(0, 1fr)`, kaydırma panelin içinde.',
+          ),
+          t(
+            'A `flex-1` spacer with nothing in it across the top bar → the screen\'s main control goes there, or the bar closes up.',
+            'Üst çubukta içi boş bir `flex-1` ara parçası → oraya ekranın ana kontrolü gelir ya da çubuk toplanır.',
+          ),
+          t(
+            'A `GlassSelect` and a `md` button in one row → the row is 48 px: the button takes `lg`.',
+            'Aynı satırda bir `GlassSelect` ve `md` bir buton → satır 48 px\'tir: buton `lg` alır.',
+          ),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'ai',
     group: 'start',
     title: t('For AI agents', 'Yapay zekâ ajanları için'),
@@ -305,8 +573,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The skill teaches an agent which component fits which need, the install command, the props, and the rule that matters most: copy the files verbatim and customise only through props and classes.',
-          'Skill, ajana hangi bileşenin hangi ihtiyaca uyduğunu, kurulum komutunu, prop\'ları ve en önemli kuralı öğretir: dosyaları birebir kopyala, yalnız prop ve sınıflarla özelleştir.',
+          'The skill teaches an agent which component fits which need, the install command, the props, and the rule that matters most: copy the files verbatim and customise only through props and classes. From an example it takes how a component is called; the example\'s text, data and links are placeholders it replaces with yours.',
+          'Skill, ajana hangi bileşenin hangi ihtiyaca uyduğunu, kurulum komutunu, prop\'ları ve en önemli kuralı öğretir: dosyaları birebir kopyala, yalnız prop ve sınıflarla özelleştir. Bir örnekten bileşenin nasıl çağrıldığını alır; örneğin metni, verisi ve bağlantıları yer tutucudur, onları seninkilerle değiştirir.',
         ),
       },
       h('A prompt that works', 'İşe yarayan bir istem'),
@@ -314,7 +582,7 @@ export function Hero() {
         type: 'code',
         title: 'prompt',
         code: `Add a glass "Deploy" button that shows Deploying… then Deployed ✓.
-Use Liquid Glass UI (https://onemorethink.dev/llms.txt):
+Use Liquid Glass UI (https://liquidglass.onemorethink.dev/llms.txt):
 install it with the shadcn CLI, use its GlassActionButton as documented,
 and do not modify the files in components/liquid-glass/.`,
       },
@@ -372,8 +640,8 @@ and do not modify the files in components/liquid-glass/.`,
       {
         type: 'p',
         text: t(
-          'One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` at 0 and 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.',
-          'Her prop için bir satır, değerleri yan yana: `material` (berrak cam ve üç renkte renkli cam), düz renk üstünde 0 ve 1 değerleriyle `tint`, dört `size`, `iconPosition` ile `icon` ve `pull`. Bir satırdaki butonlar arasında 10 px var: birini basılı tutup komşusuna doğru çek, ikisi tek gövdede kaynaşır.',
+          'One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` in five steps from 0 to 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.',
+          'Her prop için bir satır, değerleri yan yana: `material` (berrak cam ve üç renkte renkli cam), düz renk üstünde 0\'dan 1\'e beş adımda `tint`, dört `size`, `iconPosition` ile `icon` ve `pull`. Bir satırdaki butonlar arasında 10 px var: birini basılı tutup komşusuna doğru çek, ikisi tek gövdede kaynaşır.',
         ),
       },
       { type: 'demo', id: 'glass-button-tinted', title: t('Tinted colours and sizes', 'Renkli cam ve boyutlar') },
@@ -430,13 +698,15 @@ and do not modify the files in components/liquid-glass/.`,
           'Birbirine yaklaşan iki buton, iki damla sıvı gibi tek gövdede kaynaşır: yukarıdaki yuvarlak butonu geniş olana doğru çek. Erime girince birbirine bakan kenarlar dışa doğru uzanır, daha da yaklaşınca aralarında bir köprü oluşur, ayrılırken köprü incelip kopar. Aradaki boşluk 6 px\'in altına inince kaynaşmaya başlarlar, bunun yarısının altında birleşirler (`engine.ts` içinde `COHESION`). Birleşince birini basılı tut, ışığının bir kısmı ötekine de akar. Kitin her butonu bunu yapar, Action Button ve Button Group da; kart, menü ya da mercek asla kaynaşmaz.',
         ),
       },
+            { type: 'note', text: t('Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: kitin iki hızı var, Varsayılan ve Hızlı. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButton` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends the page; tinted uses the background colour.', 'Clear sayfayı büker; tinted arka plan rengini kullanır.') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Height 32, 40, 48 or 64 px.', 'Yükseklik 32, 40, 48 ya da 64 px.') },
-          { name: 'icon', type: 'ReactNode', description: t('An icon element (e.g. a lucide-react icon).', 'Bir ikon öğesi (ör. lucide-react ikonu).') },
+          { name: 'icon', type: 'ReactNode', description: t('An icon element (e.g. a Hugeicons icon).', 'Bir ikon öğesi (ör. Hugeicons ikonu).') },
           { name: 'iconPosition', type: "'start' | 'end'", default: "'end'", description: t('Which side the icon sits on.', 'İkonun hangi tarafta durduğu.') },
           { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1).', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1).') },
           { name: 'asChild', type: 'boolean', default: 'false', description: t('Put the glass on the single child element instead of a `<button>`.', 'Camı `<button>` yerine tek çocuk öğeye koy.') },
@@ -504,8 +774,8 @@ and do not modify the files in components/liquid-glass/.`,
           t('**Idle.** The arrow floats apart from the body as a separate glass droplet.', '**Boşta.** Ok, gövdeden ayrı bir cam damlası olarak durur.'),
           t('**Press.** The droplet stretches back on a gooey bridge and melts into the body.', '**Bas.** Damla yapışkan bir köprüyle geri uzanır ve gövdeye karışır.'),
           t('**Pending.** One body; the label morphs to `pendingLabel` and a spinner turns where the arrow was, until the promise from `onAction` settles.', '**Bekleme.** Tek gövde; etiket `pendingLabel`\'a dönüşür ve okun yerinde bir döner simge, `onAction`\'ın döndürdüğü söz sonuçlanana dek döner.'),
-          t('**Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.', '**Başarı.** Hâlâ tek gövde: `successLabel` ve kendini çizen bir onay işareti. O anda cam, aynı anda hem üstüne gelinmiş hem basılmış gibi şişer; etiketi ve onay işaretini de kendisiyle birlikte esnetir, etiket yerine geldikten bir an sonra da bırakır. `resetAfter` vermezsen öyle kalır.'),
-          t('**Error.** If `onAction` throws, the droplet splits off again and `onActionError` gets the error.', '**Hata.** `onAction` hata fırlatırsa damla yeniden ayrılır ve hata `onActionError`\'a gider.'),
+          t('**Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, lights up from its middle as a press lights it, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.', '**Başarı.** Hâlâ tek gövde: `successLabel` ve kendini çizen bir onay işareti. O anda cam, aynı anda hem üstüne gelinmiş hem basılmış gibi şişer, bir basışın yaktığı gibi ortasından ışır; etiketi ve onay işaretini de kendisiyle birlikte esnetir, etiket yerine geldikten bir an sonra da bırakır. `resetAfter` vermezsen öyle kalır.'),
+          t('**Error.** If `onAction` throws, the droplet splits off again, `errorLabel` takes the label\'s place until the next press and `onActionError` gets the error.', '**Hata.** `onAction` hata fırlatırsa damla yeniden ayrılır, bir sonraki basışa dek etiketin yerini `errorLabel` alır ve hata `onActionError`\'a gider.'),
           t('**Start over.** Change `resetKey` and the droplet splits off again from any state. Don\'t remount the button with `key`: that snaps it back.', '**Baştan başla.** `resetKey`\'i değiştirince damla her durumdan yeniden ayrılır. Butonu `key` ile baştan kurma: o zaman birden atlar.'),
         ],
       },
@@ -518,6 +788,37 @@ and do not modify the files in components/liquid-glass/.`,
           '`resetAfter={2400}` ile damla, başarıdan 2,4 saniye sonra yeniden ayrılır ve bir sonraki basışa hazır olur. `icon` ile herhangi bir ikon damla olabilir; döner simge ve onay işareti hazır gelir.',
         ),
       },
+      h('An action that turns the page', 'Sayfayı çeviren bir eylem'),
+      {
+        type: 'p',
+        text: t(
+          'Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the wave will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a wave of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it, as a ring opening from under the button (`from: \'center\'`) in four blues of its own (`colors`): press Deploy.',
+          'Bazı eylemler ekrandaki her şeyi değiştirir: Yayınla, Öde, Giriş yap. O tek butona `sweep` ver. Eylem sürdükçe sayfa dalganın geleceği yere doğru (`from` başka bir şey demedikçe ekranın üstüne doğru) içe bükülür, buton da bu sırada `pendingLabel`\'ını ve döner simgesini gösterir; eylem başarıyla bitince sayfa bir vuruşla daha da içe oturur, ekrandan bir renk dalgası geçer ve onun ardında başarı yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu sayfanın başındaki butonda var; butonun altından açılan bir halka olarak (`from: \'center\'`) ve kendi dört mavisiyle (`colors`): Deploy\'a bas.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'publish.tsx',
+        code: `<GlassActionButton
+  pendingLabel="Publishing"
+  successLabel="Published"
+  onAction={publish}                                   // what the page waits on
+  sweep={{
+    change: () => router.push('/published'),           // what turns the page
+    from: 'top',                                       // or bottom, left, right, center
+    colors: ['#cb30e0', '#ff2d55', '#ff8d28', '#ffcc00'],
+  }}
+>
+  Publish
+</GlassActionButton>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onAction` is the work the page waits on, and `sweep.change` is what turns the page, a navigation or a state update (flushed for you). `from` and `colors` are Sweep\'s own, and default to `SWEEP`\'s; `sweep` alone, with no `change`, sends the band across the page as it is. The page is given a second and a half to lean in however soon the action is done, so keep `sweep` for an action worth that wait. An action that fails lets the page go without turning it. Where no sweep can play (reduced motion, no WebGL, no view transitions) the button behaves as it does without `sweep`, and `change` is still called. It is the same motion as glimm\'s Publish demo (glimm.dev, MIT), from which Sweep is ported.',
+          'Bu, butondan çağrılan Sweep\'tir (`glass-sweep.ts` içindeki `sweepPage`): `onAction` sayfanın beklediği iştir, `sweep.change` de sayfayı çeviren şeydir; bir gezinme ya da bir durum güncellemesi (senin yerine hemen işlenir). `from` ve `colors` Sweep\'in kendi seçenekleridir, varsayılanları `SWEEP`\'ten gelir; `change` vermeden yalnızca `sweep` yazarsan bant sayfanın üstünden olduğu gibi geçer. Eylem ne kadar çabuk biterse bitsin sayfaya bükülmesi için bir buçuk saniye verilir; bu yüzden `sweep`\'i o bekleyişe değen bir eyleme sakla. Başarısız olan bir eylem sayfayı çevirmeden bırakır. Dönüşün oynayamadığı yerde (hareketi azalt açıkken, WebGL ya da görünüm geçişi yokken) buton `sweep` yokmuş gibi davranır ve `change` yine çağrılır. Hareket, Sweep\'in taşındığı glimm\'in Publish demosundaki hareketle aynıdır (glimm.dev, MIT).',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -527,9 +828,19 @@ and do not modify the files in components/liquid-glass/.`,
           { name: 'onActionError', type: '(error) => void', description: t('Called when `onAction` throws; the button returns to idle.', '`onAction` hata fırlatınca çağrılır; buton boşta durumuna döner.') },
           { name: 'pendingLabel', type: 'ReactNode', default: 'children', description: t('Label while `onAction` runs.', '`onAction` çalışırken etiket.') },
           { name: 'successLabel', type: 'ReactNode', default: 'children', description: t('Label after it succeeds.', 'Başarıdan sonraki etiket.') },
+          { name: 'errorLabel', type: 'ReactNode', default: 'children', description: t('Replaces the idle label after a failure, until the next press. Say what went wrong and that a press tries again.', 'Bir hatadan sonra, bir sonraki basışa dek boştaki etiketin yerini alır. Neyin olmadığını ve bir basışın yeniden denediğini söylesin.') },
           { name: 'resetAfter', type: 'number', default: '0', description: t('Milliseconds before splitting off again after a success. `0` stays merged.', 'Başarıdan sonra yeniden ayrılmadan önceki milisaniye. `0` birleşik kalır.') },
           { name: 'resetKey', type: 'unknown', description: t('Change it to return to idle: the droplet splits off again. A running action\'s result is dropped.', 'Değiştirince buton boşta durumuna döner: damla yeniden ayrılır. Süren eylemin sonucu yok sayılır.') },
           { name: 'icon', type: 'ReactNode', default: 'arrow', description: t('The droplet\'s idle icon.', 'Damlanın boştaki ikonu.') },
+          {
+            name: 'sweep',
+            type: 'boolean | { change?: () => unknown; from?: SweepFrom; colors?: string[] | null; tune?: Partial<typeof SWEEP> }',
+            default: 'false',
+            description: t(
+              'Turns the page on a success: the page leans in towards where the wave will come from while the action runs, then a wave of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep.',
+              'Başarıyla birlikte sayfayı çevirir: eylem sürerken sayfa dalganın geleceği yere doğru içe bükülür, sonra ekrandan bir renk dalgası geçer; başarı ve `change`\'in yaptığı onun ardındadır. `from`, `colors` ve `tune` (yalnız bu çeviriş için `SWEEP` sayıları) Sweep\'teki gibidir.',
+            ),
+          },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height 32, 40 or 48 px.', 'Yükseklik 32, 40 ya da 48 px.') },
           { name: '…rest', type: 'button attributes', description: t('Passed to the `<button>` (not `onClick`: use `onAction`).', '`<button>`\'a aktarılır (`onClick` değil: `onAction` kullan).') },
@@ -542,7 +853,7 @@ and do not modify the files in components/liquid-glass/.`,
           t('A real `<button>`; Enter and Space run the action.', 'Gerçek bir `<button>`; Enter ve Space eylemi çalıştırır.'),
           t('Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.', 'Bekleme `aria-busy` koyar; bekleme ya da bitmiş durum `disabled` yerine `aria-disabled` koyar, böylece odak butonda kalır.'),
           t('A `role="status"` region announces the pending and success labels.', 'Bir `role="status"` bölgesi bekleme ve başarı etiketlerini duyurur.'),
-          t('With reduced motion the droplet and labels switch without animation.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir.'),
+          t('With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir, `sweep` de hiçbir şey oynatmaz: sayfa yalnızca döner.'),
         ],
       },
     ],
@@ -596,11 +907,19 @@ const [view, setView] = useState('week')
       },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-tabs-icons', title: t('With icons', 'İkonlarla') },
+      { type: 'demo', id: 'glass-tabs-vertical', title: t('Vertical', 'Dikey') },
       {
         type: 'p',
         text: t(
-          'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold to open the lens in place; drag and release to choose.',
-          'Seçim değişince vurgu seçeneğinden ayrılır, geçtiği etiketleri büken berrak bir cama dönüşür ve yine düz bir hap olarak oturur. Basılı tutunca mercek yerinde açılır; sürükleyip bırakarak seçersin.',
+          '`orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.',
+          '`orientation="vertical"` bölümleri üst üste dizer ve merceği yukarı aşağı sürüklenecek biçimde döndürür (`ArrowUp` / `ArrowDown` aralarında gezer). `GlassLens` kendi başına `aria-orientation="vertical"` ya da dikey dizilmiş seçenekleri de izler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.',
+          'Seçim değişince vurgu seçeneğinden ayrılır, geçtiği etiketleri büken berrak bir cama dönüşür ve yine düz bir hap olarak oturur. Basılı tutunca cam bastığın yerde açılır: seçili seçenekte mercek yerinde açılır; başka bir seçenekte cam bastığın noktadan büyürken vurgu solar, bırakınca cam oraya oturur. Sürükleyip bırakarak da seçersin.',
         ),
       },
       h('Your own markup', 'Kendi işaretlemen'),
@@ -621,9 +940,12 @@ const [view, setView] = useState('week')
             'Seçili seçenek, `data-glass-highlight` ile işaretli duran vurguyu içerir. Arka plan rengi merceğin rengi, köşeleri merceğin köşeleridir: `rounded-full` hap olarak, `rounded-lg` köşeleri yuvarlatılmış dikdörtgen olarak kayar.',
           ),
           t('Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.', 'Mercek hareket ederken vurguyu gizle: `[[data-glass-moving]_&]:opacity-0`.'),
+          t(
+            'Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.',
+            'Merceğin altındaki etiket, camın biçimine kesilmiş olarak seçili renkte okunur; mercek ondan uzaktayken seçili etikete `[[data-glass-traveling]_&]:…` ile seçili olmayan rengini ver, etiketlere renk geçişi koyma.',
+          ),
         ],
       },
-      { type: 'demo', id: 'glass-tabs-custom', title: t('A billing switch with GlassLens', 'GlassLens ile bir ödeme seçici') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -634,8 +956,10 @@ const [view, setView] = useState('week')
           { name: 'aria-label', type: 'string', description: t('Required: names the group for screen readers.', 'Zorunlu: grubu ekran okuyuculara adlandırır.') },
           { name: 'name', type: 'string', description: t('Submits the selected value under this name with the form around it.', 'Seçili değeri, çevresindeki formla bu adla gönderir.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Segment height 28, 32 or 40 px.', 'Bölüm yüksekliği 28, 32 ya da 40 px.') },
+          { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'highlightClassName', type: 'string', default: "'bg-white dark:bg-neutral-700'", description: t('Classes of the resting pill; its background is the lens colour.', 'Duran hapın sınıfları; arka planı merceğin rengidir.') },
           { name: 'GlassLens value', type: 'string | number | null', description: t('Your own markup: the selected value; any change moves the lens.', 'Kendi işaretlemen: seçili değer; her değişiklik merceği taşır.') },
+          { name: 'GlassLens orientation', type: "'horizontal' | 'vertical'", description: t("Drag axis. Omit to follow `aria-orientation` or the options' layout.", 'Sürükleme ekseni. Verilmezse `aria-orientation` ya da seçeneklerin düzenini izler.') },
           { name: 'GlassLens disabled', type: 'boolean', default: 'false', description: t('No lens; the highlight simply jumps.', 'Mercek yok; vurgu doğrudan yer değiştirir.') },
         ],
       },
@@ -803,9 +1127,10 @@ const [view, setView] = useState('week')
       {
         type: 'list',
         items: [
-          t('**Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track.', '**Boşta.** Topuz başta buzlu beyaz cam olarak durur; yönerge rayın içinde yazar.'),
-          t('**Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill\'s text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed past the end the track stretches like a rubber band; pushed against the start the wall gives a little. The thumb stays round at both.', '**Sürükle.** Topuz berrak cama dönüşür, geçtiği dolguyu ve etiketi büker; oku yerinde kalır ve dolgunun yazı rengini alır. Tutulurken yuvarlak kalır, hız onu gittiği yönde uzatır. Dolgu bir an geriden gelir; topuza, aralarındaki mesafe açıldıkça incelen bir köprüyle bağlıdır. Ray ve dolgu da topuzun çevresinde bir zar gibi şişer. Sonu aşacak kadar itilince ray lastik gibi uzar; başa doğru itilince duvar biraz esner. Topuz iki uçta da yuvarlak kalır.'),
+          t('**Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).', '**Boşta.** Topuz başta buzlu beyaz cam olarak durur; yönerge rayın içinde soluk yazar ve üzerinden sürekli bir ışık bandı geçer (`shimmer`).'),
+          t('**Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill\'s text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.', '**Sürükle.** Topuz berrak cama dönüşür, geçtiği dolguyu ve etiketi büker; oku yerinde kalır ve dolgunun yazı rengini alır. Tutulurken yuvarlak kalır, hız onu gittiği yönde uzatır. Dolgu bir an geriden gelir; topuza, aralarındaki mesafe açıldıkça incelen bir köprüyle bağlıdır. Ray ve dolgu da topuzun çevresinde bir zar gibi şişer. Başa doğru itilince duvar biraz esner; topuz orada da yuvarlak kalır.'),
           t('**Let go early.** Below `threshold` the thumb springs back; the fill\'s tail follows and is absorbed after it.', '**Erken bırak.** `threshold` altında topuz geri yaylanır; dolgunun kuyruğu arkasından gelir ve emilir.'),
+          t('**The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.', '**Son.** Sona kadar götürülen topuz orada onaylanır; parmağın kalkmasını beklemez.'),
           t('**Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron\'s place, until the promise from `onConfirm` settles.', '**Bekleme.** Eşiği geçince topuz sona oturur, ray onun çevresinde bir halkaya çekilir ve `pendingLabel` yanında belirir, okun yerini bir döner simge alır; `onConfirm`\'in döndürdüğü söz sonuçlanana dek.'),
           t('**Success.** The white glass takes the fill\'s colour and the chevron\'s stroke bends into a check, beside `successLabel`; the thumb swells and settles as the check appears. It stays confirmed, unless you set `resetAfter`: then the track opens first, `successLabel` leaving with its edge, and the thumb flies home after it, squashing a little as it lands against the start.', '**Başarı.** Beyaz cam dolgunun rengine bürünür, okun çizgisi `successLabel`\'ın yanında bir onay işaretine bükülür; işaret belirirken topuz büyüyüp yerine oturur. `resetAfter` vermezsen onaylı kalır; verirsen önce ray açılır ve `successLabel` onun kenarıyla birlikte çekilir, topuz ardından hızla başa döner ve başa çarparken hafifçe ezilir.'),
           t('**Error.** If `onConfirm` throws, the track opens again, the thumb returns and `errorLabel` replaces the instruction until the next slide.', '**Hata.** `onConfirm` hata fırlatırsa ray yeniden açılır, topuz geri döner ve `errorLabel` bir sonraki sürüklemeye dek yönergenin yerini alır.'),
@@ -837,9 +1162,10 @@ const [view, setView] = useState('week')
           { name: 'pendingLabel', type: 'string', description: t('Written beside the spinner while `onConfirm` runs.', '`onConfirm` çalışırken döner simgenin yanında yazar.') },
           { name: 'successLabel', type: 'string', description: t('Written beside the check after it succeeds.', 'Başarıdan sonra onay işaretinin yanında yazar.') },
           { name: 'errorLabel', type: 'string', description: t('Replaces the instruction after a failure, until the next slide.', 'Hatadan sonra, bir sonraki sürüklemeye dek yönergenin yerini alır.') },
-          { name: 'threshold', type: 'number', default: '0.9', description: t('Share of the track the thumb must pass before letting go confirms.', 'Bırakınca onaylanması için topuzun geçmesi gereken ray payı.') },
+          { name: 'threshold', type: 'number', default: '0.9', description: t('Share of the track the thumb must pass before letting go confirms. The end itself confirms without letting go.', 'Bırakınca onaylanması için topuzun geçmesi gereken ray payı. Sonun kendisi, bırakmayı beklemeden onaylar.') },
           { name: 'resetAfter', type: 'number', default: '0', description: t('Milliseconds after a success before the track opens again. `0` stays confirmed.', 'Başarıdan sonra rayın yeniden açılmasından önceki milisaniye. `0` onaylı kalır.') },
           { name: 'hint', type: 'boolean', default: 'true', description: t('Nudges the thumb every few seconds until it has been touched. Off with reduced motion.', 'Dokunulana dek topuzu birkaç saniyede bir hafifçe iter. Hareketi azalt açıksa kapalıdır.') },
+          { name: 'shimmer', type: 'boolean', default: 'true', description: t('The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion.', 'Etiket soluk durur ve üzerinden bir ışık bandı geçer; dururken de, topuz sürüklenirken de. `false` etiketi düz bırakır. Hareketi azalt açıksa kapalıdır.') },
           { name: 'icon', type: 'ReactNode', default: 'chevron', description: t('The thumb\'s idle icon.', 'Topuzun boştaki ikonu.') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Track height 40, 48, 56 or 96 px.', 'Ray yüksekliği 40, 48, 56 ya da 96 px.') },
           { name: 'fillClassName', type: 'string', default: "'bg-[#3291FF] text-white'", description: t('Classes of the fill: its colour and the colour of the text on it.', 'Dolgunun sınıfları: rengi ve üstündeki yazının rengi.') },
@@ -917,8 +1243,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading over half the card, so type and colour stretch along the edge. The face then frosts the bent picture with a 5 px blur (`blur`) and covers it with a tint (`tint`): 70% white on a light page, 70% black on a dark one. A 1.3 px white line runs inside the rim; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
-          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kartın yarısı boyunca söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 5 px bulanıklıkla buzlar (`blur`) ve bir tonla örter (`tint`): açık sayfada %70 beyaz, koyu sayfada %70 siyah. Kenarın içinde 1.3 px beyaz bir çizgi uzanır; renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
+          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 85% white on a light page, 62% of a dark grey on a dark one. Light glass draws no line at its edge; dark glass carries a white hairline along its rim. There is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
+          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kenarın hemen yanında, hızla söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 3 px bulanıklıkla buzlar (`blur`), renklerini 1.5 kat canlandırır ve bir tonla örter (`tint`): açık sayfada %85 beyaz, koyu sayfada %62 koyu gri. Açık camın kenarında çizgi yoktur; koyu cam kenarı boyunca kıl inceliğinde beyaz bir çizgi taşır. Renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -927,8 +1253,8 @@ const [view, setView] = useState('week')
         rows: [
           { name: 'children', type: 'ReactNode', description: t('The card\'s content.', 'Kartın içeriği.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends what is behind; tinted uses the background colour.', 'Clear arkasında kalanı büker; tinted arka plan rengini kullanır.') },
-          { name: 'tint', type: 'number', default: '0.7', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page, black on a dark one.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz, koyu sayfada siyah.') },
-          { name: 'blur', type: 'number', default: '5', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
+          { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
+          { name: 'blur', type: 'number', default: '3', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the `<div>` (`role`, `aria-label`, `onClick`…).', '`<div>`\'e aktarılır (`role`, `aria-label`, `onClick`…).') },
@@ -1088,8 +1414,8 @@ const [sort, setSort] = useState<GlassTableSort>({ key: 'date', direction: 'desc
       {
         type: 'note',
         text: t(
-          'Slider, Switch and Checkbox are drawn by their own renderer, which needs `three`, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds all three; UI SDK is in beta, so it is added at the exact version this was built on.',
-          'Slider, Switch ve Checkbox kendi çizicileriyle çizilir ve `three` paketine ihtiyaç duyar; davranışlarını (klavye, etiket, formun okuduğu girdi) UI SDK\'dan alır: `@ui-sdk/core` ve `@ui-sdk/react`. Kurulum komutu üçünü de ekler; UI SDK beta aşamasında olduğu için bileşenin yazıldığı tam sürümle eklenir.',
+          'Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.',
+          'Slider, Switch ve Checkbox kendi çizicileriyle, grafik kütüphanesi olmadan düz WebGL2 ile çizilir; davranışlarını (klavye, etiket, formun okuduğu girdi) UI SDK\'dan alır: `@ui-sdk/core` ve `@ui-sdk/react`. Kurulum komutu ikisini de ekler; UI SDK beta aşamasında olduğu için bileşenin yazıldığı tam sürümle eklenir.',
         ),
       },
       h('Usage', 'Kullanım'),
@@ -1133,6 +1459,7 @@ const [volume, setVolume] = useState(60)
           { name: 'color', type: 'string', default: "'#3291FF'", description: t('The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable.', 'Rayın dolu kısmı: hex, `rgb()` ya da adlandırılmış bir renk; CSS değişkeni olmaz.') },
           { name: 'theme', type: "'light' | 'dark'", description: t('Overrides the page theme for this slider.', 'Bu kaydırıcı için sayfa temasını ezer.') },
           { name: 'restFrost', type: 'number', default: '1', description: t('The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass.', 'Dururken tutamak: 1 = beyaz hap, 0 = berrak cam. Basılıyken hep berrak cam.') },
+          { name: 'lensScale', type: 'number', default: '1', description: t('Size of the lens while held: 1 is the full lens, down to 0.57, where it is no taller than the thumb at rest. Its optics shrink with it.', 'Basılıyken merceğin boyutu: 1 tam mercek; 0,57\'ye kadar iner, orada duran tutamaktan daha yüksek olmaz. Optikleri de onunla küçülür.') },
           { name: 'refraction', type: 'number', default: '37', description: t('How far the lens bends what lies beneath.', 'Merceğin altındakini ne kadar büktüğü.') },
           { name: 'dispersion / rimIntensity / magnification', type: 'number', default: '0.12 / 0.55 / 0', description: t('Colour fringing, rim light and zoom of the lens.', 'Merceğin renk saçılması, kenar ışığı ve büyütmesi.') },
           { name: 'motionStretch / motionSmoothing', type: 'number', default: '3 / 30', description: t('Squash and stretch with speed; how tightly the glass follows.', 'Hıza göre basılıp esneme; camın ne kadar sıkı izlediği.') },
@@ -1185,8 +1512,8 @@ const [on, setOn] = useState(false)
       {
         type: 'p',
         text: t(
-          'Tap to flip, or hold the knob and drag it across. Needs `three` and UI SDK, like Slider.',
-          'Dokununca çevrilir; ya da topuzu tutup karşıya sürükle. Slider gibi `three` ve UI SDK gerektirir.',
+          'Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.',
+          'Dokununca çevrilir; ya da topuzu tutup karşıya sürükle. Slider gibi UI SDK gerektirir.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -1265,8 +1592,8 @@ const [remember, setRemember] = useState(true)
       {
         type: 'p',
         text: t(
-          'The glass cap is there at rest, not only while pressed. Needs `three` and UI SDK, like Slider.',
-          'Cam kapak yalnız basılıyken değil, dururken de oradadır. Slider gibi `three` ve UI SDK gerektirir.',
+          'The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.',
+          'Cam kapak yalnız basılıyken değil, dururken de oradadır. Slider gibi UI SDK gerektirir.',
         ),
       },
       h('Examples', 'Örnekler'),
@@ -1308,6 +1635,7 @@ const [remember, setRemember] = useState(true)
   },
   {
     slug: 'select',
+    tempo: true,
     group: 'components',
     title: t('Select', 'Select'),
     name: 'GlassSelect',
@@ -1402,10 +1730,12 @@ const popup = useGlassPopup()
           t('The surface takes its corners from the content\'s own `rounded-*` class; leave about 12 px between it and the control for the neck.', 'Yüzey köşelerini içeriğin kendi `rounded-*` sınıfından alır; boyun için kontrolle arasında yaklaşık 12 px bırak.'),
         ],
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
           { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean }[]', description: t('The choices, in order.', 'Seçenekler, sırasıyla.') },
           { name: 'value', type: 'string | null', description: t('The selected value (controlled). `null` = nothing selected.', 'Seçili değer (kontrollü). `null` = seçim yok.') },
@@ -1431,93 +1761,8 @@ const popup = useGlassPopup()
     ],
   },
   {
-    slug: 'input',
-    group: 'components',
-    title: t('Input', 'Input'),
-    name: 'GlassInput',
-    description: t(
-      'A text field made of glass, with a label above it. The page bends at its rim while what you type stays sharp on top; as a search field it brings a magnifier and a clear button.',
-      'Camdan bir metin alanı, üstünde etiketiyle. Sayfa kenarında bükülür, yazdıkların ise üstte keskin kalır; arama alanı olarak bir büyüteç ve bir temizle butonu getirir.',
-    ),
-    verb: t('Type', 'Yaz'),
-    signature: t('A field of glass you type on: the page bends at its rim, your words stay sharp.', 'Üstüne yazdığın camdan bir alan: sayfa kenarında bükülür, sözcüklerin keskin kalır.'),
-    hero: 'glass-input-basic',
-    blocks: [
-      {
-        type: 'when',
-        use: [
-          t('A search box over a list or a table: `type="search"` adds a magnifier and a clear button.', 'Bir liste ya da tablonun üstündeki arama kutusu: `type="search"` bir büyüteç ve bir temizle butonu ekler.'),
-          t('A line of text in a form (a name, an email, a URL), with a label and a description: the value is submitted under `name`.', 'Bir formdaki tek satırlık metin (ad, e-posta, URL), etiketi ve açıklamasıyla: değer `name` ile gönderilir.'),
-          t('A filter row beside a Select: the two are the same height and the same glass.', 'Bir Select\'in yanındaki filtre satırı: ikisi aynı yükseklikte ve aynı camdan.'),
-        ],
-        avoid: [
-          t('Picking from a known list of values: use Select.', 'Bilinen bir değer listesinden seçmek: Select kullan.'),
-          t('Several paragraphs of text: a single line is all it holds.', 'Birkaç paragraflık metin: yalnızca tek satır alır.'),
-          t('A long form of fields on one page: glass is for the one field people come for, plain fields read faster in bulk.', 'Tek sayfada uzun bir alan listesi: cam, insanların asıl geldiği tek alan içindir; çok sayıda alan düz hâlde daha hızlı okunur.'),
-        ],
-      },
-      { type: 'install', item: 'input' },
-      {
-        type: 'note',
-        text: t(
-          'The behaviour (the label, description and form wiring, the clear button) comes from UI SDK, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
-          'Davranış (etiket, açıklama ve form bağlantısı, temizle butonu) UI SDK\'dan gelir; bu yüzden Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
-        ),
-      },
-      h('Usage', 'Kullanım'),
-      {
-        type: 'code',
-        title: 'app.tsx',
-        code: `import { GlassInput } from '@/components/liquid-glass/glass-input'
-
-const [query, setQuery] = useState('')
-
-<GlassInput label="Merchant" type="search" placeholder="Search merchants" value={query} onValueChange={setQuery} />
-
-<GlassInput label="Email" type="email" name="email" required description="We send the receipt here." />`,
-      },
-      {
-        type: 'p',
-        text: t(
-          'The field wears Button\'s clear glass, the same as Select\'s button, but it holds still under the pointer: it is a surface you write on, not a button. The text, the caret, the placeholder and the selection are the page\'s own, drawn over the glass, so they stay sharp, and they follow the glass\'s tone: dark on light glass, white on dark. The glass is clear, so it needs something behind it to bend.',
-          'Alan, Select\'in butonu gibi Button\'ın berrak camını taşır, ama işaretçinin altında kıpırdamaz: üstüne yazdığın bir yüzeydir, buton değil. Metin, imleç, yer tutucu ve seçim sayfanın kendisidir, camın üstüne çizilir; bu yüzden keskin kalır ve camın tonunu izler: açık camda koyu, koyu camda beyaz. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
-        ),
-      },
-      { type: 'demo', id: 'glass-input-filters', title: t('A filter row beside a Select', 'Bir Select\'in yanında filtre satırı') },
-      h('API reference', 'API referansı'),
-      {
-        type: 'props',
-        rows: [
-          { name: 'label', type: 'ReactNode', description: t('The label above the field, tied to it. Leave it out only with an `aria-label`.', 'Alanın üstündeki, ona bağlı etiket. Yalnızca bir `aria-label` verdiğinde boş bırak.') },
-          { name: 'description', type: 'ReactNode', description: t('A line under the field, read out as its description.', 'Alanın altında, açıklaması olarak okunan bir satır.') },
-          { name: 'type', type: "'text' | 'search' | 'email' | 'url' | 'tel' | 'password' | 'number'", default: "'text'", description: t('The native input type. `search` adds a magnifier and a clear button that shows while there is text.', 'Yerel input türü. `search` bir büyüteç ve metin varken görünen bir temizle butonu ekler.') },
-          { name: 'value', type: 'string', description: t('The text (controlled).', 'Metin (kontrollü).') },
-          { name: 'defaultValue', type: 'string', description: t('The starting text when the field keeps its own state. A form reset returns here.', 'Alan kendi durumunu tutarken başlangıç metni. Form sıfırlanınca buraya döner.') },
-          { name: 'onValueChange', type: '(value: string, details) => void', description: t('Called with the new text and why it changed (`details.reason`: typing, the clear button, a reset).', 'Yeni metinle ve neden değiştiğiyle çağrılır (`details.reason`: yazmak, temizle butonu, sıfırlama).') },
-          { name: 'icon', type: 'ReactNode', description: t('An icon at the start. A search field has a magnifier unless you give one.', 'Baştaki simge. Arama alanında sen vermezsen bir büyüteç olur.') },
-          { name: 'clearLabel', type: 'string', default: "'Clear'", description: t('The clear button\'s name for screen readers.', 'Temizle butonunun ekran okuyucular için adı.') },
-          { name: 'name', type: 'string', description: t('Submits the text with a form under this name.', 'Metni formla bu adla gönderir.') },
-          { name: 'disabled', type: 'boolean', default: 'false', description: t('Dimmed, not editable and left out of the form.', 'Soluk, düzenlenemez ve formun dışında.') },
-          { name: 'tint', type: 'number', default: '0.6', description: t('How much tint covers the backdrop (0–1).', 'Arka planı ne kadar renk örttüğü (0–1).') },
-          { name: 'blur', type: 'number', default: '0', description: t('Frosts what the glass shows, in px like CSS `blur()`.', 'Camın gösterdiğini buzlar; CSS `blur()` gibi px cinsinden.') },
-          { name: 'className', type: 'string', description: t('Classes for the field (label, glass and description); it is 16rem wide by default.', 'Alan (etiket, cam ve açıklama) için sınıflar; varsayılan genişlik 16rem.') },
-          { name: '...', type: 'input props', description: t('`placeholder`, `required`, `autoComplete`, `aria-label` and any other native input prop go to the input.', '`placeholder`, `required`, `autoComplete`, `aria-label` ve diğer yerel input prop\'ları input\'a gider.') },
-        ],
-      },
-      h('Accessibility', 'Erişilebilirlik'),
-      {
-        type: 'list',
-        items: [
-          t('A native `<input>`, named by `label` and described by `description`; pressing the label or the magnifier focuses it.', 'Adını `label`dan, açıklamasını `description`dan alan yerel bir `<input>`; etikete ya da büyütece basmak onu odaklar.'),
-          t('The clear button is a real button with its own name (`clearLabel`): it empties the field and gives focus back to it.', 'Temizle butonu kendi adı (`clearLabel`) olan gerçek bir butondur: alanı boşaltır ve odağı ona geri verir.'),
-          t('Focus draws a blue outline around the whole glass; a focused clear button draws its own.', 'Odak, camın tamamının çevresine mavi bir çizgi çizer; odaktaki temizle butonu kendi çizgisini çizer.'),
-          t('Without WebGL2 it is a plain frosted field.', 'WebGL2 yoksa düz, buzlu bir alandır.'),
-        ],
-      },
-    ],
-  },
-  {
     slug: 'button-group',
+    tempo: true,
     group: 'components',
     title: t('Button Group', 'Button Group'),
     name: 'GlassButtonGroup',
@@ -1542,6 +1787,13 @@ const [query, setQuery] = useState('')
         ],
       },
       { type: 'install', item: 'button-group' },
+      {
+        type: 'note',
+        text: t(
+          'The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Grup bir araç çubuğudur ve davranışı (tek Tab durağı, öğeler arasında ok tuşları, erişilebilir kalan devre dışı öğeler, ARIA) UI SDK\'dan gelir; bu yüzden Button Group `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -1588,6 +1840,27 @@ const [query, setQuery] = useState('')
   </GlassButtonGroup>
 </GlassButtonGroup>`,
       },
+      h('An icon that shows its word', 'Yazısını gösteren ikon'),
+      {
+        type: 'p',
+        text: t(
+          'Give an icon item its word with `reveal`: under the pointer, or with the keyboard\'s focus on it, the word comes in beside the icon and goes again after. Under a finger it comes in too, and stays a moment after the finger has lifted. The icon stays where it is; the body grows to make room for the word, in 320 ms that begin as gently as they end, and the bodies beside it move over, their glass with them. The word is the item\'s `aria-label` too, so it needs no other. The item is square at rest by itself: leave `px-0` out. `--glass-open: 1` on the item keeps the word shown, so a breakpoint class such as `sm:[--glass-open:1]` gives a label where there is room and an icon that shows its word where there is not. In the example above Back and Snooze are always icons, and Archive and Report are on a phone. The change is `GlassReveal` of `glass-layer.tsx` with `keep`; without it the word takes the icon\'s place, as in the header of a Toast list. Use it, with `GLASS_REVEAL` for the timing and `followGlass` for the glass beside it, for a button of your own.',
+          'Bir ikon öğesine yazısını `reveal` ile ver: imleç altında ya da klavye odağı üstündeyken yazı ikonun yanına gelir, sonra yine gider. Parmak altında da gelir ve parmak kalktıktan sonra bir an kalır. İkon yerinde kalır; gövde yazıya yer açmak için büyür: yumuşak başlayıp yumuşak biten 320 ms içinde. Yanındaki gövdeler kenara çekilir, camları da onlarla gider. Yazı aynı zamanda öğenin `aria-label`\'ıdır, başka bir ad gerekmez. Öğe dururken kendiliğinden karedir: `px-0` ekleme. Öğedeki `--glass-open: 1` yazıyı açık tutar; `sm:[--glass-open:1]` gibi bir kırılım sınıfı, yer olan yerde etiket, olmayan yerde yazısını gösteren bir ikon verir. Yukarıdaki örnekte Back ve Snooze her zaman ikondur, Archive ve Report ise telefonda. Geçiş, `glass-layer.tsx` içindeki `GlassReveal`\'ın `keep` ile kullanımıdır; `keep` olmadan yazı ikonun yerini alır, bir Toast listesinin başlığındaki gibi. Kendi butonun için onu, süresi için `GLASS_REVEAL` ve yanındaki cam için `followGlass` ile birlikte kullan.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'toolbar.tsx',
+        code: `<GlassButtonGroup aria-label="Message">
+  <GlassButtonGroup>
+    <GlassButtonGroupItem reveal="Back" onClick={back}><ArrowLeft /></GlassButtonGroupItem>
+  </GlassButtonGroup>
+  <GlassButtonGroup>
+    <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
+    <GlassButtonGroupItem>Report</GlassButtonGroupItem>
+  </GlassButtonGroup>
+</GlassButtonGroup>`,
+      },
       h('With a menu', 'Menüyle'),
       {
         type: 'p',
@@ -1613,16 +1886,21 @@ const [query, setQuery] = useState('')
           '`orientation="vertical"` öğeleri üst üste dizer; ayraçlar onlarla birlikte döner, gövde de öğeleriyle eş merkezli köşeler alır. Yalnız ikonlu öğelerde kare kalmaları için `px-0` ekle ve her birine `aria-label` ver.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButtonGroup` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height of a horizontal group: 32, 40 or 48 px. The items follow.', 'Yatay grubun yüksekliği: 32, 40 ya da 48 px. Öğeler buna uyar.') },
           { name: 'material', type: "'tinted' | 'clear'", default: "'tinted'", description: t('Tinted is white, or the colour of your own `bg-*` class; clear bends the page.', 'Tinted beyazdır ya da kendi `bg-*` sınıfının rengini alır; clear sayfayı büker.') },
           { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1).', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1).') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop.', 'Bütün öğeleri kullanılamaz yapar. Ok tuşlarıyla erişilebilir kalırlar; grup Tab durağını korur.') },
+          { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys wrap from the last item to the first. Set it on the outermost group.', 'Ok tuşlarının son öğeden ilkine dönüp dönmediği. En dıştaki gruba verilir.') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the group (`aria-label`, `className`…).', 'Gruba aktarılır (`aria-label`, `className`…).') },
-          { name: 'GlassButtonGroupItem asChild', type: 'boolean', default: 'false', description: t('Render the item on its single child element (a router `<Link>`, a menu trigger) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…).', 'Öğeyi `<button>` yerine tek çocuk öğesinde çizer (router `<Link>`, menü tetikleyicisi). Aksi halde buton özniteliklerini alır (`onClick`, `disabled`…).') },
+          { name: 'GlassButtonGroupItem asChild', type: 'boolean', default: 'false', description: t('Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed.', 'Öğeyi `<button>` yerine tek çocuk öğesinde çizer (router `<Link>`; bağlantı olarak kalır). Aksi halde buton özniteliklerini alır (`onClick`, `disabled`…); devre dışı bir öğe ok tuşlarıyla erişilebilir kalır, basılınca bir şey yapmaz.') },
+          { name: 'GlassButtonGroupItem reveal', type: 'string', description: t('The word of an item that is an icon: under the pointer or the keyboard\'s focus it comes in beside the icon, and goes again after; under a finger it stays a moment. It is the item\'s `aria-label` too, unless you give one. `--glass-open: 1` on the item keeps the word shown (`sm:[--glass-open:1]`). Not with `asChild`.', 'İkon olan bir öğenin yazısı: imleç altında ya da klavye odağında ikonun yanına gelir, sonra yine gider; parmak altında bir an kalır. Sen başka bir tane vermedikçe öğenin `aria-label`\'ı da odur. Öğedeki `--glass-open: 1` yazıyı açık tutar (`sm:[--glass-open:1]`). `asChild` ile kullanılmaz.') },
           { name: 'GlassButtonGroupSeparator', type: 'className', description: t('A hairline between two items. It turns with the group.', 'İki öğe arasında ince bir çizgi. Grupla birlikte döner.') },
           { name: 'GlassButtonGroupText', type: 'span attributes', description: t('Text that is not a button.', 'Buton olmayan metin.') },
         ],
@@ -1631,8 +1909,9 @@ const [query, setQuery] = useState('')
       {
         type: 'list',
         items: [
-          t('The group has `role="group"`: name it with `aria-label` or `aria-labelledby`.', 'Grup `role="group"` taşır: `aria-label` ya da `aria-labelledby` ile adlandır.'),
-          t('Every item is a real `<button>`; Tab moves through them one by one, Enter and Space press.', 'Her öğe gerçek bir `<button>`; Tab aralarında tek tek gezer, Enter ve Space basar.'),
+          t('The group has `role="toolbar"`: name it with `aria-label` or `aria-labelledby`. A group nested in it is a `group` of the same toolbar.', 'Grup `role="toolbar"` taşır: `aria-label` ya da `aria-labelledby` ile adlandır. İçine konan bir grup aynı araç çubuğunun bir `group`\'udur.'),
+          t('Tab stops in the group once, on the item focused last. The arrow keys move between the items (up and down in a vertical group), Home and End go to the first and the last, and Tab leaves.', 'Tab grupta bir kez durur: en son odaklanan öğede. Ok tuşları öğeler arasında gezer (dikey grupta yukarı ve aşağı), Home ve End ilk ve son öğeye gider, Tab gruptan çıkar.'),
+          t('Every item is a real `<button>`: Enter and Space press it. A disabled item keeps its place among the arrow keys with `aria-disabled`, so a screen reader still finds it.', 'Her öğe gerçek bir `<button>`: Enter ve Space basar. Devre dışı bir öğe `aria-disabled` ile ok tuşlarının yolunda kalır; ekran okuyucu onu yine bulur.'),
           t('Icon-only items need an `aria-label`. Separators are `role="separator"`.', 'Yalnız ikonlu öğeler `aria-label` ister. Ayraçlar `role="separator"` taşır.'),
           t('Without WebGL2 it keeps its plain CSS colour.', 'WebGL2 yoksa düz CSS rengini korur.'),
         ],
@@ -1641,6 +1920,7 @@ const [query, setQuery] = useState('')
   },
   {
     slug: 'dropdown-menu',
+    tempo: true,
     group: 'components',
     title: t('Dropdown Menu', 'Dropdown Menu'),
     name: 'GlassDropdownMenu',
@@ -1734,10 +2014,12 @@ const [query, setQuery] = useState('')
 </GlassDropdownMenu>`,
       },
       { type: 'demo', id: 'glass-dropdown-menu-group', title: t('The three dots of a toolbar', 'Bir araç çubuğunun üç noktası') },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassDropdownMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.', '`GlassDropdownMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'over', type: "'center' | 'edge'", description: t('On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button\'s own edge, away from it. Left out, the list swells out of the control on a neck.', '`GlassDropdownMenu` üzerinde: buton menüye dönüşür. `center`: menü çevresine oturur. `edge`: butonun kendi kenarından, ondan uzağa doğru büyür. Verilmezse liste kontrolden bir boyunla şişerek çıkar.') },
           { name: 'from', type: "'top' | 'bottom'", default: "'top'", description: t('On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.', '`GlassDropdownMenu` üzerinde, `over` ile: menünün yerine hangi yönden geldiği. `top`: buton aşağı savrulur, menü yukarıdan iner. `bottom`: tam tersi.') },
@@ -1764,6 +2046,7 @@ const [query, setQuery] = useState('')
   },
   {
     slug: 'popover',
+    tempo: true,
     group: 'components',
     title: t('Popover', 'Popover'),
     name: 'GlassPopover',
@@ -1818,8 +2101,8 @@ const [query, setQuery] = useState('')
       {
         type: 'p',
         text: t(
-          'The popover settles around the button, the button in its middle (`over="edge"` grows it from the button\'s own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in Card\'s glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press\'s light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.',
-          'Popover, buton ortasında kalacak şekilde çevresine oturur (`over="edge"` onu butonun kendi kenarından, `side` aksini söylemedikçe aşağı doğru büyütür). Çevresine oturduğunda yön değiştirmeden yerinde kalır; bu yüzden butonu ekranın üst ve alt kenarından uzak tut. Açılırken etiket kaybolur ve butondan, ilk kareden beri Card\'ın camını taşıyan bir yüzey çıkar; kendi ağırlığı onu hafifçe savurur ve yerine aşağıdan çıkar (`GlassPopover` üzerinde `from="top"`: yukarıdan iner), boyunu biraz aşıp yerine oturur, köşeleri en son gelir. İçerik baştan beri içeridedir, camla iki yönde birlikte hareket eder ve cam yerine vardıkça belirip netleşir. Basışın ışığı onunla büyür ve içeriğe de ulaşır, gölge de onunla gider. Kapanış kendi başına, daha sakin bir harekettir: önce içerik solar, yüzey butona geri girer ve yaklaşırken yavaşlar, buton da onu alırken hafifçe şişer ve yazısı harf harf geri gelir. Bir Close parçasına basmak yüzeyi basılan yerden aydınlatır; bu ışık yüzeyle birlikte butona girer ve orada söner. Dışarıdayken buton gizlidir; bu yüzden dışarı basarak, Escape ile ya da bir Close parçasıyla kapanır.',
+          'The popover settles around the button, the button in its middle (`over="edge"` grows it from the button\'s own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press\'s light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.',
+          'Popover, buton ortasında kalacak şekilde çevresine oturur (`over="edge"` onu butonun kendi kenarından, `side` aksini söylemedikçe aşağı doğru büyütür). Çevresine oturduğunda yön değiştirmeden yerinde kalır; bu yüzden butonu ekranın üst ve alt kenarından uzak tut. Açılırken etiket kaybolur ve butondan, ilk kareden beri kendi buzlu camını taşıyan bir yüzey çıkar; kendi ağırlığı onu hafifçe savurur ve yerine aşağıdan çıkar (`GlassPopover` üzerinde `from="top"`: yukarıdan iner), boyunu biraz aşıp yerine oturur, köşeleri en son gelir. İçerik baştan beri içeridedir, camla iki yönde birlikte hareket eder ve cam yerine vardıkça belirip netleşir. Basışın ışığı onunla büyür ve içeriğe de ulaşır, gölge de onunla gider. Kapanış kendi başına, daha sakin bir harekettir: önce içerik solar, yüzey butona geri girer ve yaklaşırken yavaşlar, buton da onu alırken hafifçe şişer ve yazısı harf harf geri gelir. Bir Close parçasına basmak yüzeyi basılan yerden aydınlatır; bu ışık yüzeyle birlikte butona girer ve orada söner. Dışarıdayken buton gizlidir; bu yüzden dışarı basarak, Escape ile ya da bir Close parçasıyla kapanır.',
         ),
       },
       h('Your own surface', 'Kendi yüzeyin'),
@@ -1857,10 +2140,12 @@ const popup = useGlassPopup({ opening: 'morph' })
           t('The surface takes its corners from the content\'s own `rounded-*` class.', 'Yüzey köşelerini içeriğin kendi `rounded-*` sınıfından alır.'),
         ],
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassPopover` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassPopover`: control the popover yourself, or let it keep its own state.', '`GlassPopover` üzerinde: popover\'ı kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'modal', type: "boolean | 'trap-focus'", default: 'false', description: t('`false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert.', '`false` sayfayı kullanılabilir bırakır, odak popover\'dan çıkınca kapanır; `true` sayfayı etkisiz kılar.') },
           { name: 'GlassPopoverTrigger className', type: 'string', description: t('Classes for the button: 3rem tall with Button\'s glass by default. Any height works: the popover follows it.', 'Buton için sınıflar: varsayılan olarak 3rem yüksekliğinde ve Button\'ın camını taşır. Her yükseklik olur: popover onu izler.') },
@@ -1887,6 +2172,7 @@ const popup = useGlassPopup({ opening: 'morph' })
   },
   {
     slug: 'menu',
+    tempo: true,
     group: 'components',
     title: t('Menu', 'Menu'),
     name: 'GlassMenu',
@@ -2020,10 +2306,12 @@ const popup = useGlassPopup({ opening: 'morph' })
           'Menu, `GlassPopup` üzerine kuruludur: `useGlassPopup({ opening: \'grow\' })`, bir yüzey açan her kontrole aynı hareketi verir; `GlassPopupAnchor` kontrolün, `GlassPopupSurface` içeriğin ilk çocuğu olur. İçeriğin çocuklarını `data-glass-list` taşıyan bir öğeyle sar. Sayılar (yay, hangi kenarın önden gittiği, etiketin ne zaman gidip içeriğin ne zaman göründüğü) `engine.ts` içindeki `MENU` sabitindedir.',
         ),
       },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassMenu`: control the menu yourself, or let it keep its own state.', '`GlassMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'GlassMenuTrigger className', type: 'string', description: t('The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).', 'Buton 48px yüksekliğinde bir haptır. `w-12 px-0` onu tek bir ikon için yuvarlak yapar (`aria-label` ver).') },
           { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group\'s glass grows into the menu.', 'Tetikleyiciyi kendi cam butonu yerine tek çocuğuna (bir `GlassButtonGroupItem`) koyar: menüye doğru büyüyen, grubun camı olur.') },
@@ -2050,6 +2338,912 @@ const popup = useGlassPopup({ opening: 'morph' })
           t('The button is hidden while the menu is out, and still there for the keyboard and for screen readers: focus returns to it on close.', 'Menü açıkken buton görünmez, ama klavye ve ekran okuyucular için oradadır: kapanınca odak ona döner.'),
           t('An icon-only button needs an `aria-label`.', 'Yalnız ikonlu buton `aria-label` ister.'),
           t('With reduced motion the menu opens and closes at once. Without WebGL2 it is a plain frosted list.', 'Hareketi azalt açıksa menü anında açılıp kapanır. WebGL2 yoksa düz, buzlu bir listedir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'search',
+    tempo: true,
+    group: 'components',
+    title: t('Search', 'Search'),
+    name: 'GlassSearch',
+    description: t(
+      'A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.',
+      'Aynı anda birkaç katmanda arayan arama alanı. Boş bırakılınca katmanlarını ucundan damla damla salar; yazınca damlalar geri erir ve alan aşağı doğru sonuçlarına büyür.',
+    ),
+    verb: t('Find', 'Bul'),
+    signature: t('One field, several layers: they bud off as droplets when you wait, and answer together when you type.', 'Tek alan, birkaç katman: bekleyince damla damla ayrılırlar, yazınca birlikte cevap verirler.'),
+    hero: 'glass-search-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Finding one thing among several kinds of things from a single field: apps, files, people, actions.', 'Tek bir alandan birkaç türün içinde tek bir şeyi bulmak: uygulamalar, dosyalar, kişiler, eylemler.'),
+          t('A command palette that lives on the page instead of in a dialog.', 'Bir pencerede değil, sayfanın üstünde duran bir komut paleti.'),
+          t('Sources that answer at different speeds: each layer joins the list when it is ready.', 'Farklı hızlarda cevap veren kaynaklar: her katman hazır olduğunda listeye katılır.'),
+        ],
+        avoid: [
+          t('Picking a value for a form: use Select.', 'Bir form için değer seçmek: Select kullan.'),
+          t('A handful of known actions: use Menu or Dropdown Menu.', 'Bilinen birkaç eylem: Menu ya da Dropdown Menu kullan.'),
+          t('Filtering one list of one kind of thing: a plain input does it. The layers are the point here.', 'Tek türden tek bir listeyi süzmek: düz bir giriş alanı yeter. Buradaki mesele katmanlar.'),
+        ],
+      },
+      { type: 'install', item: 'search' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the list, the highlight and arrow keys, Enter, the announcements, ARIA) comes from UI SDK\'s Command, so Search needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (liste, vurgu ve ok tuşları, Enter, duyurular, ARIA) UI SDK\'nın Command\'ından gelir; bu yüzden Search `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassSearch } from '@/components/liquid-glass/glass-search'
+
+<GlassSearch
+  label="Search"
+  placeholder="Search"
+  className="w-full max-w-md"
+  onAction={(item, layer) => open(layer.value, item.value)}
+  layers={[
+    {
+      value: 'apps',
+      label: 'Apps',
+      icon: <LayoutGrid />,
+      items: [
+        { value: 'notes', label: 'Notes' },
+        { value: 'quran', label: 'Quran' },
+      ],
+    },
+    {
+      value: 'people',
+      label: 'People',
+      icon: <Users />,
+      items: [{ value: 'muadh', label: 'Muadh ibn Jabal', description: 'Teacher of Yemen' }],
+    },
+  ]}
+/>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Left empty under focus or the pointer for two seconds, the field pulls its end back and its layers come out of it as one string of droplets: small at first, growing as they spread, the nearest pinching off where it belongs, then each of the others letting go of the next. Their icons ride with them and, in order, fade up, grow from their centre and clear out of a blur as they land. Type, and the droplets melt back in one quick motion, the best match completes what you typed, and the field grows down into its results; empty it and the glass shuts over them from below, softly, on a spring with some weight. It is one body of glass from start to end, shaded for the height it has at rest, with a hairline of dark on its very edge. Its face is frosted and takes only a little of the kit\'s light; its rim keeps the light, which leans towards the pointer as it moves around the field, and its shadow is Card\'s. The glass is clear, so it needs something behind it to bend.',
+          'Odak ya da imleç altında iki saniye boş kalınca alan ucunu geri çeker ve katmanları ondan tek bir damla dizisi olarak çıkar: önce küçük, yayıldıkça büyüyen; önce en yakındaki kendi yerinde kopar, sonra diğerleri birbirinden. İkonları onlarla birlikte gider ve yerlerine vardıkça, sırayla, belirir, merkezinden büyür ve bulanıktan netleşir. Yazınca damlalar tek bir hızlı hareketle geri erir, en iyi eşleşme yazdığını tamamlar ve alan aşağı doğru sonuçlarına büyür; boşaltınca cam, ağırlığı olan bir yayla, alttan onların üstüne yumuşakça kapanır. Baştan sona tek bir cam gövdedir ve durduğu hâlin yüksekliğine göre gölgelenir; en dış kenarında çok ince koyu bir çizgi vardır. Yüzeyi buzludur ve kitin ışığından yalnızca biraz alır; kenarı ışığını korur ve imleç alanın etrafında gezdikçe ona doğru yatar; gölgesi Card\'ın gölgesidir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+        ),
+      },
+      h('Layers', 'Katmanlar'),
+      {
+        type: 'p',
+        text: t(
+          'A layer is a kind of thing to look in. Give it `items` when you have them up front: typing ranks them (the start of the label first, then the start of a word, then anywhere, then `keywords`), without case or accents. Give it `search` when the answer takes a while: it is called with what was typed and aborted when that changes, and what it resolves with joins the list when it arrives. Layers that answered line up as chips above the results. Press a droplet or a chip and the field looks in that layer alone; it shows in the field, and Backspace in the empty field lets it go. Up to four layers bud off as droplets, as many as leave the field at least 120px to type in; any others show only as chips.',
+          'Katman, içinde aranacak bir türdür. Elindeyse `items` ver: yazdıkça sıralanır (önce etiketin başı, sonra bir kelimenin başı, sonra herhangi bir yeri, sonra `keywords`), büyük-küçük harf ve aksan ayırmadan. Cevap zaman alıyorsa `search` ver: yazılanla çağrılır, yazı değişince iptal edilir ve döndürdüğü sonuçlar geldiklerinde listeye katılır. Cevap veren katmanlar sonuçların üstünde çip olarak dizilir. Bir damlaya ya da çipe basınca alan yalnızca o katmanda arar; katman alanın içinde görünür ve boş alanda Backspace onu bırakır. En fazla dört katman damla olarak ayrılır; alana yazmak için en az 120px bırakacak kadarı. Diğerleri yalnızca çip olarak görünür.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'layers.tsx',
+        code: `const layers: GlassSearchLayer[] = [
+  // Known up front: ranked as you type.
+  { value: 'apps', label: 'Apps', icon: <LayoutGrid />, items: apps },
+  // Takes a while: joins the list when it resolves.
+  {
+    value: 'files',
+    label: 'Files',
+    icon: <Folder />,
+    search: async (query, signal) => {
+      const response = await fetch(\`/api/files?q=\${encodeURIComponent(query)}\`, { signal })
+      return response.json()
+    },
+  },
+]`,
+      },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSearch`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSearch` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'layers', type: 'GlassSearchLayer[]', description: t('What the field looks in, in order: `{ value, label, icon, items?, search? }`.', 'Alanın içinde aradığı katmanlar, sırasıyla: `{ value, label, icon, items?, search? }`.') },
+          { name: 'layers[].items', type: '{ value: string; label: string; description?: string; icon?: ReactNode; keywords?: string[]; disabled?: boolean }[]', description: t('Results known up front. Typing ranks them.', 'Baştan bilinen sonuçlar. Yazdıkça sıralanır.') },
+          { name: 'layers[].search', type: '(query: string, signal: AbortSignal) => Promise<GlassSearchItem[]>', description: t('Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again.', 'Zaman alan sonuçlar. Yazı değişince iptal edilir; döndürdükleri yeniden süzülmez, yalnızca sıralanır.') },
+          { name: 'label', type: 'string', description: t('The field\'s accessible name.', 'Alanın erişilebilir adı.') },
+          { name: 'placeholder', type: 'string', description: t('Shown while the field is empty. One too long for the field flows through it without end, as a marquee does.', 'Alan boşken görünür. Alana sığmayacak kadar uzunsa, kayan yazı gibi durmadan içinden akar.') },
+          { name: 'onAction', type: '(item, layer) => unknown', description: t('Called when a result is chosen (Enter or a press). Return a promise and the result stays pending until it settles; then the field empties.', 'Bir sonuç seçildiğinde (Enter ya da basış) çağrılır. Promise döndürürsen sonuç, o tamamlanana kadar beklemede kalır; sonra alan boşalır.') },
+          { name: 'onQueryChange', type: '(query: string) => void', description: t('Called with the text as it changes.', 'Yazı değiştikçe onunla çağrılır.') },
+          { name: 'defaultLayer', type: 'string | null', default: 'null', description: t('The layer the field looks in alone at first. `null` = every layer.', 'Alanın başta tek başına aradığı katman. `null` = bütün katmanlar.') },
+          { name: 'onLayerChange', type: '(layer: string | null) => void', description: t('Called when one layer is chosen or let go.', 'Bir katman seçildiğinde ya da bırakıldığında çağrılır.') },
+          { name: 'layersAfter', type: 'number', default: '2000', description: t('How long the empty field waits, under focus or the pointer, before its layers bud off (ms).', 'Boş alanın, odak ya da imleç altında, katmanlarını salmadan önce beklediği süre (ms).') },
+          { name: 'arrive', type: 'boolean', default: 'false', description: t('Play the field\'s arrival when it mounts: it comes in a little large, out of a blur. For a field that is summoned, in a dialog or on a shortcut.', 'Alan yerleştiğinde ekrana gelişini oynatır: biraz büyük ve bulanık gelir, yerine oturur. Bir pencerede ya da kısayolla çağrılan alan için.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches. Write it in the page\'s language.', 'Hiçbir şey eşleşmediğinde görünür. Sayfanın dilinde yaz.') },
+          { name: 'limit', type: 'number', default: '50', description: t('The most results listed at once.', 'Aynı anda listelenen en fazla sonuç.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
+          { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
+          { name: 'className', type: 'string', description: t('Sizes the field; it is 20rem wide by default and always 48px tall at rest.', 'Alanı boyutlandırır; varsayılan genişlik 20rem, durduğu hâlde yükseklik hep 48px.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A `combobox` text field that controls a `listbox` (UI SDK\'s Command): focus stays in the field while the arrow keys move the highlight, and result counts are announced after typing pauses.', 'Bir `listbox`\'ı yöneten `combobox` metin alanı (UI SDK\'nın Command\'ı): ok tuşları vurguyu gezdirirken odak alanda kalır, yazma durduğunda sonuç sayısı duyurulur.'),
+          t('Enter runs the highlighted result. Tab or the right arrow at the end of the text takes the completion. Escape empties the field, then lets the chosen layer go; Backspace in the empty field does the same.', 'Enter vurgulu sonucu çalıştırır. Tab ya da yazının sonunda sağ ok tamamlamayı alır. Escape alanı boşaltır, sonra seçili katmanı bırakır; boş alanda Backspace de aynısını yapar.'),
+          t('Droplets and chips are buttons named by their layer\'s `label`. The droplets leave the tab order while they are melted in.', 'Damlalar ve çipler, adını katmanın `label`\'ından alan butonlardır. Damlalar geri erimişken sekme sırasından çıkar.'),
+          t('With reduced motion the droplets and the results appear at once, with no budding or growth.', 'Hareketi azalt açıksa damlalar ve sonuçlar, tomurcuklanma ya da büyüme olmadan anında görünür.'),
+          t('Without WebGL2 it is a plain frosted field with round buttons at its end.', 'WebGL2 yoksa ucunda yuvarlak butonlar olan düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'input',
+    group: 'components',
+    title: t('Input', 'Input'),
+    name: 'GlassInput',
+    description: t(
+      'A text field of frosted glass. Type in it and its clear button pinches off its end as a droplet; clear it and the droplet melts back in. A value that fails its check shakes the field, and its message rises in under it.',
+      'Buzlu camdan bir metin alanı. İçine yazınca temizle düğmesi ucundan bir damla olarak kopar; temizleyince damla geri erir. Kontrolden geçemeyen bir değer alanı sallar ve mesajı altında belirir.',
+    ),
+    verb: t('Type', 'Yaz'),
+    signature: t('A field whose clear button is a droplet of it: out while there is text, melted in when there is none.', 'Temizle düğmesi kendi damlası olan bir alan: yazı varken dışarıda, yokken içine erimiş.'),
+    hero: 'glass-input-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Short text in a form: a name, an email address, a website, a code.', 'Bir formdaki kısa metin: ad, e-posta adresi, web sitesi, bir kod.'),
+          t('A value someone types once and gets right: a username, a coupon, a reference number.', 'Birinin bir kez yazıp doğru girmesi gereken bir değer: kullanıcı adı, kupon, referans numarası.'),
+          t('Text with fixed words around it (`https://`, `.com`, a unit) that are not part of the value.', 'Etrafında değerin parçası olmayan sabit sözcükler olan metin (`https://`, `.com`, bir birim).'),
+        ],
+        avoid: [
+          t('Looking in several kinds of things at once, with results: use Search.', 'Aynı anda birkaç türde arayıp sonuç göstermek: Search kullan.'),
+          t('Choosing from a known list: use Select.', 'Bilinen bir listeden seçmek: Select kullan.'),
+          t('Long text over several lines: a textarea.', 'Birkaç satıra yayılan uzun metin: bir textarea.'),
+        ],
+      },
+      { type: 'install', item: 'input' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the native field, the form it is in, UI SDK\'s Field and its label and errors, and the reason each change is made) comes from UI SDK\'s Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel alan, içinde olduğu form, UI SDK\'nın Field\'ı ile etiketi ve hataları, her değişikliğin nedeni) UI SDK\'nın Input\'undan gelir; bu yüzden Input `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
+
+<form onSubmit={subscribe}>
+  <Field name="email">
+    <FieldLabel>Email</FieldLabel>
+    <GlassInput type="email" required autoComplete="email" placeholder="you@example.com" clearLabel="Clear email" />
+    <GlassInputError match="valueMissing">Enter your email address.</GlassInputError>
+    <GlassInputError match="typeMismatch">Enter a valid email address.</GlassInputError>
+  </Field>
+  <GlassButton type="submit">Subscribe</GlassButton>
+</form>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Empty, the field is one body of glass. Type, and its clear button pinches off the field\'s end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search\'s field glass, frosted, with a hairline of dark on its very edge and Card\'s shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.',
+          'Boşken alan tek bir cam gövdedir. Yazınca temizle düğmesi alanın ucundan bir damla olarak kopar, gövde ona yer açmak için geri çekilir ve damla dışarı çıkınca çarpısı bulanıktan netleşerek gelir. Ona basınca yazı gider, imleç alanda kalır ve damla geri erir. Alan bir yüzeydir: imlecin altında kıpırdamaz, bir basış bastığı yeri aydınlatır ve imleci yerleştirmek hiçbir şeyi eritmez. Camı Search\'ün alan camıdır: buzlu, en dış kenarında çok ince koyu bir çizgi ve Card\'ın gölgesiyle; böylece yan yana bir alan ve bir arama alanı tek bir malzemedir. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A `label` puts the field in UI SDK\'s Field with the label above it, and a `description` adds a line under it that is read out with it: `<GlassInput label="Email" description="We send the receipt here." />`. For errors, wrap it in a Field yourself, as above. `type="search"` brings a magnifier at the start (unless you give `start`) and hides the browser\'s own clear button: the droplet is the one.',
+          '`label` alanı, etiketi üstünde olacak şekilde UI SDK\'nın Field\'ına koyar; `description` altına, alanla birlikte okunan bir satır ekler: `<GlassInput label="Email" description="We send the receipt here." />`. Hatalar için onu yukarıdaki gibi kendin bir Field\'a sar. `type="search"` başa bir büyüteç koyar (`start` vermezsen) ve tarayıcının kendi temizle düğmesini gizler: temizle düğmesi damladır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-input-filters', title: t('A filter row beside a Select', 'Bir Select\'in yanında filtre satırı') },
+      h('Validation', 'Doğrulama'),
+      {
+        type: 'p',
+        text: t(
+          'Submit a form with a value that fails its check (`required`, `type="email"`, `pattern`…) and the field shakes from side to side, two pixels each way in 200 ms (inside a Field the whole Field does, its label with it), while its message rises in under it as a pill: from a little below, a little small and blurred, on a spring that just passes its place. Two seconds later the pill goes up, grows and blurs away; submit again and a new one comes in as the old one leaves. The field also shakes when your code marks it invalid (the Field\'s `invalid`). `GlassInputError` is UI SDK\'s FieldError: put it right after the GlassInput inside the Field, one per message, with the same `match`. It takes no room of its own (the pill floats over what is below it), and the message stays for screen readers after the pill has gone; `hideAfter={0}` keeps the pill too. The shake and the pill are Lué Studio\'s contact form (lue.studio/contact), taken from its code and checked frame by frame against a recording of it.',
+          'Kontrolden geçemeyen bir değerle (`required`, `type="email"`, `pattern`…) bir form gönderilince alan iki yana sallanır: her yöne iki piksel, 200 ms\'de (bir Field içindeyse etiketiyle birlikte bütün Field). Aynı anda mesajı alanın altında bir hap olarak belirir: biraz aşağıdan, biraz küçük ve bulanık, yerini az geçen bir yayla gelir. İki saniye sonra hap yukarı çıkar, büyür ve bulanıklaşarak gider; yeniden gönderince eskisi giderken yenisi gelir. Kodun alanı geçersiz işaretlediğinde de (Field\'ın `invalid`\'ı) alan sallanır. `GlassInputError`, UI SDK\'nın FieldError\'ıdır: Field içinde GlassInput\'tan hemen sonra, her mesaj için bir tane ve aynı `match` ile koy. Kendine yer ayırmaz (hap altındakinin üstünde süzülür) ve hap gittikten sonra da mesaj ekran okuyucular için yerinde kalır; `hideAfter={0}` hapı da tutar. Sallanma ve hap, Lué Studio\'nun iletişim formundan (lue.studio/contact) alındı: kodundan okundu ve bir kaydıyla kare kare karşılaştırıldı.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'label', type: 'ReactNode', description: t('A visible label above the field: the field goes in UI SDK\'s Field with it. Leave it out only with an `aria-label`, or inside a Field of your own.', 'Alanın üstünde görünen bir etiket: alan onunla birlikte UI SDK\'nın Field\'ına girer. Yalnızca bir `aria-label` verdiğinde ya da kendi Field\'ının içindeyken boş bırak.') },
+          { name: 'description', type: 'ReactNode', description: t('A line under the field, read out as its description.', 'Alanın altında, açıklaması olarak okunan bir satır.') },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('32, 40 or 48 px tall.', '32, 40 ya da 48 px yükseklik.') },
+          { name: 'start', type: 'ReactNode', description: t('Inside the glass, before the text: an icon, or text such as `https://`. Not part of the value.', 'Camın içinde, yazıdan önce: bir ikon ya da `https://` gibi bir metin. Değerin parçası değildir.') },
+          { name: 'end', type: 'ReactNode', description: t('Inside the glass, after the text and before the droplet.', 'Camın içinde, yazıdan sonra ve damladan önce.') },
+          { name: 'clearable', type: 'boolean', default: 'true', description: t('A clear button that pinches off the field\'s end as a droplet while there is text.', 'Yazı varken alanın ucundan damla olarak kopan bir temizle düğmesi.') },
+          { name: 'clearLabel', type: 'string', default: "'Clear'", description: t('The clear button\'s accessible name. Write it in the page\'s language.', 'Temizle düğmesinin erişilebilir adı. Sayfanın dilinde yaz.') },
+          { name: 'shake', type: 'boolean', default: 'true', description: t('Shake from side to side when the value fails its check: on a submit, and when the Field marks it invalid. Inside a Field the whole Field shakes, its label and its message too.', 'Değer kontrolden geçemeyince iki yana sallanır: bir gönderimde ve Field onu geçersiz işaretlediğinde. Bir Field içindeyse etiketi ve mesajıyla birlikte bütün Field sallanır.') },
+          { name: 'value / defaultValue / onValueChange', type: 'UI SDK Input', description: t('As on UI SDK\'s Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was.', 'UI SDK\'nın Input\'undaki gibi: kontrollü alan için değer ya da başladığı değer; ve değişiklik, nedeniyle birlikte (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` yazıyı olduğu gibi bırakır.') },
+          { name: 'controller', type: 'InputController', description: t('From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere.', '`@ui-sdk/react/input` içindeki `createInputController()` ile: alanı her yerden okur, yazar, temizler ve odaklar.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
+          { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
+          { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve renkli cam için `bg-*`\'ı.') },
+          { name: 'inputClassName', type: 'string', description: t('On the native input inside.', 'İçerideki yerel input üzerinde.') },
+          { name: 'GlassInputError match', type: "ValidityKey | boolean", description: t('When the message shows, as on UI SDK\'s FieldError: a validity flag (`\'valueMissing\'`, `\'typeMismatch\'`…), `true` for an error of your own, or left out for any problem.', 'Mesajın ne zaman göründüğü, UI SDK\'nın FieldError\'ındaki gibi: bir geçerlilik bayrağı (`\'valueMissing\'`, `\'typeMismatch\'`…), kendi hatan için `true` ya da her sorun için boş.') },
+          { name: 'GlassInputError hideAfter', type: 'number', default: '2000', description: t('How long the pill stays before it goes up and out (ms); `0` keeps it while the value is wrong. The message stays for screen readers either way.', 'Hapın yukarı çıkıp gitmeden önce kaldığı süre (ms); `0`, değer yanlış kaldıkça tutar. Mesaj her iki durumda da ekran okuyucular için yerinde kalır.') },
+          { name: 'GlassInputError onShownChange', type: '(shown: boolean) => void', default: '—', description: t('Called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill takes no room, so this is how what is below makes room for it: the example moves its button down on a phone.', 'Hap gelirken `true`, gitmeye başlarken `false` ile, aynı karede çağrılır. Hap yer kaplamaz; altındakinin ona yer açması bununla olur: örnek, telefonda butonunu aşağı kaydırır.') },
+          { name: '…', type: 'input props', description: t('Every native input prop goes to the input: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`…', 'Her yerel input prop\'u input\'a gider: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`…') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A native `<input>`: text editing, selection, autocomplete and the form behave as they always do. Name it with a Field\'s label or `aria-label`.', 'Yerel bir `<input>`: yazı düzenleme, seçim, otomatik doldurma ve form her zamanki gibi çalışır. Ona bir Field etiketiyle ya da `aria-label` ile ad ver.'),
+          t('The clear button is a button named by `clearLabel`. It is in the tab order only while there is text; pressing it empties the field, reports `clear-press` and puts the caret back.', 'Temizle düğmesi adını `clearLabel`\'dan alan bir butondur. Yalnızca yazı varken sekme sırasındadır; basınca alanı boşaltır, `clear-press` bildirir ve imleci geri koyar.'),
+          t('Inside a Field, an invalid value marks the input `aria-invalid` and the Field\'s errors describe it.', 'Bir Field içinde geçersiz bir değer input\'u `aria-invalid` olarak işaretler ve Field\'ın hataları onu açıklar.'),
+          t('A failed check marks the input `aria-invalid`, describes it with the message (UI SDK\'s FieldError) and moves the focus to it. The pill is a picture of that message, hidden from screen readers, and the message stays after the pill has gone.', 'Başarısız bir kontrol input\'u `aria-invalid` olarak işaretler, onu mesajla (UI SDK\'nın FieldError\'ı) açıklar ve odağı ona taşır. Hap, o mesajın ekran okuyuculardan gizli bir resmidir; hap gittikten sonra mesaj yerinde kalır.'),
+          t('With reduced motion the cross and the pill fade in and out, and the field does not shake; the droplet\'s own motion is the engine\'s, which reduced motion stills.', 'Hareketi azalt açıksa çarpı ve hap yalnızca solarak gelir ve gider, alan sallanmaz; damlanın kendi hareketi motorundur ve hareketi azalt onu durdurur.'),
+          t('Without WebGL2 it is a plain frosted field with a clear button at its end.', 'WebGL2 yoksa ucunda temizle düğmesi olan düz, buzlu bir alandır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'dialog',
+    group: 'components',
+    title: t('Dialog', 'Dialog'),
+    name: 'GlassDialog',
+    description: t(
+      'A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card\'s frosted glass, a little past its size, then settled, and keeps the focus until it is closed.',
+      'Bütün sayfanın üstüne yükselen bir cam pano: sayfa kararıp bekler, pano ekranın ortasında Card\'ın buzlu camıyla yükselir, boyunu biraz aşıp yerine oturur ve kapanana kadar odağı kendinde tutar.',
+    ),
+    verb: t('Rise', 'Yüksel'),
+    signature: t('A pane of glass rises over the whole page, which dims and waits behind it.', 'Bir cam pano bütün sayfanın üstüne yükselir; sayfa kararır ve arkasında bekler.'),
+    hero: 'glass-dialog-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A task the rest of the page should wait for: renaming something, a short form, a choice that needs a sentence of context.', 'Sayfanın geri kalanının beklemesi gereken bir iş: bir şeyi yeniden adlandırmak, kısa bir form, bir cümlelik açıklama isteyen bir seçim.'),
+          t('Something that can be opened from anywhere: a menu item, a keyboard shortcut, your own code. It belongs to the page, not to one button.', 'Her yerden açılabilen bir şey: bir menü öğesi, bir klavye kısayolu, kendi kodun. Tek bir butona değil, sayfaya aittir.'),
+        ],
+        avoid: [
+          t('A little more about one control: use Popover, which comes out of its button and leaves the page usable.', 'Tek bir kontrol hakkında biraz daha fazlası: butonundan çıkan ve sayfayı kullanılabilir bırakan Popover kullan.'),
+          t('A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.', 'Bir eylem listesi: Menu ya da Dropdown Menu kullan. Bir değer seçmek: Select kullan.'),
+          t('News that asks nothing of the visitor (saved, copied): do not take the page away for it.', 'Ziyaretçiden bir şey istemeyen haberler (kaydedildi, kopyalandı): bunun için sayfayı elinden alma.'),
+          t('Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.', 'Sık yapılan ve geri alınabilen bir şeyden (bir dosyayı çöpe taşımak) ya da sayfa yüklenirken bir şeyden önce sormak: yalnızca geri alınamayacak olandan önce sor.'),
+        ],
+      },
+      { type: 'install', item: 'dialog' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (üst katman, etkisiz sayfa, odak tuzağı, Escape, dışarı basma, formlar, ARIA) UI SDK\'dan gelir; bu yüzden Dialog `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from '@/components/liquid-glass/glass-dialog'
+
+<GlassDialog>
+  <GlassDialogTrigger>Archive</GlassDialogTrigger>
+  <GlassDialogContent>
+    <GlassDialogTitle>Archive this board?</GlassDialogTitle>
+    <GlassDialogDescription>It leaves the sidebar. You can bring it back from Settings.</GlassDialogDescription>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="solid" onClick={archive}>Archive</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card\'s 3, and a rim that bends the page it covers, close to the edge. It takes Card\'s `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.',
+          'Sayfa kararır ve yanıt vermeyi bırakır, pano ekranın ortasında yükselir: boyunun biraz altından büyürken belirir, boyunu biraz aşar ve yerine oturur. Camı, sayfanın üstüne açılan her yüzeyin (Popover, Menu, Select\'in listesi) camıdır; panonun üstündeki yazı, yazı dolu bir sayfanın üstünde de okunsun diye ayarlandı: %60 ton (beyaz, koyu sayfada siyah), Card\'ın 3 px\'i yerine 10 px buz ve kapladığı sayfayı kenarın hemen yanında büken bir kenar. Card\'ın `tint`, `blur` ve `optics` değerlerini alır, yazısı da camın tonunu izler. Yalnızca belirir ve kendi ortası etrafında büyür, hiç kaymaz; böylece camın gösterdiği sayfa her an arkasındaki sayfadır. Kapanış açılıştan hızlıdır: pano biraz çöküp gider, karartı da onunla kalkar. Bir Close parçasına basmak panoyu basılan yerden aydınlatır. Tetikleyici bir GlassButton\'dır ve onun özelliklerini alır (`material`, `size`, `icon`); `asChild` onu kendi öğene koyar.',
+        ),
+      },
+      h('Inside the pane', 'Panonun içi'),
+      {
+        type: 'p',
+        text: t(
+          'The pane is laid out as Apple lays out an alert in its Human Interface Guidelines. The title and the message lead, 22 px in from the edge; the buttons sit closer to it, 14 px, as capsules a finger can find (48 px). One or two buttons share the row in one width, the main action trailing; three, or two whose words do not fit side by side, stack, the main action on top and Cancel at the bottom. Write them in the order of a row, Cancel first: the footer turns them over when it stacks (`stack` stacks them always). The pane\'s corners are the buttons\' corners grown by the space around them (14 + 24 = 38 px), so the two curves run together. An alert is narrower than a dialog: 20rem, the width of an alert on a phone, where a dialog keeps 28rem for a form. `GlassDialogIcon` puts an icon over the title, as a Mac shows the app\'s icon in an alert. The main action is Apple\'s blue and a destructive answer Apple\'s red, each with its dark-mode value. Command-Period closes the pane, as Escape does.',
+          'Pano, Apple\'ın İnsan Arayüzü Yönergeleri\'nde bir uyarıyı dizdiği gibi dizilir. Başlık ve mesaj önde gelir, kenardan 22 px içeride; butonlar kenara daha yakındır, 14 px, parmağın bulabileceği kapsüller olarak (48 px). Bir ya da iki buton satırı eşit genişlikte paylaşır, ana eylem sonda; üç buton ya da sözcükleri yan yana sığmayan iki buton alt alta dizilir, ana eylem en üstte, Cancel en altta. Onları bir satırın sırasıyla yaz, önce Cancel: alt alta dizerken footer sırayı kendisi çevirir (`stack` onları her zaman alt alta dizer). Panonun köşeleri, butonların köşelerinin çevrelerindeki boşluk kadar büyümüş hâlidir (14 + 24 = 38 px); böylece iki eğri birlikte akar. Uyarı, dialog\'dan dardır: telefondaki bir uyarının genişliği olan 20rem; dialog ise bir form için 28rem\'i korur. `GlassDialogIcon` başlığın üstüne bir ikon koyar; Mac\'in bir uyarıda uygulamanın ikonunu gösterdiği gibi. Ana eylem Apple\'ın mavisi, yok eden yanıt Apple\'ın kırmızısıdır; her biri koyu temadaki değeriyle. Command-Nokta, Escape gibi panoyu kapatır.',
+        ),
+      },
+      {
+        type: 'list',
+        items: [
+          t('The title says what happened, in two lines at most, never just "Error". A whole sentence ends in its mark ("Empty the trash?"); a fragment takes a capital on each word and no mark ("Rename Board").', 'Başlık ne olduğunu söyler, en fazla iki satırda; asla yalnızca "Hata" değil. Tam bir cümle kendi işaretiyle biter ("Çöp boşaltılsın mı?"); bir parça cümle (İngilizcede her sözcüğü büyük harfle) işaretsiz yazılır ("Panoyu Yeniden Adlandır").'),
+          t('The message is there only when it adds something: short, in whole sentences. It does not explain the buttons; their words should.', 'Mesaj yalnızca bir şey kattığında vardır: kısa, tam cümlelerle. Butonları açıklamaz; bunu onların sözcükleri yapmalı.'),
+          t('Three answers at most, each a verb or two for what it does ("Empty Trash", "Save"), never "Yes" or "No", and "OK" only when the pane only informs. The way out is always called "Cancel", and it is never the main action.', 'En fazla üç yanıt; her biri ne yaptığını söyleyen bir ya da iki sözcüklük bir fiil ("Çöpü Boşalt", "Kaydet"), asla "Evet" ya da "Hayır"; "Tamam" yalnızca pano sadece bilgi veriyorsa. Çıkış her zaman "Cancel" (İptal) adını taşır ve asla ana eylem olmaz.'),
+          t('`variant="destructive"` is for an answer that destroys what the visitor did not set out to destroy ("Don\'t Save" when they only closed a draft). When they chose it (Empty Trash), the answer that confirms it is the main action, `solid`, and Cancel is always there beside a destructive one.', '`variant="destructive"`, ziyaretçinin yok etmeye niyetlenmediği bir şeyi yok eden yanıt içindir (yalnızca bir taslağı kapattığında "Kaydetme"). Bunu kendisi seçtiyse (Çöpü Boşalt), onu onaylayan yanıt ana eylemdir, `solid`; yok eden bir yanıtın yanında da her zaman bir Cancel bulunur.'),
+          t('An alert that comes back every time can offer to stop asking: a checkbox ("Don\'t ask again") above the buttons.', 'Her seferinde yeniden çıkan bir uyarı sormayı bırakmayı önerebilir: butonların üstünde bir onay kutusu ("Bir daha sorma").'),
+        ],
+      },
+      { type: 'demo', id: 'glass-dialog-stack', title: t('Three answers, stacked', 'Alt alta üç yanıt') },
+      h('Forms', 'Formlar'),
+      {
+        type: 'p',
+        text: t(
+          'Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button\'s `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.',
+          'Panoya bir `<form method="dialog">` koy ve ana eyleme `type="submit"` ver: form gönderilince, ancak geçerliyse, dialog\'u kapatır; böylece bir alanda Enter kaydeder. Gönder butonunun `value` değeri `onOpenChange` içinde `details.returnValue` olarak döner. Odak ilk alanda, metni seçili olarak başlar; içerikteki `initialFocus` başka bir yer seçer. Sayfanın başındaki örnek böyle bir formdur.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'rename.tsx',
+        code: `<GlassDialogContent>
+  <GlassDialogTitle>Rename Board</GlassDialogTitle>
+  <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
+    <input name="name" required defaultValue={name} />
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
+    </GlassDialogFooter>
+  </form>
+</GlassDialogContent>`,
+      },
+      h('Opening it yourself', 'Kendin açmak'),
+      {
+        type: 'p',
+        text: t(
+          'A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or create a controller and open it from anywhere: a menu item, a row of a table, your own code. `controller.open()` returns a Promise that resolves when the dialog closes, with the reason and the `returnValue`. Focus goes back to wherever it was before the dialog opened.',
+          'Dialog bir tetikleyiciye ihtiyaç duymaz. Onu `open` ve `onOpenChange` ile yönet ya da bir controller oluşturup her yerden aç: bir menü öğesinden, bir tablo satırından, kendi kodundan. `controller.open()`, dialog kapandığında nedeni ve `returnValue` değeriyle çözülen bir Promise döndürür. Odak, dialog açılmadan önce neredeyse oraya döner.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'from-a-menu.tsx',
+        code: `import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+
+const [rename] = useState(() => createDialogController())
+
+<GlassMenu>
+  <GlassMenuTrigger aria-label="More" className="w-12 px-0"><Ellipsis /></GlassMenuTrigger>
+  <GlassMenuContent>
+    <GlassMenuItem onSelect={() => rename.open()}>Rename…</GlassMenuItem>
+  </GlassMenuContent>
+</GlassMenu>
+
+<GlassDialog controller={rename}>
+  <GlassDialogContent>…</GlassDialogContent>
+</GlassDialog>`,
+      },
+      h('A question that must be answered', 'Yanıtlanması gereken bir soru'),
+      {
+        type: 'p',
+        text: t(
+          '`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` writes the Close part that destroys something in red.',
+          '`GlassDialog` üzerindeki `alert` onu bir uyarı dialog\'una çevirir: bir şey olmadan önce ziyaretçinin yanıtlaması gereken bir soru için; bir şeyi silmek, kaydedilmemiş işi bırakmak. Aynı pano, aynı cam. Değişen, ondan nasıl çıkıldığıdır: dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar (bu yüzden hiçbir şey kaybettirmeyen yanıtı başa koy) ve ekran okuyucular onu `alertdialog` olarak duyar. Escape onu yine kapatır; o ilk yanıtın yapacağı gibi. `variant="destructive"` bir şeyi yok eden Close parçasını kırmızıyla yazar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-dialog-alert', title: t('Empty the trash?', 'Çöp boşaltılsın mı?') },
+      {
+        type: 'p',
+        text: t(
+          'To ask from code, create the question once with `createConfirm()`, give its `controller` to the dialog and `value="confirm"` to the Close part that agrees. Calling it opens the dialog and returns a Promise of the answer: `true` for that part, `false` for every other way out. Questions asked while one is open wait their turn.',
+          'Soruyu koddan sormak için onu `createConfirm()` ile bir kez oluştur, `controller` değerini dialog\'a, `value="confirm"` değerini de onaylayan Close parçasına ver. Onu çağırmak dialog\'u açar ve yanıtın Promise\'ini döndürür: o parça için `true`, diğer bütün çıkışlar için `false`. Biri açıkken sorulan sorular sırasını bekler.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'delete.tsx',
+        code: `import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const [ask] = useState(() => createConfirm())
+
+async function remove() {
+  if (await ask()) await deleteBoard()
+}
+
+<GlassDialog alert controller={ask.controller}>
+  <GlassDialogContent>
+    <GlassDialogTitle>Delete this board?</GlassDialogTitle>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="destructive" value="confirm">Delete</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>`,
+      },
+      h('Inside a frame', 'Bir çerçevenin içinde'),
+      {
+        type: 'p',
+        text: t(
+          '`inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.',
+          '`GlassDialogContent` üzerindeki `inline`, panoyu ve karartısını sayfanın üstü yerine dialog\'u saran konumlandırılmış kutunun içinde tutar: bir uygulama önizlemesi, bir panel, bir kart. Onu `modal="trap-focus"` ile birlikte kullan; Tab panonun içinde kalır, çerçevenin dışındaki sayfa kullanılabilir olur.',
+        ),
+      },
+      { type: 'demo', id: 'glass-dialog-inline', title: t('An album in its own frame', 'Kendi çerçevesinde bir albüm') },
+      h('Long content', 'Uzun içerik'),
+      {
+        type: 'p',
+        text: t(
+          'The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.',
+          'Pano hiçbir zaman kendisi kaydırılan bir kutu değildir: cam kenarının biraz dışına çizilir ve kaydırma kutusu onu keserdi. Pano ekrandan uzun olmayan bir sütundur; bu yüzden kayması gereken bölüme `min-h-0 overflow-y-auto` ver, başlığı ve eylemleri onun dışında tut.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean, details) => void', description: t('On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it.', '`GlassDialog` üzerinde: dialog\'u kendin yönet ya da kendi durumunu tutsun. `details.reason` neden değiştiğini, `details.returnValue` onu neyin kapattığını söyler.') },
+          { name: 'alert', type: 'boolean', default: 'false', description: t('An alert dialog: always modal, a press outside does not close it, focus starts on the first Close part, and its role is `alertdialog`. Its controller comes from `createAlertDialogController()` or `createConfirm()`.', 'Bir uyarı dialog\'u: her zaman kiplidir, dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar ve rolü `alertdialog` olur. Controller\'ı `createAlertDialogController()` ya da `createConfirm()` ile gelir.') },
+          { name: 'modal', type: "boolean | 'trap-focus'", default: 'true', description: t('`true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim.', '`true`: sayfa etkisizdir ve kaymaz. `trap-focus`: Tab panoda kalır, sayfa kaymaya ve basışları almaya devam eder. `false`: sayfanın yanında duran, karartısız bir pano.') },
+          { name: 'dismissible', type: 'boolean', default: 'true', description: t('Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried.', 'Escape ve dışarı basmanın onu kapatıp kapatmadığı. Formda kaydedilmemiş değişiklik varken `false`; o zaman `onDismissAttempt` birinin denediğini bildirir.') },
+          { name: 'controller', type: 'DialogController', description: t('From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it.', '`createDialogController()` ile oluşturulur: dialog\'u her yerden açıp kapatır ve dışındaki tetikleyicileri ona bağlar.') },
+          { name: 'GlassDialogTrigger material / size / icon / iconPosition / tint / pull', type: 'GlassButton props', description: t('The trigger is a GlassButton: clear glass, `md`, by default.', 'Tetikleyici bir GlassButton\'dır: varsayılan olarak berrak cam, `md`.') },
+          { name: 'GlassDialogTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (your own button, a `GlassButtonGroupItem`) instead of a GlassButton.', 'Tetikleyiciyi bir GlassButton yerine tek çocuğuna (kendi butonun, bir `GlassButtonGroupItem`) koyar.') },
+          { name: 'GlassDialogTrigger shortcut', type: 'string', description: t('Keys that open it, as `mod+k` (Command on Apple platforms, Control elsewhere).', 'Onu açan tuşlar, `mod+k` biçiminde (Apple platformlarında Command, diğerlerinde Control).') },
+          { name: 'GlassDialogContent dim', type: 'number', default: '0.3', description: t('How dark the page goes behind the pane, 0–1. `0` leaves it as it is.', 'Panonun arkasında sayfanın ne kadar karardığı, 0–1. `0` onu olduğu gibi bırakır.') },
+          { name: 'GlassDialogContent tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The pane\'s glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Panonun camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'GlassDialogContent inline', type: 'boolean', default: 'false', description: t('Keep the pane and its dim inside the positioned box around the dialog instead of over the page.', 'Panoyu ve karartısını sayfanın üstü yerine dialog\'u saran konumlandırılmış kutunun içinde tutar.') },
+          { name: 'GlassDialogContent initialFocus / finalFocus', type: 'string | Element | () => Element', description: t('Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was).', 'Açılırken odağın gittiği yer (varsayılan: odaklanabilir ilk öğe) ve kapandıktan sonra gittiği yer (varsayılan: önceden neredeyse).') },
+          { name: 'GlassDialogContent className', type: 'string', description: t('Classes for the pane: `w-[min(28rem,calc(100%-2rem))]` (`20rem` for an alert), `rounded-[38px]`, `px-[22px] pt-[23px] pb-3.5`, `gap-4` by default.', 'Pano için sınıflar: varsayılan olarak `w-[min(28rem,calc(100%-2rem))]` (uyarıda `20rem`), `rounded-[38px]`, `px-[22px] pt-[23px] pb-3.5`, `gap-4`.') },
+          { name: 'GlassDialogIcon', type: 'className', description: t('An icon over the title, at its leading edge: your app\'s mark or a symbol of what the pane is about.', 'Başlığın üstünde, baş kenarında bir ikon: uygulamanın işareti ya da panonun konusunun bir simgesi.') },
+          { name: 'GlassDialogTitle / GlassDialogDescription', type: 'className', description: t('Name the dialog and say what it is for.', 'Dialog\'u adlandırır ve ne için olduğunu söyler.') },
+          { name: 'GlassDialogFooter stack', type: 'boolean', description: t('The answers, written Cancel first. One or two share the row in one width; three, or two that do not fit, stack with the main action on top. `true` stacks them always, `false` keeps three in a row.', 'Yanıtlar, önce Cancel yazılır. Bir ya da iki tanesi satırı eşit genişlikte paylaşır; üç tanesi ya da sığmayan iki tanesi ana eylem en üstte olacak biçimde alt alta dizilir. `true` her zaman alt alta dizer, `false` üçünü bir satırda tutar.') },
+          { name: 'GlassDialogClose variant', type: "'quiet' | 'solid' | 'destructive'", default: "'quiet'", description: t('A soft button in the pane\'s own tone (Cancel and every other answer), the main action in Apple\'s blue (systemBlue), or Apple\'s red (systemRed) in words on the soft button for an answer that destroys what the visitor did not set out to destroy. It closes the dialog; `onClick` runs as it does.', 'Panonun kendi tonunda yumuşak bir buton (Cancel ve diğer bütün yanıtlar), Apple\'ın mavisiyle (systemBlue) ana eylem ya da ziyaretçinin yok etmeye niyetlenmediği bir şeyi yok eden yanıt için yumuşak buton üstünde Apple\'ın kırmızısıyla (systemRed) sözcükler. Dialog\'u kapatır; `onClick` o sırada çalışır.') },
+          { name: 'GlassDialogClose type / value / action', type: "'submit' / string / () => unknown", description: t('`type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles.', '`type="submit"` kendisini saran `<form method="dialog">` formunu gönderir. `value`, `returnValue` olarak bildirilir. Promise döndüren bir `action`, sonuçlanana kadar dialog\'u açık, butonu beklemede tutar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('A modal `dialog` (an `alertdialog` with `alert`) named by its title and described by its description: always give it a `GlassDialogTitle`.', 'Adını başlığından, açıklamasını açıklama parçasından alan kipli bir `dialog` (`alert` ile bir `alertdialog`): ona her zaman bir `GlassDialogTitle` ver.'),
+          t('Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.', 'Açılırken odak panoya geçer ve Tab içinde kalır; sayfanın geri kalanı etkisizdir ve kaymaz.'),
+          t('Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.', 'Escape, dışarı basma ve her Close parçası onu kapatır; odak tetikleyiciye ya da önceden neredeyse oraya döner. Uyarı dialog\'unu dışarı basmak kapatmaz.'),
+          t('An icon-only trigger or Close part needs an `aria-label`.', 'Yalnız ikonlu tetikleyici ya da Close parçası `aria-label` ister.'),
+          t('With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.', 'Hareketi azalt açıksa pano yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'accordion',
+    tempo: true,
+    group: 'components',
+    title: t('Accordion', 'Accordion'),
+    name: 'GlassAccordion',
+    description: t(
+      'A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.',
+      'Her biri bir karta açılan cam haplardan bir liste: hap, diğerleri yer açarken eni ve boyuyla içeriğini taşıyan bir karta büyür; yukarı ve aşağı düğmeleri karttan karta geçer. Ayrılan karolardan bir blok da öbür biçimidir.',
+    ),
+    verb: t('Expand', 'Genişle'),
+    signature: t('A glass pill expands into a card while the others make room.', 'Cam bir hap, diğerleri yer açarken bir karta genişler.'),
+    hero: 'glass-accordion-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A short list of things to look at one at a time, each with a few lines to say: the five pillars of Islam, the features of a product on a landing page, the steps of a tour beside a picture.', 'Teker teker bakılacak, her birinin söyleyecek birkaç satırı olan kısa bir liste: İslam\'ın beş şartı, tanıtım sayfasında bir ürünün özellikleri, bir görselin yanında bir turun adımları.'),
+          t('Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).', 'Sorular ve cevaplar, bir ayarlar sayfasının bölümleri, bir siparişin ayrıntıları: karoları kullan (`variant="tiles"`).'),
+        ],
+        avoid: [
+          t('Switching between views of the same thing, where one is always shown: use Tabs.', 'Aynı şeyin, biri hep görünen görünümleri arasında geçiş: Tabs kullan.'),
+          t('Actions, or a value to pick: use Menu, Dropdown Menu or Select.', 'Eylemler ya da seçilecek bir değer: Menu, Dropdown Menu ya da Select kullan.'),
+          t('Content everyone needs to read: do not hide it behind a press.', 'Herkesin okuması gereken içerik: onu bir basışın arkasına saklama.'),
+        ],
+      },
+      { type: 'install', item: 'accordion' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (hangi öğelerin açık olduğu, klavye, başlıklar, ARIA, sayfada bul) UI SDK\'dan gelir; bu yüzden Accordion `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+<GlassAccordion>
+  <GlassAccordionPrevious />
+  <GlassAccordionNext />
+
+  <GlassAccordionList>
+    <GlassAccordionItem value="salah">
+      <GlassAccordionTrigger>Salah</GlassAccordionTrigger>
+      <GlassAccordionContent>Five prayers a day, facing the Kaaba.</GlassAccordionContent>
+    </GlassAccordionItem>
+    <GlassAccordionItem value="sawm">
+      <GlassAccordionTrigger>Sawm</GlassAccordionTrigger>
+      <GlassAccordionContent>The fast of Ramadan, from dawn until sunset.</GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordionList>
+
+  <GlassAccordionClose />
+</GlassAccordion>`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại\'s Apple Accordion (MIT), written on the engine\'s frame so each pill\'s glass is drawn at the size the pill has on that frame.',
+          'Kapalıyken her öğe etiketi kadar geniş bir haptır. Birine bas; 0,45 saniyede (`tempo="quick"` ile 0,3 saniyede, geri küçülürken 0,25 saniyede) eni ve boyuyla birlikte bir karta büyür, üstündeki ve altındaki haplar yer açar. Etiketi hemen çekilir; içerik, kartta ona yer açılınca biraz yükselerek gelir. Başka bir hapa bas; ikisi yer değiştirir. Hareket Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı ve motorun karesinde yazılıyor; böylece her hapın camı, hapın o karedeki boyutuyla çizilir.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.',
+          'Bir kartı Escape, `GlassAccordionClose` ya da başka birini açmak kapatır: açıkken kendi etiketi görünmez. `GlassAccordionPrevious` ve `GlassAccordionNext` kartı kapatmadan üstteki ya da alttaki öğeyi açar, devre dışı öğeleri atlar. Üç düğme yalnızca bir kart açıkken görünür ve onları sınıflarla sen yerleştirirsin; gerekmiyorsa hiç koyma. Öğeler `GlassAccordionList` içine girer; bir kart en çok 400 px genişliğindedir ve accordion\'un 80 px eksiğinden geniş olmaz. `value` ve `onValueChange` hangi kartın açık olduğunu söyler (UI SDK\'nın tuttuğu gibi bir liste); listenin yanında ona eşlik eden bir şey göstermek için.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The pills wear the glass of everything that opens over the page, Dialog\'s pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.',
+          'Haplar, sayfanın üstüne açılan her şeyin camını taşır; Dialog\'un panosu da onlardan biri: %60 ton (beyaz, koyu sayfada siyah), 10 px buz ve sayfayı kenarın hemen yanında büken bir kenar. Bu yüzden accordion\'u bir şeyin üstüne koy: bir görsel, renkli bir bölüm, yazı dolu bir sayfa. `GlassAccordion` üzerindeki `tint`, `blur` ve `optics` kendi değerini kurar; yazı da camın tonunu izler.',
+        ),
+      },
+      h('Tiles', 'Karolar'),
+      { type: 'demo', id: 'glass-accordion-tiles', title: t('A block of tiles that part (variant="tiles")', 'Ayrılan karolardan bir blok (variant="tiles")') },
+      {
+        type: 'p',
+        text: t(
+          '`variant="tiles"` is the accordion for questions and answers. Its items are the accordion\'s own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.',
+          '`variant="tiles"` sorular ve cevaplar için olan accordion\'dur. Öğeleri accordion\'un kendi çocuklarıdır; liste ve düğme yoktur. Kapalıyken karolar tek bir blok gibi birbirine yaslanır: yalnızca dış köşeleri yuvarlaktır. Bir soruya bas; karosu komşularından 10 px uzaklaşır, dört köşesi de yuvarlanır, ona bakan köşeler de onunla yuvarlanır. Boyu, kendini onda bir kadar aşıp oturan bir yayla açılır; kapanırken dinlenme boyunun o kadar altına çöküp geri gelir. Cevap 2 px bulanıklıktan netleşerek belirir. Açık karoya basmak onu kapatır; `bounce={false}` boyun kendini aşmadan oturmasını sağlar.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'faq.tsx',
+        code: `<GlassAccordion variant="tiles" defaultValue={['hours']}>
+  <GlassAccordionItem value="hours">
+    <GlassAccordionTrigger>When does the fast begin and end?</GlassAccordionTrigger>
+    <GlassAccordionContent>From dawn until sunset.</GlassAccordionContent>
+  </GlassAccordionItem>
+  <GlassAccordionItem value="fitr">
+    <GlassAccordionTrigger>What is zakat al-fitr?</GlassAccordionTrigger>
+    <GlassAccordionContent>A charity given before the Eid prayer.</GlassAccordionContent>
+  </GlassAccordionItem>
+</GlassAccordion>`,
+      },
+      h('More than one open', 'Birden fazlası açık'),
+      {
+        type: 'p',
+        text: t(
+          'One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.',
+          'Aynı anda tek öğe açıktır. `multiple` birkaçının açık kalmasına izin verir: her hap kendi kartıdır, açık her karo da ayrı durur. `collapsible={false}` her zaman bir öğeyi açık tutar. `value` ve `onValueChange` onu yönetir; değer her zaman açık öğelerin listesidir.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'settings.tsx',
+        code: `const [open, setOpen] = useState(['profile'])
+
+<GlassAccordion variant="tiles" multiple value={open} onValueChange={setOpen}>
+  <GlassAccordionItem value="profile">…</GlassAccordionItem>
+  <GlassAccordionItem value="billing">…</GlassAccordionItem>
+  <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
+</GlassAccordion>`,
+      },
+      h('Content the page can find', 'Sayfanın bulabildiği içerik'),
+      {
+        type: 'p',
+        text: t(
+          'Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser\'s find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.',
+          'Kapalı içerik sayfadan çıkar. `keepMounted` onu gizli olarak HTML\'de tutar; betik çalıştırmayan bir tarayıcı botu da onu okur. `hiddenUntilFound` ayrıca tarayıcının sayfada bul özelliğinin metnini bulmasına izin verir; bulduğunda öğe açılır. İkisini de bütün öğeler için `GlassAccordion` üzerinde ya da tek bir `GlassAccordionContent` üzerinde ver.',
+        ),
+      },
+            { type: 'note', text: t('Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski\'s timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo(\'quick\')`; the prop wins over the page. Nothing extra to install.', 'Hız: yukarıdaki önizlemede Varsayılan / Hızlı seçimi var. Hızlı, Emil Kowalski\'nin sürelerini oynar; varsayılan, camın yapıldığı hızdır. Tek bir bileşende `tempo` ile ya da bütün sayfa için bir kez `setGlassTempo(\'quick\')` ile ayarla; prop sayfadakini geçer. Ek bir kurulum gerekmez.') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassAccordion`: `quick`: a card opens in 0.3 s and closes in 0.25 instead of 0.45, and the tiles move on a stiffer spring (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassAccordion` üzerinde: `quick`: bir kart 0,45 saniye yerine 0,3 saniyede açılır, 0,25 saniyede kapanır; karolar daha sert bir yayla hareket eder (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'variant', type: "'pills' | 'tiles'", default: "'pills'", description: t('Pills that each open into a card, or a block of tiles that part to let one open.', 'Her biri bir karta açılan haplar ya da biri açılsın diye ayrılan karolardan bir blok.') },
+          { name: 'value / defaultValue / onValueChange', type: 'string[] / string[] / (value: string[], details) => void', description: t('On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state.', '`GlassAccordion` üzerinde: açık öğelerin değerleri. Onları kendin yönet ya da accordion kendi durumunu tutsun.') },
+          { name: 'multiple', type: 'boolean', default: 'false', description: t('Whether several items can be open at once.', 'Aynı anda birkaç öğenin açık olup olamayacağı.') },
+          { name: 'collapsible', type: 'boolean', default: 'true', description: t('Whether the open item can close. `false` keeps one open.', 'Açık öğenin kapanıp kapanamayacağı. `false` birini açık tutar.') },
+          { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from opening or closing. On `GlassAccordionItem`: that item.', 'Bütün öğelerin açılıp kapanmasını durdurur. `GlassAccordionItem` üzerinde: o öğeyi.') },
+          { name: 'bounce', type: 'boolean', default: 'true', description: t('Tiles: whether the height goes a little past its size before it settles.', 'Karolar: boyun oturmadan önce kendini biraz aşıp aşmadığı.') },
+          { name: 'tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Cam, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'keepMounted / hiddenUntilFound', type: 'boolean', default: 'false', description: t('Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item.', 'Kapalı içeriği gizli olarak sayfada tutar; sayfada bul onu açabilir. Tek öğe için `GlassAccordionContent` üzerinde de verilir.') },
+          { name: 'controller', type: 'AccordionController', description: t('From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`).', '`createAccordionController()` ile oluşturulur: öğeleri her yerden açar, kapatır ve değiştirir (`open(value)`, `closeAll()`).') },
+          { name: 'GlassAccordionList className', type: 'string', description: t('Pills: the column the items stand in (`flex flex-col items-start gap-3`).', 'Haplar: öğelerin dizildiği sütun (`flex flex-col items-start gap-3`).') },
+          { name: 'GlassAccordionItem value', type: 'string', description: t('Names the item in the accordion\'s `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes.', 'Öğeyi accordion\'un `value` değerinde adlandırır; yukarı ve aşağı düğmeleri yalnızca değeri olan öğelere geçer. `onOpenChange` açılmadan ya da kapanmadan önce çalışır.') },
+          { name: 'GlassAccordionItem className', type: 'string', description: t('Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion).', 'Hap (köşeleri 28 px; boyutu harekete aittir) ya da karo (varsayılan `px-6`; 18 px köşeleri ve açık karonun çevresindeki 10 px harekete aittir) için sınıflar.') },
+          { name: 'GlassAccordionTrigger / GlassAccordionContent className', type: 'string', description: t('Classes for the label (a pill\'s: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card\'s: `p-7 text-base`).', 'Etiket (hapınki: `h-14 ps-3.5 pe-8 text-base font-medium`) ve içerik (kartınki: `p-7 text-base`) için sınıflar.') },
+          { name: 'GlassAccordionPrevious / Next / Close', type: 'button props', description: t('Pills: the kit\'s own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon.', 'Haplar: kitin kendi `GlassButton`\'ı, 36 px diskler olarak. `className` onları yerleştirir, `aria-label` kendi dilinde adlandırır (varsayılan `Previous`, `Next`, `Close`), `children` ikonun yerini alır.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.', 'Her etiket bir başlığın (`h3`) içindeki bir `<button>`\'dır; `aria-expanded` ve `aria-controls` taşır. İçeriği, adını etiketten alan bir `region`\'dır.'),
+          t('Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.', 'Haplar: kart açılırken odak karta geçer; Escape ya da Close onu hapa geri verir. Yukarı ve aşağı düğmeleri odağı tutar, böylece yeniden basmak adımlamayı sürdürür; uçta kaldırılmazlar, `aria-disabled` olurlar.'),
+          t('Tiles: Tab moves from question to question; Enter and Space open and close.', 'Karolar: Tab sorudan soruya geçer; Enter ve Space açıp kapatır.'),
+          t('Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.', 'Kapalı içerik sayfanın dışındadır ya da `keepMounted` ile gizlidir; kapalıyken okunmaz ve odaklanmaz.'),
+          t('With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.', 'Hareketi azalt açıksa kart ya da karo boyutunu bir anda alır, içerik yalnızca belirir. WebGL2 yoksa haplar ve karolar düz, buzlu panellerdir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'toast',
+    group: 'components',
+    title: t('Toast', 'Toast'),
+    name: 'GlassToaster',
+    description: t(
+      'News that arrives on the page: the page leans in towards the place where a toast is about to stand, the toast comes up out of it, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; press the pile and it opens into a list under a header of glass buttons that shows less or clears it. Each toast is swiped away.',
+      'Sayfaya gelen haber: sayfa, bildirimin duracağı yere doğru içe bükülür, bildirim oradan çıkar ve sayfa kendini bırakırken dışarı bir dalga yayılır. Bildirimler en yenisinin arkasında yığılır; yığına basınca, daha az gösteren ya da hepsini temizleyen cam butonlu bir başlığın altında listeye açılır. Her bildirim kaydırılarak gönderilir.',
+    ),
+    verb: t('Arrive', 'Gel'),
+    signature: t('The page leans in towards one place, and a toast comes up out of it.', 'Sayfa bir noktaya doğru içe bükülür ve bildirim oradan çıkar.'),
+    hero: 'glass-toast-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('News that asks nothing of the visitor, or offers one way back: saved, sent, copied, archived with an Undo.', 'Ziyaretçiden bir şey istemeyen ya da tek bir geri dönüş sunan haberler: kaydedildi, gönderildi, kopyalandı, bir Geri Al ile arşivlendi.'),
+          t('The outcome of something that took a moment: an upload, a save over a slow connection. One toast loads, then turns into the result.', 'Biraz süren bir işin sonucu: bir yükleme, yavaş bağlantıda bir kayıt. Tek bir bildirim yüklenir, sonra sonuca dönüşür.'),
+          t('Something nobody pressed: a message from someone else, a payment that came in.', 'Kimsenin basmadığı bir şey: başkasından gelen bir mesaj, hesaba geçen bir ödeme.'),
+        ],
+        avoid: [
+          t('A question that must be answered: use Dialog with `alert`. A toast leaves by itself.', 'Yanıtlanması gereken bir soru: `alert` ile Dialog kullan. Bildirim kendiliğinden gider.'),
+          t('What is wrong with one field of a form: say it beside the field, where it stays.', 'Bir formun tek bir alanındaki hata: bunu alanın yanında, kalıcı olarak söyle.'),
+          t('Every row checked or every key typed: the page leaning in marks a moment, and a moment that repeats is noise. Keep such toasts rare, or give the toaster `gather={false}`.', 'İşaretlenen her satır ya da yazılan her tuş: sayfanın içe bükülmesi bir anı işaretler, tekrarlayan bir an ise gürültüdür. Böyle bildirimleri seyrek tut ya da toaster\'a `gather={false}` ver.'),
+        ],
+      },
+      { type: 'install', item: 'toast' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the queue and its timers, the top layer, the stack\'s measures, the swipe, F6 and Escape, the announcements to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (kuyruk ve zamanlayıcıları, üst katman, yığının ölçüleri, kaydırma, F6 ve Escape, ekran okuyuculara duyurular) UI SDK\'dan gelir; bu yüzden Toast `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+
+// Once, near the root of your app.
+<GlassToaster />
+
+// From anywhere: a component, a server action's callback, plain code.
+toast('Event created')
+toast.success('Changes saved', { description: 'Friday at 10:00' })
+toast('Message archived', { action: { label: 'Undo', onAction: restore } })`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'Place `GlassToaster` once and call `toast()` from anywhere; it returns the toast\'s id. As a toast arrives, the page around where it will stand is drawn in towards that place for a third of a second, softening in a ring around it. Half way through, the toast comes up out of it: it fades up as it grows from 80%, lands a little past its size and settles, on the spring Dialog\'s pane rises on. Then the page lets go and one crest runs outwards, leaving it flat. The toast wears the glass of every surface that opens over the page (Dialog\'s pane, a Popover, a Menu): a 60% tint, a 10 px frost and a rim that bends the page it covers, and its text follows the tone of the glass.',
+          '`GlassToaster`\'ı bir kez yerleştir ve `toast()`\'u her yerden çağır; bildirimin id\'sini döndürür. Bir bildirim gelirken, duracağı yerin etrafındaki sayfa saniyenin üçte biri boyunca o noktaya doğru içe çekilir ve etrafında bir halka hâlinde yumuşar. Yolun yarısında bildirim oradan çıkar: %80\'den büyürken belirir, boyunu biraz aşar ve yerine oturur; Dialog\'un panosunun yükseldiği yayla. Sonra sayfa kendini bırakır ve dışarı doğru tek bir dalga yayılıp onu yeniden düz bırakır. Bildirim, sayfanın üstüne açılan her yüzeyin (Dialog\'un panosu, Popover, Menu) camını taşır: %60 ton, 10 px buz ve kapladığı sayfayı büken bir kenar; yazısı da camın tonunu izler.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The stack stands at the top right of the screen unless you place it elsewhere (`side`, `align`). Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px under it. It looks the same wherever it stands, the newest on top and the rest under it: at the bottom of the screen the stack stands on its place, so the newest is lifted by the ones under it. Press the pile, or move the keyboard\'s focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list\'s name (`title`) and two small glass buttons. The header\'s row only frosts the page behind it, with the toasts\' own blur: no tint, no line, no bend and no edge. The frost has nowhere it begins: it grows from nothing well past the row to twice the toasts\' blur under the name, so the name reads over whatever the list covers and no card stands behind it. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it. However a toast is closed, it goes where it stands, as a notification does: within a seventh of a second what it says blurs away and the glass fades as it grows a little, so the page shows sharp through it before it has gone. A swiped one goes the same way on its way off to the side.',
+          'Yığın, başka bir yere koymadıkça (`side`, `align`) ekranın sağ üstünde durur. Yeni bildirimler öne gelir: arkadakiler en yenisi kadar boyda, her biri biraz daha küçük durur ve onun altından 10 px taşar. Nerede durursa dursun aynı görünür, en yenisi üstte, ötekiler altında: ekranın altında yığın yerinin üstüne oturur, en yeni bildirimi altındakiler yukarı kaldırır. Yığına bas ya da klavyenin odağını içine taşı; bir bildirim merkezindeki gibi listeye açılır: her bildirim bir öncekinin altında, listenin adını (`title`) ve iki küçük cam butonu taşıyan bir başlığın altında. Başlığın satırı arkasındaki sayfayı yalnızca buzlar, bildirimlerin kendi bulanıklığıyla: ton yok, çizgi yok, bükme yok, kenar yok. Buzun başladığı bir yer yoktur: satırın epey dışında hiçten başlar, adın altında bildirimlerin bulanıklığının iki katına varır; böylece ad, listenin örttüğü her şeyin üstünde okunur ve arkasında bir kart durmaz. Daha az göster listeyi yeniden yığına katlar. Öbürü bir çarpıdır; işaretçi üstündeyken Temizle\'ye açılır, o sırada Daha az göster bir oka katlanır; basınca bütün bildirimleri kapatır. Sözcükleri sen çevirirsin (`labels`), `expanded` yığını hep liste tutar, tek bildirimi kalan liste kendiliğinden kapanır. İşaretçi ya da odak yığındayken zamanlayıcılar bekler. Bir bildirim beş saniye sonra gider (`duration`, ms olarak, tek bir bildirimde ya da `createToaster` ile oluşturulan bir toaster\'da; `Infinity` onu tutar). Durduğu kenara ya da hizalandığı uca doğru kaydırılabilir; cam, sayfanın elindeki resminin üstünde parmağı izler. Köşesindeki kapatma düğmesi işaretçi üstündeyken görünür. Bildirim nasıl kapatılırsa kapatılsın, bir bildirimin yaptığı gibi durduğu yerde gider: saniyenin yedide biri içinde yazısı bulanıklaşarak kaybolur, cam da hafifçe büyürken solar; cam daha gitmeden sayfa arkasında net görünür. Kaydırılan bildirim de yana giderken aynı biçimde gider.',
+        ),
+      },
+      h('Types and promises', 'Türler ve promise\'ler'),
+      {
+        type: 'p',
+        text: t(
+          '`toast.success`, `.info`, `.warning`, `.error` and `.loading` set the toast\'s type: it brings its own icon, and decides how the toast is announced (an error interrupts, the others wait for a pause). `toast.promise()` shows a loading toast and turns the same toast into the result when the promise settles; each message is a string, or options with a description and an action. A loading toast stays until it is updated or dismissed.',
+          '`toast.success`, `.info`, `.warning`, `.error` ve `.loading` bildirimin türünü belirler: tür kendi ikonunu getirir ve bildirimin nasıl duyurulacağına karar verir (hata araya girer, diğerleri bir duraklamayı bekler). `toast.promise()` yükleniyor bildirimi gösterir ve promise sonuçlanınca aynı bildirimi sonuca çevirir; her mesaj bir metin ya da açıklaması ve eylemi olan seçeneklerdir. Yükleniyor bildirimi güncellenene ya da kapatılana kadar kalır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-toast-types', title: t('Every type, and a promise', 'Bütün türler ve bir promise') },
+      h('Actions', 'Eylemler'),
+      {
+        type: 'p',
+        text: t(
+          'An `action` is a soft pill at the end of the toast, like Undo; with an `href` it is a link. Pressing it runs `onAction` and closes the toast, and a Promise returned from it keeps the toast open and the button pending until it settles. A `cancel` is a second button, plain text beside the action, that only dismisses (`GlassToastClose` in a toast you render yourself). `onDismiss` tells you why a toast is closing (`timeout`, `swipe`, `close-press`, `escape-key`, `action`), and `dismissible: false` takes the swipe, Escape and the corner button away for a toast that has to be answered with its own button.',
+          'Bir `action`, bildirimin sonunda duran yumuşak bir haptır; Geri Al gibi. `href` verilirse bir bağlantı olur. Basınca `onAction` çalışır ve bildirim kapanır; ondan dönen bir Promise, sonuçlanana kadar bildirimi açık, butonu beklemede tutar. Bir `cancel`, eylemin yanında düz yazı duran ve yalnızca kapatan ikinci bir butondur (kendi çizdiğin bildirimde `GlassToastClose`). `onDismiss` bildirimin neden kapandığını söyler (`timeout`, `swipe`, `close-press`, `escape-key`, `action`); `dismissible: false` ise kendi butonuyla yanıtlanması gereken bir bildirimden kaydırmayı, Escape\'i ve köşedeki düğmeyi alır.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'archive.tsx',
+        code: `const id = toast('Message archived', {
+  action: { label: 'Undo', onAction: async () => { await restore() } },
+  onDismiss: ({ reason }) => console.log(reason),
+})
+
+toast.update(id, { title: 'Message restored', type: 'success' })
+toast.dismiss(id) // or toast.dismiss() for every toast`,
+      },
+      h('A toast of your own', 'Kendi bildirimin'),
+      {
+        type: 'p',
+        text: t(
+          'The toaster\'s children render each toast. `GlassToast` is the pane of glass; put `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` and `GlassToastClose` in it, and anything of yours beside them. Empty, each part shows the text of the toast it is in. `icon` replaces the type\'s icon with an avatar or an app\'s mark, and whatever else a toast needs travels in `data`. `side` and `align` place the stack: `top` or `bottom`, and `start`, `center` or `end`; the page leans in wherever it stands.',
+          'Toaster\'ın çocukları her bildirimi çizer. `GlassToast` cam panodur; içine `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` ve `GlassToastClose` koy, yanlarına da kendinden ne istersen. Boş bırakılan her parça, içinde bulunduğu bildirimin metnini gösterir. `icon`, türün ikonunun yerine bir avatar ya da bir uygulamanın işaretini koyar; bildirimin başka neye ihtiyacı varsa `data` içinde gelir. `side` ve `align` yığını yerleştirir: `top` ya da `bottom`, ve `start`, `center` ya da `end`; sayfa, yığın nerede duruyorsa oraya doğru bükülür.',
+        ),
+      },
+      { type: 'demo', id: 'glass-toast-custom', title: t('Messages, at the bottom of the screen', 'Ekranın altında mesajlar') },
+      h('The page leaning in', 'Sayfanın içe bükülmesi'),
+      {
+        type: 'p',
+        text: t(
+          'The lean is `gatherPage()`, in `glass-gather.ts`, and it is ported from the page effect of glimm (glimm.dev, MIT): the gather that reads the page further out around a point, the ring of blur around it, and the crest and trough of the ripple are its, with its numbers, but for the ring, which is wider for a toast: 40 px of blur where glimm has 16 (Sweep\'s lean keeps 16). glimm moves the page itself, which takes HTML-in-Canvas (Chrome 157 and later). This moves a picture of the page, painted by the kit\'s own `dom-snapshot`, so it runs wherever WebGL2 does. The picture is of the field around the toast alone and is taken once (again every 120 ms only while something in it moves by itself), and it shows only where it moves the page: everywhere else, and before and after, the page under it is the page. A scroll or a resize lets go at once. It carries no colour band of its own.',
+          'Bükülme, `glass-gather.ts` içindeki `gatherPage()`\'dir ve glimm\'in sayfa efektinden (glimm.dev, MIT) taşındı: sayfayı bir noktanın etrafında daha dışarıdan okuyan toplanma, etrafındaki bulanıklık halkası ve dalganın tepesiyle çukuru onundur, kendi sayılarıyla; yalnız halka bir bildirim için daha geniştir: glimm\'in 16 px\'lik bulanıklığı yerine 40 px (Sweep\'in bükülmesi 16\'da kalır). glimm sayfanın kendisini hareket ettirir; bu HTML-in-Canvas ister (Chrome 157 ve sonrası). Bu ise sayfanın, kitin kendi `dom-snapshot`\'ının çizdiği bir resmini hareket ettirir; yani WebGL2 olan her yerde çalışır. Resim yalnızca bildirimin etrafındaki alanındır ve bir kez çekilir (yalnızca içinde kendi kendine hareket eden bir şey varken, 120 ms\'de bir yeniden); yalnızca sayfayı oynattığı yerde görünür: başka her yerde, öncesinde ve sonrasında, altındaki sayfa sayfanın kendisidir. Kaydırma ya da yeniden boyutlandırma onu hemen bırakır. Kendine ait bir renk bandı taşımaz.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'quiet.tsx',
+        code: `// The page stays still: toasts only come up.
+<GlassToaster gather={false} />
+
+// The lean by itself, for something of your own that arrives (a point of the viewport, CSS px).
+import { gatherPage } from '@/components/liquid-glass/glass-gather'
+
+gatherPage({ x: 640, y: 80 })
+
+// The lean alone, for a page that waits on something it was asked for: you say how far in it is
+// (0 to 1 is a toast's own lean; up to 2 is further in) and when it ends. \`keep\` is left as it
+// is while the page leans in around it. The ripple is yours to run too: where its crest is, as a
+// share of the field (0 to 1), and how strong.
+import { leanPage } from '@/components/liquid-glass/glass-gather'
+
+const page = leanPage({ x: 640, y: 400 }, { keep: button })
+page?.lean(1)
+page?.ripple(0.4, 1)
+page?.end()`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'An error (`toast.error`) is the same glass tinted red, pale on a light page and deep on a dark one, and its mark is red: it reads as a problem before a word of it is read.',
+          'Bir hata (`toast.error`) aynı camdır ama kırmızıya boyanmıştır; açık sayfada soluk, koyu sayfada derin bir kırmızı. İşareti de kırmızıdır: tek sözcüğü okunmadan bir sorun olduğu anlaşılır.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'toast(message, options) / toast(options)', type: '(…) => string', description: t('Shows a toast and returns its id. `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the type; `toast.promise(promise, { loading, success, error })` follows a promise; `toast.update(id, options)` changes one and `toast.dismiss(id?)` closes one, or all.', 'Bir bildirim gösterir ve id\'sini döndürür. `toast.success`, `.info`, `.warning`, `.error` ve `.loading` türü belirler; `toast.promise(promise, { loading, success, error })` bir promise\'i izler; `toast.update(id, options)` birini değiştirir, `toast.dismiss(id?)` birini ya da hepsini kapatır.') },
+          { name: 'title / description', type: 'ReactNode', description: t('On a toast: the main message, and more detail under it.', 'Bir bildirimde: ana mesaj ve altındaki ayrıntı.') },
+          { name: 'duration', type: 'number', default: '5000', description: t('On a toast, or in `createToaster({ duration })`: how long it shows, in ms. `Infinity` keeps it until it is dismissed. Timers wait while the pointer or focus is in the stack, and while the page is hidden.', 'Bir bildirimde ya da `createToaster({ duration })` içinde: ne kadar göründüğü, ms. `Infinity` kapatılana kadar tutar. İşaretçi ya da odak yığındayken ve sayfa gizliyken zamanlayıcılar bekler.') },
+          { name: 'action', type: '{ label, onAction?, href?, dismiss? }', description: t('On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link.', 'Bir bildirimde: bir şey yapan bir buton, Geri Al gibi. `onAction`\'dan dönen Promise, sonuçlanana kadar bildirimi açık tutar; `href` onu bağlantı yapar.') },
+          { name: 'cancel / dismissible / onDismiss', type: '{ label, onCancel? } / boolean / (details) => void', description: t('On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it.', 'Bir bildirimde: onu yalnızca kapatan bir buton, ziyaretçinin onu kapatıp kapatamayacağı (varsayılan `true`) ve kapanma nedenini veren bir geri çağırma; `details.cancel()` onu tutar.') },
+          { name: 'id / type / priority / data', type: "string / ToastType / 'polite' | 'assertive' / unknown", description: t('On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering.', 'Bir bildirimde: kendi id\'in (gösterilmekte olan bir id\'ye sahip bildirim yerinde güncellenir), türü, nasıl duyurulduğu ve kendi çizimin için başka her şey.') },
+          { name: 'GlassToaster side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'top' / 'end'", description: t('Where the stack stands: the top right corner by default. On either side the newest is on top and the rest show under it. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to.', 'Yığının durduğu yer: varsayılan olarak sağ üst köşe. İki kenarda da en yenisi üstte durur, ötekiler altından görünür. Kenara doğru kaydırmak bildirimi kapatır; ortalanmamışsa hizalandığı uca doğru kaydırmak da.') },
+          { name: 'GlassToaster gather', type: 'boolean', default: 'true', description: t('The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still.', 'Bildirim gelirken sayfa ona doğru içe bükülür, bırakırken dalgalanır. `false` sayfayı yerinde bırakır.') },
+          { name: 'GlassToaster maxVisible / expanded', type: 'number / boolean', default: '3 / false', description: t('How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less).', 'Aynı anda kaç bildirimin göründüğü (gerisi zamanlayıcıları durmuş hâlde bekler) ve yığının hep liste olup olmadığı (başlığında o zaman Daha az göster olmaz).') },
+          { name: 'GlassToaster title / labels', type: 'ReactNode / { less?: string; clear?: string }', default: "— / { less: 'Show less', clear: 'Clear' }", description: t('The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons, in the page\'s language.', 'Açık listenin adı, başlığının başında (verilmezse yalnızca iki buton) ve o butonların üstündeki sözcükler, sayfanın dilinde.') },
+          { name: 'GlassToaster closeLabel', type: 'string', default: "'Close'", description: t('The name of the × in each toast\'s corner, for screen readers. Write it in the page\'s language.', 'Her bildirimin köşesindeki ×\'in ekran okuyucular için adı. Sayfanın dilinde yaz.') },
+          { name: 'GlassToaster offset', type: 'number', default: '16', description: t('How far the stack keeps from the edges of the screen, in px.', 'Yığının ekran kenarlarından uzaklığı, px.') },
+          { name: 'GlassToaster toaster', type: 'Toaster', description: t('From `createToaster()`: a second queue, for a second toaster with its own toasts.', '`createToaster()` ile oluşturulur: kendi bildirimleri olan ikinci bir toaster için ikinci bir kuyruk.') },
+          { name: 'GlassToaster shortcut / aria-label', type: 'string | null / string', default: "'F6' / 'Notifications'", description: t('The key that moves focus into the stack and back (`null` turns it off), and the name of the region: set it in the page\'s language.', 'Odağı yığına ve geri taşıyan tuş (`null` kapatır) ve bölgenin adı: sayfanın dilinde ver.') },
+          { name: 'GlassToaster tint / blur / optics', type: 'number / number / GlassOptics', default: '0.6 / 10.25', description: t('The toasts\' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning.', 'Bildirimlerin camı, Card\'daki gibi: rengin sayfayı ne kadar örttüğü, ne kadar buzlandığı (px) ve ince ayarlar.') },
+          { name: 'GlassToaster children', type: '(toast, item) => ReactNode', description: t('Renders each toast, with `GlassToast` and its parts. Left out, a toast shows its icon, title, description, cancel button and action.', 'Her bildirimi `GlassToast` ve parçalarıyla çizer. Verilmezse bildirim ikonunu, başlığını, açıklamasını, vazgeç butonunu ve eylemini gösterir.') },
+          { name: 'GlassToast icon', type: 'ReactNode', description: t('What stands before the text, in place of the type\'s icon. `null`: nothing.', 'Yazının önünde, türün ikonu yerine duran şey. `null`: hiçbir şey.') },
+          { name: 'GlassToast className', type: 'string', description: t('Classes for the pane: `rounded-[22px]` by default.', 'Pano için sınıflar: varsayılan olarak `rounded-[22px]`.') },
+          { name: 'GlassToastTitle / GlassToastDescription', type: 'children, className', description: t('The toast\'s title and description; the toast\'s own text when they have no children.', 'Bildirimin başlığı ve açıklaması; çocukları yoksa bildirimin kendi metni.') },
+          { name: 'GlassToastAction onAction / dismiss', type: '(event, details) => unknown / boolean', description: t('The action\'s button. `onAction` runs in place of the toast\'s own; `dismiss={false}` keeps the toast open after it.', 'Eylemin butonu. `onAction` bildirimin kendisininkinin yerine çalışır; `dismiss={false}` sonrasında bildirimi açık tutar.') },
+          { name: 'GlassToastClose action', type: '() => unknown', description: t('A text button that closes the toast. Its `action` runs first; a Promise from it keeps the toast open until it settles.', 'Bildirimi kapatan düz yazı bir buton. Önce `action` çalışır; ondan dönen Promise, sonuçlanana kadar bildirimi açık tutar.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Every toast is announced once through a live region, without taking focus: politely, and an error at once. Keep messages short, and give one that has to stay `duration: Infinity`.', 'Her bildirim bir canlı bölge üzerinden, odağı almadan bir kez duyurulur: kibarca, hata ise hemen. Mesajları kısa tut; kalması gerekene `duration: Infinity` ver.'),
+          t('While it has toasts the stack is a landmark named Notifications: set `aria-label` in the page\'s language.', 'Bildirimi olduğu sürece yığın, Notifications adlı bir yer işaretidir: `aria-label`\'ı sayfanın dilinde ver.'),
+          t('F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard\'s focus comes in; Tab goes through the header\'s buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.', 'F6 odağı en yeni bildirime ve geri taşır, klavyenin odağı girince yığın listeye açılır; Tab başlığın butonları, bildirimler ve butonları arasında gezer, Escape odaktaki bildirimi kapatır. Yığına kipli bir dialog\'un üstündeyken de ulaşılır.'),
+          t('The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.', 'İşaretçi ya da odak yığındayken, sayfa gizliyken ve penceresi etkin değilken zamanlayıcılar bekler.'),
+          t('With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.', 'Hareketi azalt açıksa sayfa yerinde kalır ve bildirim yalnızca belirir. WebGL2 yoksa düz, buzlu bir paneldir ve sayfa yine yerinde kalır.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'date-reel',
+    group: 'components',
+    title: t('Date Reel', 'Date Reel'),
+    name: 'GlassDateReel',
+    description: t(
+      'A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK\'s Date Input, so the keyboard, typing and the form work as in any date field.',
+      'Bir tambur gibi dönen makaralardan bir tarih ve saat seçici. Birini savur, süzülür ve bir girdiye iner; birini sonunun ötesine sürükle, esner ve geri gelir. Her makara UI SDK\'nın Date Input\'unun bir segmentidir; klavye, yazma ve form her tarih alanındaki gibi çalışır.',
+    ),
+    verb: t('Spin', 'Çevir'),
+    signature: t('Flick a wheel of dates: it glides on and lands on an entry.', 'Bir tarih makarasını savur: süzülür ve bir girdiye iner.'),
+    hero: 'glass-date-reel-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('A time that is near and roughly known: sending later, a reminder, a booking in the next weeks.', 'Yakın ve aşağı yukarı bilinen bir zaman: sonra göndermek, bir hatırlatma, önümüzdeki haftalarda bir rezervasyon.'),
+          t('A time alone (`mode="time"`), with a minute step that matches what can be booked (`minuteStep`).', 'Yalnız bir saat (`mode="time"`), rezerve edilebilene uyan bir dakika adımıyla (`minuteStep`).'),
+          t('A touch screen, where turning a wheel is quicker than typing digits.', 'Bir makarayı çevirmenin rakam yazmaktan daha hızlı olduğu dokunmatik ekran.'),
+        ],
+        avoid: [
+          t('A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK\'s Date Input.', 'İnsanların ezbere bildiği (bir doğum günü) ya da çok uzak bir tarih: yazmak daha hızlıdır. UI SDK\'nın Date Input\'unu kullan.'),
+          t('Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.', 'Bir günü haftada ya da ayda nereye düştüğüne bakarak seçmek: bunu bir takvim gösterir, makara göstermez.'),
+        ],
+      },
+      { type: 'install', item: 'date-reel' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (the segments in the locale\'s order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK\'s Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (yerel ayarın sırasıyla segmentler, ok tuşları, rakam yazmak, 12 saatlik düzende ÖÖ ve ÖS, min ve max, seçilemeyen tarihler, formun gönderdiği gizli input, içinde durduğu Field) UI SDK\'nın Date Input\'undan (`mode="time"` ile Time Input) gelir; bu yüzden Date Reel `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+<GlassDateReel aria-label="Send at" defaultValue="2026-12-10T09:00" minuteStep={5} onValueChange={(value) => schedule(value)} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'The value is UI SDK\'s: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language\'s: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK\'s controller (`createDateInputController()`): the wheels turn to it one after another.',
+          'Değer UI SDK\'nındır: bir ISO metni, `"2026-12-10T09:00"` (`mode="date"` ile `"2026-12-10"`, `mode="time"` ile `"09:00"`); `onValueChange` makara dönerken değil, durduğunda bir kez çalışır. Ay, gün, saat ve dakika döner durur; yıl biter. Saat sayfanın dilinin düzenindedir: Türkçede 24 saattir, ÖÖ/ÖS makarası çıkmaz; 12 saatlik bir dilde (İngilizcede AM/PM) o makara da biter. Şeridin üstündeki ya da altındaki bir girdiye dokunmak onu şeride çevirir; fare tekerleği de makarayı çevirir. Değeri başka bir yerden ayarlamak için (yarın dokuz için bir buton) UI SDK\'nın controller\'ını ver (`createDateInputController()`): makaralar ona sırayla döner.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The motion was measured frame by frame on Arc UI\'s Date reel and rebuilt on the kit\'s own code (`DATE_REEL`): a row turns the drum 20° and narrows as it turns away, under the finger the drum\'s face moves with it, a flick slows by friction and is reshaped a little so that it lands on an entry exactly, and a wheel let go settles on a spring that does not bounce. The band across the wheels is a flat fill, not glass, and a sharp copy of the wheels above it shows what it holds.',
+          'Hareket, Arc UI\'ın Date reel\'inde kare kare ölçüldü ve kitin kendi kodunda yeniden kuruldu (`DATE_REEL`): bir satır tamburu 20° döndürür ve uzaklaştıkça daralır, parmağın altında tamburun yüzü onunla birlikte gider, bir savurma sürtünmeyle yavaşlar ve bir girdiye tam inmesi için biraz yeniden biçimlenir, bırakılan makara sekmeyen bir yayla yerine oturur. Makaraların ortasından geçen şerit cam değil, düz bir dolgudur; üstündeki makaraların keskin bir kopyası, şeridin tuttuğunu gösterir.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'mode', type: "'datetime' | 'date' | 'time'", default: "'datetime'", description: t('Which wheels: the date and the time, the date alone, or the time alone (on UI SDK\'s Time Input).', 'Hangi makaralar: tarih ve saat, yalnız tarih ya da yalnız saat (UI SDK\'nın Time Input\'u üzerinde).') },
+          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: t('As on UI SDK\'s Date Input, with the reason for each change. Left out, the wheels start at now.', 'UI SDK\'nın Date Input\'undaki gibi, her değişikliğin nedeniyle. Verilmezse makaralar şimdiden başlar.') },
+          { name: 'min / max', type: 'string', description: t('The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default).', 'En erken ve en geç değer (ISO); dışında kalan değer geçersizdir ve şeritteki yazı kırmızıya döner. Yıl makarasının sınırları da bunlardır (varsayılan: 100 yıl geri, 20 yıl ileri).') },
+          { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: t('Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one.', 'Dakika makarasının iki girdisi arasındaki dakika. Ok tuşları girdiden girdiye gider; iki girdi arasına yazılan dakika yakın olanına alınır.') },
+          { name: 'hourCycle', type: '12 | 24', description: t('A 12 or 24 hour clock. Defaults to the locale\'s: 12 in American English, 24 in Turkish.', '12 ya da 24 saatlik düzen. Varsayılan, yerel ayarınki: Amerikan İngilizcesinde 12, Türkçede 24.') },
+          { name: 'locale', type: 'string', description: t('The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page\'s language.', 'Makaraların sırası, ay adları ve saat düzeni (ÖÖ/ÖS yalnızca 12 saat kullanan dillerde; Türkçede yok). Varsayılan, sayfanın dili.') },
+          { name: 'unavailable', type: 'DateMatchers', description: t('Dates that can\'t be chosen, as in UI SDK\'s Calendar.', 'Seçilemeyen tarihler, UI SDK\'nın Calendar\'ındaki gibi.') },
+          { name: 'intro', type: 'boolean', default: 'true', description: t('The wheels turn in one after another the first time the picker is seen.', 'Seçici ilk görüldüğünde makaralar birbiri ardına dönerek gelir.') },
+          { name: 'controller', type: 'DateInputController', description: t('UI SDK\'s controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way.', 'Onu başka yerden ayarlamak, temizlemek ya da odaklamak için UI SDK\'nın controller\'ı: böyle ayarlanan değere makaralar döner.') },
+          { name: 'name / form / required / disabled / readOnly', type: 'UI SDK Date Input', description: t('As on UI SDK\'s Date Input: the form submits the ISO value under `name`.', 'UI SDK\'nın Date Input\'undaki gibi: form ISO değeri `name` altında gönderir.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is UI SDK\'s group of spinbuttons, named by its Field\'s label or `aria-label`: each wheel is the input of its segment, named by its unit and read with its value.', 'UI SDK\'nın spinbutton grubudur; Field\'ının etiketiyle ya da `aria-label` ile adlandırılır: her makara kendi segmentinin input\'udur, birimiyle adlandırılır ve değeriyle okunur.'),
+          t('Tab moves from wheel to wheel; the arrow keys, Page Up and Page Down, Home and End and digits change the focused one, and the wheel turns to what they set.', 'Tab makaradan makaraya geçer; ok tuşları, Page Up ve Page Down, Home ve End ile rakamlar odaktakini değiştirir, makara da onların ayarladığına döner.'),
+          t('On a phone a press turns the wheel and brings up no keyboard.', 'Telefonda bir basış makarayı çevirir ve klavye açmaz.'),
+          t('With reduced motion the wheels go to their entry at once and only fade in.', 'Hareketi azalt açıksa makaralar girdilerine hemen gider ve yalnızca belirerek gelir.'),
         ],
       },
     ],
@@ -2137,114 +3331,172 @@ const [to, setTo] = useState<string | null>(null)
     ],
   },
   {
-    slug: 'toast',
+    slug: 'sweep',
     group: 'components',
-    title: t('Toast', 'Toast'),
-    name: 'GlassToaster',
+    title: t('Sweep', 'Sweep'),
+    name: 'sweepPage',
     description: t(
-      'The short message that rises after an action, such as "Saved" or "Could not refresh", on a pane of frosted glass. It stays a few seconds and goes; several gather into a stack that fans out under the pointer.',
-      'Bir eylemden sonra yükselen kısa mesaj ("Kaydedildi", "Yenilenemedi" gibi), buzlu camdan bir pano üstünde. Birkaç saniye kalır ve gider; birkaçı bir yığında toplanır, imleç gelince yelpaze gibi açılır.',
+      'A page that turns behind a wave of colour: the page leans in towards where the wave will come from while the work runs and is struck further in when it is done, a wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.',
+      'Bir renk dalgasının ardında dönen sayfa: iş sürerken sayfa dalganın geleceği yere doğru içe bükülür, iş bitince bir vuruşla daha da içe oturur, ekrandan bir dalga geçer, geçtiği yerde sayfayı büker, bulandırır ve rengini kenarlarda bırakır; sıradaki sayfa onun ardında durur. Nereden geleceğini ve renklerini sen seçersin.',
     ),
-    verb: t('Rise', 'Yüksel'),
-    signature: t('A short message rises on glass after an action, stays a moment and goes.', 'Bir eylemden sonra camın üstünde kısa bir mesaj yükselir, bir an kalır ve gider.'),
-    hero: 'glass-toast-basic',
+    verb: t('Turn', 'Dön'),
+    signature: t('A wave of colour crosses the screen, and the next page is there behind it.', 'Ekrandan bir renk dalgası geçer ve sıradaki sayfa onun ardında durur.'),
+    hero: 'glass-sweep-basic',
     blocks: [
       {
         type: 'when',
         use: [
-          t('Saying what an action did once it is done: Saved, Exported, Prices refreshed.', 'Bir eylem bitince ne yaptığını söylemek: Kaydedildi, Dışa aktarıldı, Fiyatlar yenilendi.'),
-          t('An error the person can carry on past, with one way to answer it: Retry, Undo, View.', 'Kişinin geçip gidebileceği, tek bir yanıtı olan bir hata: Yeniden dene, Geri al, Görüntüle.'),
-          t('Something slow that runs in the background: a loading toast that turns into its result.', 'Arka planda süren yavaş bir iş: sonucuna dönüşen bir yükleniyor toast\'ı.'),
+          t('The one step that changes everything on the screen: signing in, paying, opening the product from its landing page.', 'Ekrandaki her şeyi değiştiren tek adım: giriş yapmak, ödemek, ürünü tanıtım sayfasından açmak.'),
+          t('A page that has to wait for something first (a route that loads, a request): the lean is the wait, and the wave leaves when it is over.', 'Önce bir şeyi beklemesi gereken sayfa (yüklenen bir rota, bir istek): bükülme bekleyiştir, bekleyiş bitince dalga yola çıkar.'),
+          t('The end of a Slide to Confirm: the page starts leaning in while the thumb is still being pulled (`pullPage`).', 'Bir Slide to Confirm\'ün sonu: topuz daha çekilirken sayfa bükülmeye başlar (`pullPage`).'),
         ],
         avoid: [
-          t('A question that needs an answer before going on: use a dialog.', 'Devam etmeden önce yanıt isteyen bir soru: bir diyalog kullan.'),
-          t('Something that must stay on screen: a toast goes by itself. Show it on the page, or give the toast `duration: Infinity`.', 'Ekranda kalması gereken bir şey: toast kendiliğinden gider. Sayfada göster ya da toast\'a `duration: Infinity` ver.'),
-          t('A label on a control: use Badge.', 'Bir kontrolün üstündeki etiket: Badge kullan.'),
+          t('Every link and every tab: it takes the whole screen for two seconds. Ordinary navigation just navigates.', 'Her bağlantı ve her sekme: iki saniyeliğine bütün ekranı alır. Sıradan gezinme yalnızca gezinir.'),
+          t('Something that changes a part of the page: a Dialog, a Popover or an Accordion opens where it is.', 'Sayfanın bir parçasını değiştiren şeyler: Dialog, Popover ya da Accordion olduğu yerde açılır.'),
+          t('News nobody asked for: that is Toast. Its page leans in the same way, and stays the same page.', 'Kimsenin istemediği haber: o Toast\'tur. Onda da sayfa aynı biçimde bükülür, ama aynı sayfa olarak kalır.'),
         ],
       },
-      { type: 'install', item: 'toast' },
+      { type: 'install', item: 'sweep' },
       {
         type: 'note',
         text: t(
-          'The behaviour (the queue and its timers, the stack, swiping, the keyboard, and how each toast is announced to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
-          'Davranış (kuyruk ve zamanlayıcıları, yığın, kaydırma, klavye ve her toast\'ın ekran okuyuculara nasıl duyurulduğu) UI SDK\'dan gelir; bu yüzden Toast `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+          'Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.',
+          'Sweep paket istemez ve bir React bileşeni değildir: çağırdığın bir fonksiyondur. Dönüş bir görünüm geçişidir (View Transitions API); dalga ve bükülme WebGL ile çizilir. Bunlardan biri yoksa ya da hareketi azalt açıksa `sweepPage` hiçbir şey oynatmaz ve `false` döndürür: örneklerdeki gibi sayfayı kendin çevir. Kendi CSS\'ini getirir; ilk dönüşte sayfaya eklenir.',
         ),
       },
       h('Usage', 'Kullanım'),
       {
+        type: 'code',
+        title: 'open.tsx',
+        code: `import { GlassButton } from '@/components/liquid-glass'
+import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+function open(button: Element) {
+  const work = router.preloadRoute({ to: '/app' })      // what the page waits on
+  const change = () => router.navigate({ to: '/app' })  // what turns it
+  // false: nothing plays here (reduced motion, no WebGL, no view transitions).
+  if (!sweepPage({ ...sweepFrom(button), work, change })) work.then(change)
+}
+
+<GlassButton onClick={(event) => open(event.currentTarget)}>Open the app</GlassButton>`,
+      },
+      {
         type: 'p',
         text: t(
-          'Place `GlassToaster` once, near your app\'s root, and call `toast()` from anywhere: a click handler, a fetch, code outside React. Both come from `glass-toast` (and from the index).',
-          '`GlassToaster`\'ı bir kez, uygulamanın köküne yakın bir yere koy ve `toast()`\'u her yerden çağır: bir tıklama işleyicisi, bir fetch, React dışındaki kod. İkisi de `glass-toast` dosyasından gelir (index\'ten de).',
+          '`sweepFrom(control)` gives the sweep what it needs from the control that was pressed: the point the page leans in towards, which is where the wave will come from (the place on that side of the screen in line with the control, or the control itself for a ring), and the control itself, which is left as it is while the page leans in. `work` is a promise the page waits on. The page leans in for as long as it takes, a second and a half at the least, and is struck further in when it settles. Then `change` runs, inside a view transition: whatever it does (a navigation, a state update flushed with `flushSync`), the new page has to be there when it returns or resolves. The wave crosses, with the old page still ahead of it and the new one behind, and a ripple leaves the control through the old page. The new page takes presses as soon as the wave\'s front has left the screen, and a press, a scroll or a key ends the turn at once. One sweep plays at a time, and what was pressed takes no second press until the turn is over (it is `inert` for that long). A `work` that fails lets the page go without turning it.',
+          '`sweepFrom(control)`, dönüşe basılan kontrolden gerekenleri verir: sayfanın bükülerek yöneldiği nokta, yani dalganın geleceği yer (ekranın o kenarında kontrolle aynı hizadaki yer; halkada kontrolün kendisi) ve kontrolün kendisi; sayfa bükülürken kontrol olduğu gibi bırakılır. `work`, sayfanın beklediği bir promise\'tir. Sayfa o sürdükçe, en az da bir buçuk saniye boyunca içe bükülür ve iş bitince bir vuruşla daha da içe oturur. Sonra `change` çalışır, bir görünüm geçişinin içinde: ne yaparsa yapsın (bir gezinme, `flushSync` ile hemen işlenen bir durum güncellemesi), döndüğünde ya da sonuçlandığında yeni sayfa orada olmalıdır. Dalga geçer; eski sayfa hâlâ önünde, yenisi ardındadır ve kontrolden çıkan bir halka eski sayfanın içinden geçer. Dalganın ön kenarı ekrandan çıkar çıkmaz yeni sayfa basışları alır; bir basış, bir kaydırma ya da bir tuş dönüşü hemen bitirir. Aynı anda tek bir dönüş oynar ve basılan şey, dönüş bitene kadar ikinci bir basış almaz (o süre boyunca `inert` olur). Başarısız olan bir `work`, sayfayı çevirmeden bırakır.',
+        ),
+      },
+      h('Where it comes from, and its colours', 'Geldiği yer ve renkleri'),
+      {
+        type: 'p',
+        text: t(
+          '`from` is where the wave comes from: `top` (the default), `bottom`, `left` or `right` send a front across the screen from that side; `center` opens a ring from under the control instead: the wave goes around the control, never over it, and the control stays in front until the ring has left it behind. The page leans in towards the same place the wave comes from, so the bend and the light are one thing. `colors` is four colours of your own, as hex; `null` is the kit\'s own palette (cyan, blue, indigo, purple). The wave runs through the four, read from its back to its front: deep, vivid, light, pale. The pale one rides ahead of the front, and the deep one trails it. Give them to one call, or set them once for the whole app on `SWEEP`, the object every sweep reads its defaults from. Choose below and play it: a set fills the four colours, and each of the four can be changed. What you see is what the call under the button gives you.',
+          '`from`, dalganın geldiği yerdir: `top` (varsayılan), `bottom`, `left` ya da `right` o kenardan ekranı geçen bir cephe gönderir; `center` ise kontrolün altından açılan bir halkadır: dalga kontrolün üstünden değil çevresinden geçer ve halka onu geride bırakana kadar kontrol önde kalır. Sayfa da dalganın geldiği yere doğru bükülür: bükülme ile ışık aynı yerden gelir. `colors`, kendi dört rengindir (hex); `null` kitin kendi paletidir (camgöbeği, mavi, çivit, mor). Dalga dört rengin içinden geçer; renkler arkasından önüne doğru okunur: koyu, canlı, açık, soluk. Soluk olan cephenin önünde gider, koyu olan ardından gelir. Bunları tek bir çağrıya ver ya da her dönüşün varsayılanlarını okuduğu `SWEEP` nesnesinde bütün uygulama için bir kez ayarla. Aşağıda seç ve oynat: bir takım dört rengi doldurur, dördünün her biri de değiştirilebilir. Gördüğün, butonun altındaki çağrının verdiğidir.',
+        ),
+      },
+      { type: 'demo', id: 'glass-sweep-options', title: t('Choose a side and four colours, then play it', 'Bir kenar ve dört renk seç, sonra oynat') },
+      {
+        type: 'code',
+        title: 'sweep.ts',
+        code: `import { SWEEP, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+// From the back of the wake to its front: deep, vivid, light, pale.
+const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
+
+// For one call:
+sweepPage({ ...sweepFrom(button, 'left'), colors: GREEN, work, change })
+
+// Or once, for every sweep in the app:
+SWEEP.from = 'left'
+SWEEP.colors = GREEN`,
+      },
+      h('After a slide', 'Bir kaydırmanın ardından'),
+      {
+        type: 'p',
+        text: t(
+          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
+          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
         ),
       },
       {
         type: 'code',
-        title: 'app.tsx',
-        code: `import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+        title: 'hero.tsx',
+        code: `import { useEffect, useRef } from 'react'
 
-// Once, near the root.
-<GlassToaster />
+import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
-// Plain, with a line under it and one action.
-toast('Mark saved', {
-  description: 'AAPL at $231.40',
-  action: { label: 'Undo', onAction: undoMark },
-})
+const slide = useRef<HTMLDivElement>(null)
+const slider = () => slide.current?.querySelector('[role="slider"]')
 
-// An error: red-tinted glass and a red mark, announced at once.
-toast.error('Could not refresh', { action: { label: 'Retry', onAction: refresh } })
+// The page leans in as the thumb is pulled. What it returns stops it.
+useEffect(() => {
+  const control = slider()
+  if (control) return pullPage(control)
+}, [])
 
-// Loading, then its result, in the same toast.
-toast.promise(refresh, {
-  loading: 'Refreshing prices…',
-  success: 'Prices refreshed',
-  error: 'Could not refresh',
-})`,
+const open = () => {
+  const work = router.preloadRoute({ to: '/app' })
+  const change = () => router.navigate({ to: '/app' })
+  const control = slider()
+  if (!control || !sweepPage({ ...sweepFrom(control), work, change })) work.then(change)
+  return work  // the slide shows its spinner until then
+}
+
+// Room for the thumb's shadow: the page leans in around this box.
+<div ref={slide} data-sweep-keep="" className="rounded-[80px] px-8 pt-3 pb-16">
+  <GlassSlideToConfirm onConfirm={open}>Slide to open</GlassSlideToConfirm>
+</div>`,
       },
-      h('Examples', 'Örnekler'),
-      { type: 'demo', id: 'glass-toast-basic', title: t('After Refresh, Save and Export', 'Yenile, Kaydet ve Dışa aktar sonrası') },
+      h('The numbers', 'Sayılar'),
       {
         type: 'p',
         text: t(
-          'A toast comes up from the edge and fades in, stays four seconds here (five by default) and fades out. A new one comes in front and pushes the last one back, smaller, with only its glass peeking out above; three show at once (`maxVisible`) and the rest wait their turn, their timers stopped. Under the pointer or focus the stack fans out, each toast at its own height, and every timer waits. Swipe a toast down or towards the side it sits on to send it away; a short swipe springs back. This example keeps the stack over its own stage with CSS anchor positioning (`position-anchor` on the region); in an app it sits at the window\'s edge.',
-          'Toast kenardan yükselip belirir, burada dört saniye (varsayılan beş) kalır ve söner. Yenisi öne gelir, öncekini geriye, küçülterek iter; ondan yalnızca camı üstte görünür. Aynı anda üçü görünür (`maxVisible`), gerisi sırasını bekler, zamanlayıcıları durur. İmleç ya da odak gelince yığın yelpaze gibi açılır, her toast kendi yüksekliğinde durur ve bütün zamanlayıcılar bekler. Bir toast\'ı göndermek için aşağı ya da durduğu yana kaydır; kısa bir kaydırma geri yaylanır. Bu örnek, yığını CSS anchor positioning ile kendi sahnesinin üstünde tutar (bölgede `position-anchor`); bir uygulamada pencerenin kenarında durur.',
+          'What crosses the screen is a wave (`SWEEP.look`, `\'wave\'`): it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is the page itself right behind it. It is Jakub Antalik\'s Distortion Waves (libraries.dev/waves, MIT), its two files taken whole into the kit (`glass-wave-model.ts`, `glass-wave-renderer.ts`); its own numbers go in `SWEEP.wave`, over the defaults of its type, and `SWEEP.letGo` is how long the page takes to let go as it leaves. Where there is no WebGL2 the band that came before it plays in its place. Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette\'s, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.',
+          'Ekrandan geçen şey bir dalgadır (`SWEEP.look`, `\'wave\'`): cephesi boyunca sayfayı büker ve bulandırır, önüne parçacıklar saçar, rengini ekranın kenarlarında bırakır; hemen ardındaki yeni sayfa sayfanın kendisidir. Bu, Jakub Antalik\'in Distortion Waves\'idir (libraries.dev/waves, MIT); iki dosyası olduğu gibi kite alındı (`glass-wave-model.ts`, `glass-wave-renderer.ts`). Kendi sayıları, türünün varsayılanlarının üstüne `SWEEP.wave` içine yazılır; `SWEEP.letGo` de dalga çıkarken sayfanın ne kadar sürede bırakıldığıdır. WebGL2 yoksa onun yerine ondan önceki bant oynar. Dönüşün geri kalan her şeyi `SWEEP` üzerindeki bir sayıdır ve her dönüş başlarken okunur: sayfanın ne kadar sürede büküldüğü (`gather`), beklerken ne kadar içeride durduğu ve vuruşun onu nereye götürdüğü (`hold`, `strike`), kontrolden çıkan dalga (`ripple`, `rippleRun`), sayfanın bırakılma ve bandın geçiş süresi (`release`, `run`), bandın darlığı ve kavisi (`tight`, `curve`), açık ve koyu sayfadaki parlaklığı (`brightness`, `dim`), kendi renkleriyle gelen bir bandın bıraktığı iz, önündeki çizgi ve içindeki ışık noktaları (`wake`, `line`, `dots`; `wake` 0 iken o bant da paletinki gibi bir tepedir, dört rengi birbirine karışır) ve bir kaydırmanın sayfayı ne kadar içe çektiği (`drag`). Her biri `glass-sweep.ts` içinde anlatılır. Birlikte ayarlanmışlardır: birer birer değiştir, dönüş zaten doğru görünüyorsa dokunma. Hareket glimm\'den (glimm.dev, MIT) taşındı; neyin alındığı ve neyin farklı olduğu dosyanın başında yazar.',
         ),
       },
+      h('A turn of its own', 'Kendi sayılarıyla bir dönüş'),
       {
         type: 'p',
         text: t(
-          'Each toast is Card\'s glass: the rim pulls what is behind towards the middle, a 5 px frost (`blur`) and a 70% tint (`tint`), white on a light page and black on a dark one, with a soft shadow. It is a surface, so it takes no light of its own; its action and its × light it where they are pressed. The glass follows the toast as the stack moves and as it is swiped, so it always bends what lies behind it now. An error is the same glass tinted red, pale on a light page and deep on a dark one, with a red mark; a success has a check that draws itself in, a loading toast a turning ring, a warning an amber mark. The type also reaches CSS as `data-type` on each toast.',
-          'Her toast Card\'ın camıdır: kenar arkada kalanı ortaya doğru çeker, 5 px buzlanma (`blur`) ve %70 ton (`tint`), açık sayfada beyaz, koyu sayfada siyah, yumuşak bir gölgeyle. Bir yüzeydir, kendi ışığı yoktur; eylemi ve × basıldıkları yerde onu aydınlatır. Yığın hareket ederken ve kaydırılırken cam toast\'ı izler, böylece her an arkasında kalanı büker. Hata aynı camın kırmızıya çalanıdır (açık sayfada soluk, koyu sayfada derin) ve kırmızı bir işaret taşır; başarıda kendini çizen bir onay, yükleniyor toast\'ında dönen bir halka, uyarıda kehribar bir işaret vardır. Tür, her toast\'ta `data-type` olarak CSS\'e de ulaşır.',
+          'One turn in an app can differ from the rest without touching `SWEEP`: `tune` takes any of its numbers for that call alone. This site\'s theme switch is such a turn. It is glimm\'s "Toggle the theme" (glimm.dev/demos/theme, MIT), with that demo\'s numbers: the page leans in all the way in 620 ms with nothing to wait on, the theme changes, and a narrower band takes 2.7 s to come down, with the new theme behind it. A `hold` that is no less than `strike` leaves nothing for a blow: the page then softens and the band comes up to strength with the lean itself. Two numbers exist for a turn like this one, and are off by default. `soft` lets the old page run into the new one under the band (in half-widths of the band, either side of its crest; 0 cuts the old page along the crest), which a turn between a light page and a dark one needs: a cut shows as a line there. `dusk` darkens the rest of the page a little while it leans in. `palette` is the cosine palette the band reads when `colors` is `null`.',
+          'Bir uygulamadaki tek bir dönüş, `SWEEP`\'e dokunmadan ötekilerden farklı olabilir: `tune`, o sayılardan dilediğini yalnızca o çağrı için alır. Bu sitenin tema düğmesi böyle bir dönüştür. glimm\'in "Toggle the theme" demosudur (glimm.dev/demos/theme, MIT), o demonun sayılarıyla: sayfa beklenecek bir iş olmadan 620 ms\'de sonuna kadar içe bükülür, tema değişir ve daha dar bir bant 2,7 saniyede aşağı iner; ardında yeni tema durur. `strike`\'tan küçük olmayan bir `hold`, vuruşa yer bırakmaz: o zaman sayfa bükülürken yumuşar ve bant da gücüne bükülmeyle birlikte ulaşır. Böyle bir dönüş için iki sayı daha var; ikisi de varsayılan olarak kapalıdır. `soft`, eski sayfanın bandın altında yenisine karışmasını sağlar (bandın yarı genişliği cinsinden, tepesinin iki yanında; 0 eski sayfayı tepe boyunca keser); açık bir sayfayla koyu bir sayfa arasındaki dönüş buna ihtiyaç duyar, çünkü orada kesik bir çizgi olarak görünür. `dusk`, sayfa bükülürken geri kalanını biraz karartır. `palette`, `colors` `null` iken bandın okuduğu kosinüs paletidir.',
         ),
+      },
+      {
+        type: 'code',
+        title: 'theme.ts',
+        code: `import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+// glimm's theme demo: a quick lean with no blow, a narrow band, a soft edge.
+const TURN = { gather: 620, hold: 1, strike: 1, snap: 440, release: 220, run: 2700, tight: 28, curve: 0.12, alpha: 1.1, brightness: 1.15, dim: 1.15, swell: 0.15, tones: 0, soft: 1.2, dusk: 0.09 }
+
+function turnTheme(next: 'light' | 'dark', button: Element) {
+  const change = () => document.documentElement.setAttribute('data-theme', next)
+  if (!sweepPage({ ...sweepFrom(button, 'top'), tune: TURN, work: Promise.resolve(), change })) change()
+}`,
       },
       h('API reference', 'API referansı'),
       {
         type: 'props',
         rows: [
-          { name: 'toast(title, options?)', type: '(title, options) => string', description: t('Shows a toast and returns its id. `toast.success`, `.error`, `.warning`, `.info` and `.loading` set its type; `toast.promise(promise, { loading, success, error })` turns a loading toast into its result. `toast.update(id, options)` and `toast.dismiss(id?)` change or close one, or every one.', 'Bir toast gösterir ve kimliğini döndürür. `toast.success`, `.error`, `.warning`, `.info` ve `.loading` türünü belirler; `toast.promise(promise, { loading, success, error })` yükleniyor toast\'ını sonucuna dönüştürür. `toast.update(id, options)` ve `toast.dismiss(id?)` birini ya da hepsini değiştirir ya da kapatır.') },
-          { name: 'options.description', type: 'ReactNode', description: t('A line under the title.', 'Başlığın altında bir satır.') },
-          { name: 'options.action', type: '{ label, onAction?, href? }', description: t('One button, like Undo or Retry. A promise from `onAction` keeps the toast open, the button dimmed, until it settles; `href` makes it a link.', 'Geri al ya da Yeniden dene gibi tek bir buton. `onAction`\'ın döndürdüğü promise toast\'ı açık, butonu soluk tutar, ta ki sonuçlanana dek; `href` onu bir bağlantı yapar.') },
-          { name: 'options.duration', type: 'number', default: '5000', description: t('How long it shows, in ms, while nothing pauses it. `Infinity` keeps it until it is dismissed.', 'Hiçbir şey duraklatmazken ne kadar göründüğü, ms olarak. `Infinity` kapatılana dek tutar.') },
-          { name: 'options.dismissible', type: 'boolean', default: 'true', description: t('`false` takes away its ×, the swipe and Escape; its timer still closes it.', '`false` × butonunu, kaydırmayı ve Escape\'i kaldırır; zamanlayıcısı yine kapatır.') },
-          { name: 'options.priority', type: "'polite' | 'assertive'", description: t('How screen readers announce it. Errors are assertive, the rest polite.', 'Ekran okuyucuların onu nasıl duyurduğu. Hatalar assertive, geri kalanı polite.') },
-          { name: 'side / align', type: "'bottom' | 'top' / 'start' | 'center' | 'end'", default: "'bottom' / 'end'", description: t('On `GlassToaster`: where the stack sits. Start and end follow the writing direction.', '`GlassToaster` üzerinde: yığının durduğu yer. Start ve end yazı yönünü izler.') },
-          { name: 'maxVisible / expanded', type: 'number / boolean', default: '3 / false', description: t('How many toasts show at once, and whether the stack stays fanned out.', 'Aynı anda kaç toast görüneceği ve yığının hep açık kalıp kalmayacağı.') },
-          { name: 'toaster', type: 'Toaster', description: t('A queue of its own, from `createToaster()`. Left out, the region shows the toasts of the shared `toast`.', '`createToaster()` ile kendine ait bir kuyruk. Verilmezse bölge, ortak `toast`\'ın toast\'larını gösterir.') },
-          { name: 'tint / blur', type: 'number', default: '0.7 / 5', description: t('The glass, as on Card: how much tint covers the backdrop (0–1), and its frost in px.', 'Cam, Card\'daki gibi: tonun arkayı ne kadar örttüğü (0–1) ve px olarak buzlanması.') },
-          { name: 'closeLabel / aria-label', type: 'string', default: "'Dismiss' / 'Notifications'", description: t('The × button\'s name and the region\'s, in your page\'s language.', '× butonunun ve bölgenin adı, sayfanın dilinde.') },
-          { name: 'shortcut', type: 'string | null', default: "'F6'", description: t('The key that moves focus into the stack and back. `null` turns it off.', 'Odağı yığına taşıyıp geri getiren tuş. `null` kapatır.') },
-          { name: 'style / className', type: 'CSS', description: t('For the region. Its size and spacing are CSS variables: `--glass-toast-width` (22rem), `--glass-toast-offset` from the edge (1rem), `--glass-toast-gap` (8px) and `--glass-toast-peek` (10px).', 'Bölge için. Boyutu ve aralıkları CSS değişkenleridir: `--glass-toast-width` (22rem), kenardan `--glass-toast-offset` (1rem), `--glass-toast-gap` (8px) ve `--glass-toast-peek` (10px).') },
-        ],
-      },
-      h('Accessibility', 'Erişilebilirlik'),
-      {
-        type: 'list',
-        items: [
-          t('Each toast is announced once through live regions, without taking focus: politely by default, at once for an error. The visible stack is not itself a live region, so nothing is read twice.', 'Her toast, odağı almadan, canlı bölgeler üzerinden bir kez duyurulur: varsayılan olarak nazikçe, hata için hemen. Görünen yığının kendisi canlı bölge değildir; hiçbir şey iki kez okunmaz.'),
-          t('While it holds toasts the stack is a landmark named Notifications (`aria-label` to name it in your language). F6 moves focus to the newest toast and back; Tab walks the toasts and their buttons; Escape dismisses the focused one.', 'Toast tuttuğu sürece yığın, Notifications adlı bir işaret bölgesidir (kendi dilinde adlandırmak için `aria-label`). F6 odağı en yeni toast\'a taşır ve geri getirir; Tab toast\'lar ve butonları arasında gezer; Escape odaktakini kapatır.'),
-          t('Timers wait while the pointer or focus is in the stack and while the page is hidden, so a toast is never gone before it can be read. Keep messages short; give one that must stay `duration: Infinity`.', 'İmleç ya da odak yığındayken ve sayfa gizliyken zamanlayıcılar bekler; böylece bir toast okunmadan gitmez. Mesajları kısa tut; kalması gerekene `duration: Infinity` ver.'),
-          t('With reduced motion toasts only fade, and the glass holds still. Without WebGL2 each is a plain frosted panel.', 'Hareketi azalt açıksa toast\'lar yalnızca belirip söner, cam da durur. WebGL2 yoksa her biri düz, buzlu bir paneldir.'),
+          { name: 'sweepPage(options)', type: '(options) => boolean', description: t('Turns the page behind a wave. Returns `false` when nothing plays (reduced motion, no WebGL, no view transitions, a hidden page, or a sweep already on the screen): `change` is not called then.', 'Sayfayı bir dalganın ardında çevirir. Hiçbir şey oynamadığında `false` döndürür (hareketi azalt, WebGL yok, görünüm geçişi yok, gizli sayfa ya da ekranda zaten bir dönüş var): o zaman `change` çağrılmaz.') },
+          { name: 'work', type: 'Promise<unknown>', description: t('What the page waits on. It leans in for as long as this takes (`SWEEP.gather` ms at the least), and the wave leaves when it settles. If it rejects, the page is let go and nothing turns.', 'Sayfanın beklediği şey. Bu sürdükçe (en az `SWEEP.gather` ms) sayfa içe bükülür, sonuçlanınca dalga yola çıkar. Reddedilirse sayfa bırakılır ve hiçbir şey dönmez.') },
+          { name: 'change', type: '() => unknown', description: t('Turns the page. It runs inside the view transition, so what it returns is waited for, 200 ms at most: a page that takes longer is not held under a still picture, and the wave runs over it once it is there.', 'Sayfayı çevirir. Görünüm geçişinin içinde çalışır; döndürdüğü şey en çok 200 ms beklenir: daha uzun süren bir sayfa donmuş bir resmin altında bekletilmez, dalga o geldiğinde üzerinden geçer.') },
+          { name: 'from', type: "'top' | 'bottom' | 'left' | 'right' | 'center'", default: 'SWEEP.from (top)', description: t('Where the wave comes from: a side of the screen, or `center`, a ring that opens from `at`, from under the control.', 'Dalganın geldiği yer: ekranın bir kenarı ya da `center`, yani `at` noktasından, kontrolün altından açılan bir halka.') },
+          { name: 'colors', type: 'string[] | null', default: 'SWEEP.colors (null)', description: t('Four colours of your own (hex), read from the back of the wave to its front: deep, vivid, light, pale. `null` is the kit\'s palette.', 'Kendi dört rengin (hex); dalganın arkasından önüne doğru okunur: koyu, canlı, açık, soluk. `null` kitin paletidir.') },
+          { name: 'at', type: '{ x: number; y: number }', description: t('The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the wave comes from: the place on that side of the screen in line with the control, or the control\'s middle for `center`.', 'Sayfanın bükülerek yöneldiği nokta, görünüm alanında, CSS px. `sweepFrom` dalganın geldiği yeri verir: ekranın o kenarında kontrolle aynı hizadaki yer, `center` için kontrolün ortası.') },
+          { name: 'keep', type: 'Element', description: t('The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`.', 'Basılan eleman: sayfa etrafında bükülürken olduğu gibi, canlı bırakılır ve dönüş bitene kadar basış almaz. `sweepFrom` kontrolü ya da çevresindeki `data-sweep-keep` ile işaretli kutuyu verir.') },
+          { name: 'under', type: 'Element | null', default: 'keep', description: t('What a ring (`center`) comes out from under: the wave goes around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the wave).', 'Bir halkanın (`center`) altından çıktığı şey: dalga onun çevresinden geçer ve halka onu geride bırakana kadar önde kalır. `sweepFrom` kontrolün kendisini verir. `null`: hiçbir şey açıkta bırakılmaz, halka basılan şeyin üstünden de geçer (berrak cam için; yoksa dalgada bir boşluk olarak kalırdı).') },
+          { name: 'span', type: 'number', description: t('How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`.', 'Bükülmenin ne kadar uzağa vardığı, CSS px. Varsayılan: ekranın kısa kenarı. `sweepFrom` onu, kontrolün üstünde `data-sweep-above` ile işaretli şeylere varmadan durdurur.') },
+          { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
+          { name: 'tune', type: 'Partial<typeof SWEEP>', description: t('Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.', '`SWEEP` sayılarından yalnızca bu dönüş için geçerli olanlar ("Kendi sayılarıyla bir dönüş" bölümüne bak). `from` ve `colors` ondan önce gelir.') },
+          { name: 'sweepFrom(control, from?)', type: '(Element, from?) => { at, keep, under, span, above, from }', description: t('What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control\'s middle, or for a slide the far end of its track, where the slide ended.', 'Bir kontrolden başlayan dönüşe verilecekler, `sweepPage`\'e yayılmaya hazır. Nokta dalganın geldiği yerdir: bir kenarda, o kenarın kontrolle aynı hizadaki yeri; `center` ile kontrolün ortası, bir kaydırmada ise rayın uzak ucu, yani kaydırmanın bittiği yer.') },
+          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `role="slider"` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'warmSweep(control?, from?)', type: '(Element?, from?) => () => void', description: t('Makes what the first sweep needs ahead of it, while the page is idle: the lean\'s picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.', 'İlk dönüşün ihtiyaç duyduklarını, sayfa boştayken önceden hazırlar: bükülmenin sayfa resmini, bükülmenin ve dalganın shader\'larını. İlk gerektikleri anda hazırlanırlarsa hareketin ortasında hazırlanırlar ve ilk dönüş, tekrarın kaçırmadığı kareleri kaçırır. `pullPage` onu kendisi çağırır, çağrılmasından `SWEEP.warm` ms sonra (0: hiç); bir düğmeden başlayan dönüş için kendin çağır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'SWEEP', type: 'object', description: t('The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).', 'Her dönüşün başlarken okuduğu varsayılanlar: `from`, `colors` ve dönüşün sayıları (yukarıya bak).') },
         ],
       },
     ],
@@ -2284,23 +3536,40 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
-    version: '2.4.3',
-    date: '2026-11-25',
-    title: t('Select, Dropdown Menu, Popover and Menu come from the index.', 'Select, Dropdown Menu, Popover ve Menu index\'ten geliyor.'),
+    version: '3.4.2',
+    date: '2026-12-10',
+    title: t('Input takes a label, Toast an error colour, and focus rings show on the newest components.', 'Input etiket alıyor, Toast hata rengi, en yeni bileşenlerde odak halkaları görünüyor.'),
     changes: [
       {
-        kind: 'fixed',
+        kind: 'improved',
+        page: 'input',
         text: t(
-          'Select, Dropdown Menu, Popover and Menu, with their parts and prop types, are exported from the kit\'s `index.ts` with the rest: `import { GlassSelect, GlassMenu } from \'@/components/liquid-glass\'`.',
-          'Select, Dropdown Menu, Popover ve Menu, parçaları ve prop tipleriyle birlikte, diğerleri gibi kitin `index.ts` dosyasından dışa aktarılıyor: `import { GlassSelect, GlassMenu } from \'@/components/liquid-glass\'`.',
+          'Input takes a `label`, which puts it in UI SDK\'s Field with the label above it, and a `description` under it. A `type="search"` field has a magnifier at its start and no browser clear button beside the droplet.',
+          'Input bir `label` alıyor; bu onu, etiketi üstünde olacak şekilde UI SDK\'nın Field\'ına koyuyor. Altına da bir `description` alıyor. `type="search"` alanın başında bir büyüteç var ve damlanın yanında tarayıcının temizle düğmesi yok.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'An error toast is glass tinted red, with a red mark, and the × in a toast\'s corner takes its name from `closeLabel`, in the page\'s language.',
+          'Bir hata bildirimi kırmızıya boyanmış camdır ve işareti kırmızıdır; bildirimin köşesindeki × da adını sayfanın dilinde `closeLabel`\'dan alıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        also: ['input', 'toast', 'search', 'dialog', 'accordion'],
+        text: t(
+          'Input, Toast, Search, Dialog and Accordion showed no focus ring on some of their buttons: `outline-none` on the same element set the outline\'s style to none, so its width alone drew nothing. They now draw the blue ring the other controls have, and Search\'s field, which had none at all, draws it around the field while it is closed.',
+          'Input, Toast, Search, Dialog ve Accordion bazı butonlarında odak halkası göstermiyordu: aynı öğedeki `outline-none` çizginin stilini none yapıyordu, yalnız genişliği de hiçbir şey çizmiyordu. Artık öteki kontrollerdeki mavi halkayı çiziyorlar; hiç halkası olmayan Search alanı da kapalıyken alanın çevresine çiziyor.',
         ),
       },
     ],
   },
   {
-    version: '2.4.2',
-    date: '2026-11-25',
-    title: t('Long tables keep their glass.', 'Uzun tablolar camını koruyor.'),
+    version: '3.4.1',
+    date: '2026-12-10',
+    title: t('Long tables keep their glass, and focus rings show.', 'Uzun tablolar camını koruyor, odak halkaları görünüyor.'),
     changes: [
       {
         kind: 'fixed',
@@ -2333,13 +3602,6 @@ export const RELEASES: Release[] = [
           'Date Picker diğerleriyle birlikte kitin `index.ts` dosyasından dışa aktarılıyor: `import { GlassDatePicker } from \'@/components/liquid-glass\'`.',
         ),
       },
-    ],
-  },
-  {
-    version: '2.4.1',
-    date: '2026-11-25',
-    title: t('The focus ring stays on glass controls.', 'Odak halkası cam kontrollerde kalıyor.'),
-    changes: [
       {
         kind: 'fixed',
         text: t(
@@ -2347,11 +3609,18 @@ export const RELEASES: Release[] = [
           'Camı çizildikten sonra Tab ile ulaşılan bir kontrolde odak halkası görünmüyordu: halka bir box-shadow\'du ve cam, üzerine çizdiği öğenin gölgesini siler. Button, Action Button, Button Group, Tabs, Slide to Confirm ile Select, Dropdown Menu, Popover ve Menu tetikleyicileri artık aynı mavi halkayı, camın dokunmadığı bir outline olarak çiziyor. Input\'un temizle butonunun, Toast butonunun ve Table sıralama butonunun hiç görünmeyen outline\'ı da artık görünüyor.',
         ),
       },
+      {
+        kind: 'fixed',
+        text: t(
+          'Select, Dropdown Menu, Popover and Menu, with their parts and prop types, are exported from the kit\'s `index.ts` with the rest: `import { GlassSelect, GlassMenu } from \'@/components/liquid-glass\'`.',
+          'Select, Dropdown Menu, Popover ve Menu, parçaları ve prop tipleriyle birlikte, diğerleri gibi kitin `index.ts` dosyasından dışa aktarılıyor: `import { GlassSelect, GlassMenu } from \'@/components/liquid-glass\'`.',
+        ),
+      },
     ],
   },
   {
-    version: '2.4.0',
-    date: '2026-11-25',
+    version: '3.4.0',
+    date: '2026-12-10',
     title: t('Table.', 'Table.'),
     changes: [
       {
@@ -2372,32 +3641,8 @@ export const RELEASES: Release[] = [
     ],
   },
   {
-    version: '2.3.0',
-    date: '2026-11-25',
-    title: t('Toast.', 'Toast.'),
-    changes: [
-      {
-        kind: 'new',
-        page: 'toast',
-        text: t(
-          'Toast: the short message that rises after an action, on Card\'s frosted glass. It comes up from the edge, stays a few seconds and goes; several gather into a stack, the newest in front and the rest peeking out behind it, which fans out under the pointer or focus. Swipe one away, press its ×, or Escape. It has a plain form, an error form (red-tinted glass and a red mark), success, warning and loading forms, and one action button. The queue, its timers, swiping, the keyboard and the announcements to screen readers come from UI SDK.',
-          'Toast: bir eylemden sonra Card\'ın buzlu camı üstünde yükselen kısa mesaj. Kenardan yükselir, birkaç saniye kalır ve gider; birkaçı bir yığında toplanır, en yenisi önde, ötekiler arkasından görünür; yığın imleç ya da odak gelince yelpaze gibi açılır. Kaydırarak, × ile ya da Escape ile kapatılır. Düz bir biçimi, bir hata biçimi (kırmızıya çalan cam ve kırmızı bir işaret), başarı, uyarı ve yükleniyor biçimleri ve tek bir eylem butonu vardır. Kuyruk, zamanlayıcılar, kaydırma, klavye ve ekran okuyuculara duyurular UI SDK\'dan gelir.',
-        ),
-      },
-      {
-        kind: 'improved',
-        page: 'toast',
-        also: ['card'],
-        text: t(
-          'Glass that holds still (a card, a toast) now follows its element when something else moves it: while a CSS transition carries it, or a swipe writes its position into its style, the glass is drawn on every frame and bends what lies behind it where it is now, instead of carrying a picture of where it was. A change of opacity alone draws nothing more. Buttons are as they were.',
-          'Sabit duran cam (bir kart, bir toast) artık öğesini başka bir şey hareket ettirdiğinde onu izliyor: bir CSS geçişi onu taşırken ya da bir kaydırma konumunu stiline yazarken cam her karede çiziliyor ve arkasında kalanı, olduğu yerin resmini taşımak yerine şu an bulunduğu yerde büküyor. Yalnızca saydamlığın değişmesi fazladan bir şey çizdirmiyor. Butonlar eskisi gibi.',
-        ),
-      },
-    ],
-  },
-  {
-    version: '2.2.0',
-    date: '2026-11-25',
+    version: '3.3.0',
+    date: '2026-12-10',
     title: t('Date Picker.', 'Date Picker.'),
     changes: [
       {
@@ -2411,17 +3656,1644 @@ export const RELEASES: Release[] = [
     ],
   },
   {
-    version: '2.1.0',
-    date: '2026-11-25',
-    title: t('Input.', 'Input.'),
+    version: '3.2.12',
+    date: '2026-12-10',
+    title: t('Glass shows a border one side at a time, as the page draws it.', 'Cam kenarlığı sayfanın çizdiği gibi, kenar kenar gösteriyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The picture of the page that glass bends read only the top border of a box and drew it on all four sides. A box with only `border-top` came out as a frame, one with only a bottom, left or right border (a divider, a rail, an accent) had no line at all, and a CSS triangle came out as a square. Each side is now drawn in its own width, style and colour, cut on the mitre where two of them meet. A box whose four sides are alike is drawn exactly as before. Thanks to HEOJUNFO.',
+          'Camın büktüğü sayfa resmi bir kutunun yalnızca üst kenarlığını okuyup dört kenara birden çiziyordu. Yalnız `border-top` verilen kutu çerçeve olarak çıkıyor, yalnız alt, sol ya da sağ kenarlığı olan (bir ayırıcı, bir ray, bir vurgu) hiç çizilmiyor, CSS üçgeni de kare oluyordu. Artık her kenar kendi kalınlığı, stili ve rengiyle çiziliyor, iki kenarın buluştuğu köşe çapraz kesiliyor. Dört kenarı aynı olan kutu eskisi gibi çiziliyor. Teşekkürler HEOJUNFO.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.11',
+    date: '2026-12-09',
+    title: t('Button Group: an item with `reveal` no longer opens and shuts by itself as the page loads.', 'Button Group: `reveal` verilen öğe sayfa yüklenirken artık kendiliğinden açılıp kapanmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button-group',
+        text: t(
+          'On a page that sets `interpolate-size: allow-keywords` (this site does), an item with `reveal` opened to its word and shut again by itself as the page loaded, pushing the groups beside it: once the word was measured its width went from `auto` to a number, and with that setting the change is a transition. The word now keeps `interpolate-size: numeric-only` for itself, so a closed item stays closed from the first paint.',
+          '`interpolate-size: allow-keywords` kullanan bir sayfada (bu site kullanıyor) `reveal` verilen bir öğe sayfa yüklenirken kendiliğinden kelimesine açılıp kapanıyor, yanındaki grupları da itiyordu: kelime ölçülünce genişliği `auto`dan bir sayıya geçiyor, o ayarla bu değişim bir geçiş oluyordu. Kelime artık kendi içinde `interpolate-size: numeric-only` tutuyor; kapalı bir öğe ilk çizimden itibaren kapalı kalıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.10',
+    date: '2026-12-09',
+    title: t('The header no longer carries a Changelog link.', 'Header\'da artık Sürüm notları bağlantısı yok.'),
+    changes: [
+      {
+        kind: 'removed',
+        text: t(
+          'Changelog is gone from the row of links in the header. It is still in the Docs panel, the phone menu, the sidebar of the docs and the footer.',
+          'Sürüm notları header\'daki bağlantı sırasından kaldırıldı. Doküman panelinde, telefon menüsünde, dokümanın yan menüsünde ve alt bilgide duruyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.9',
+    date: '2026-12-09',
+    title: t('Slider: lensScale makes the held lens smaller.', 'Slider: lensScale basılı merceği küçültüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          '`RangeSlider` takes `lensScale`: the size of the lens while the thumb is held. 1, the default, is the lens it has always had; lower values, down to 0.57, open a smaller one for a tight toolbar or a sidebar, and its bend, rim and shadow shrink with it. The thumb at rest does not change.',
+          '`RangeSlider` artık `lensScale` alıyor: tutamak basılıyken merceğin boyutu. Varsayılan 1, her zamanki mercek; 0,57\'ye kadar inen değerler dar bir araç çubuğu ya da kenar çubuğu için daha küçük bir mercek açar, bükmesi, kenarı ve gölgesi de onunla küçülür. Duran tutamak değişmez.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.8',
+    date: '2026-12-09',
+    title: t('Tabs: the vertical example speaks Turkish on the Turkish page.', 'Tabs: dikey örnek Türkçe sayfada Türkçe.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: t(
+          'The vertical example on the Tabs page had its tool names and their descriptions in English on the Turkish page too. They follow the page\'s language now.',
+          'Tabs sayfasındaki dikey örnekte araç adları ve açıklamaları Türkçe sayfada da İngilizceydi. Artık sayfanın dilini izliyorlar.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.7',
+    date: '2026-12-09',
+    title: t('Tabs: the vertical example is on the page, and the billing switch example is gone.', 'Tabs: dikey örnek sayfada, ödeme seçici örneği kaldırıldı.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'The Tabs page shows the vertical example under Examples: a list of tools whose lens is dragged up and down.',
+          'Tabs sayfası dikey örneği Örnekler başlığı altında gösteriyor: merceği yukarı aşağı sürüklenen bir araç listesi.',
+        ),
+      },
+      {
+        kind: 'removed',
+        page: 'tabs',
+        text: t(
+          'The billing switch example under "Your own markup" is removed from the Tabs page. `GlassLens` itself is unchanged, and the steps for putting it on your own markup stay.',
+          '"Kendi işaretlemen" başlığı altındaki ödeme seçici örneği Tabs sayfasından kaldırıldı. `GlassLens` aynı duruyor; onu kendi işaretlemene koymanın adımları yerinde.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.6',
+    date: '2026-12-09',
+    title: t('Tabs and GlassLens support dragging in a vertical list.', 'Tabs ve GlassLens dikey listede sürüklemeyi destekliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          '`GlassLens` now follows vertical tab lists when given `orientation="vertical"`, when its container carries `aria-orientation="vertical"` or `data-orientation="vertical"`, or when its options stack in a column: dragging tracks the vertical axis, `touch-action` switches to `pan-x`, and native link drags on `<a role="tab">` items no longer cancel a drag. `GlassTabs` adds `orientation="vertical"` with stacked concentric corners and `ArrowUp` / `ArrowDown` support.',
+          '`GlassLens` artık `orientation="vertical"` verildiğinde, kabı `aria-orientation="vertical"` ya da `data-orientation="vertical"` taşıdığında veya seçenekleri bir sütunda dizildiğinde dikey listeleri izliyor: sürükleme dikey ekseni takip ediyor, `touch-action` `pan-x` oluyor ve `<a role="tab">` öğelerindeki tarayıcı bağlantı sürüklemesi artık sürüklemeyi iptal etmiyor. `GlassTabs`, eş merkezli köşeler ve `ArrowUp` / `ArrowDown` desteğiyle `orientation="vertical"` ekliyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.5',
+    date: '2026-12-09',
+    title: t('Glass no longer shows what a closed details element hides.', 'Cam, kapalı bir details öğesinin gizlediğini artık göstermiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The picture the glass takes of the page included what a closed `<details>` holds, and anything inside an element with `content-visibility: hidden`: the browser keeps boxes for them, but none of it is on screen. Glass over such a place, and a page that leans or turns, showed content the page did not. Of a closed `<details>` only its summary is drawn now, and an element with `content-visibility: hidden` is drawn without what is inside it.',
+          'Camın sayfadan aldığı resim, kapalı bir `<details>`\'in içindekileri ve `content-visibility: hidden` olan bir öğenin içindeki her şeyi de içeriyordu: tarayıcı bunların kutularını tutuyor ama hiçbiri ekranda değil. Böyle bir yerin üzerindeki cam, bir de eğilen ya da dönen sayfa, sayfada olmayan içeriği gösteriyordu. Artık kapalı bir `<details>`\'in yalnızca özeti çiziliyor; `content-visibility: hidden` olan bir öğe de içindekiler olmadan çiziliyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.4',
+    date: '2026-12-08',
+    title: t('Date Reel: the Monday button of the example is purple.', 'Date Reel: örnekteki Pazartesi butonu mor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'date-reel',
+        text: t(
+          'In Date Reel\'s example, the tinted Monday, 9:00 button is purple instead of green.',
+          'Date Reel örneğinde renkli Pazartesi, 09:00 butonu yeşil yerine mor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.3',
+    date: '2026-12-08',
+    title: t('Date Reel: no dark box in the band on iPhone, and it follows a change of language without a reload.', 'Date Reel: iPhone\'da bantta koyu bir kare yok ve dil değişince sayfa yenilenmeden ona uyuyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: t(
+          'Date Reel read the page\'s language once, when it mounted: switched without a reload (the language switch in the footer), it kept the old month names and its AM/PM reel, or the lack of one, until the page was reloaded. It now follows `<html lang>` and hands the language to UI SDK, so the months, the clock and the AM/PM reel change with it, and the value stays.',
+          'Date Reel sayfanın dilini bir kez, ilk kurulduğunda okuyordu: dil sayfa yenilenmeden değişince (alt bilgideki dil seçimi) ay adları ve ÖÖ/ÖS makarası (ya da makaranın olmaması) sayfa yenilenene kadar eski dilde kalıyordu. Artık `<html lang>`\'ı izliyor ve dili UI SDK\'ya da veriyor; aylar, saat düzeni ve ÖÖ/ÖS makarası onunla birlikte değişiyor, seçili değer korunuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: t(
+          'On iPhone, a reel turned by the finger showed a dark box in the band, at the start of the reel, for as long as it turned. UI SDK selects the segment\'s text each time its value changes, and iOS draws that selection itself, ignoring the page\'s styles. A reel focused by a press now makes its field fully transparent, which iOS takes as a field with nothing to show; reached by the keyboard, it keeps its focus ring.',
+          'iPhone\'da parmakla döndürülen bir makara, döndüğü sürece bantta, makaranın başında koyu bir kare gösteriyordu. UI SDK, segmentin değeri her değiştiğinde metnini seçiyor; iOS da bu seçimi sayfanın stillerine bakmadan kendisi çiziyor. Artık basılarak odaklanan bir makaranın alanı tamamen saydam; iOS bunu gösterilecek bir şeyi olmayan bir alan sayıyor. Klavyeyle gelindiğinde odak halkası yerinde.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.2',
+    date: '2026-12-08',
+    title: t('Date Reel\'s page says what its clock is in each language: 24 hours in Turkish, with no AM/PM.', 'Date Reel\'in sayfası saatin her dilde ne olduğunu söylüyor: Türkçede 24 saat, ÖÖ/ÖS yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'date-reel',
+        text: t(
+          'Date Reel\'s page spoke of an AM/PM wheel as if every language had one. The wheels follow the page language\'s clock: in Turkish it is 24 hours and there is no AM/PM wheel, as there never was on the Turkish pages; AM/PM is only for a language with a 12 hour clock, such as English. The text of `hourCycle` and `locale` says so too.',
+          'Date Reel\'in sayfası ÖÖ/ÖS (AM/PM) makarasından her dilde varmış gibi söz ediyordu. Makaralar sayfanın dilinin saat düzenine uyar: Türkçede saat 24\'lüktür ve ÖÖ/ÖS makarası yoktur, Türkçe sayfalarda da hiç olmadı; AM/PM yalnızca İngilizce gibi 12 saat kullanan bir dilde çıkar. `hourCycle` ve `locale` açıklamaları da bunu söylüyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.1',
+    date: '2026-12-08',
+    title: t('Components in the header is a link to the docs index, the footer logo goes to onemorethink.dev, and the README and the skill list Input and Date Reel.', 'Header\'daki Bileşenler doküman girişine giden bir bağlantı, alt bilgideki logo onemorethink.dev\'e gidiyor; README ve skill Input ile Date Reel\'i de sayıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Components in the header no longer opens a panel: the set has outgrown it. It is a link to the docs index, whose grid shows every component live. The list stays in the sidebar and in the phone menu.',
+          'Header\'daki Bileşenler artık bir panel açmıyor: set ona sığmaz oldu. Her bileşeni canlı gösteren ızgaranın bulunduğu doküman girişine giden bir bağlantı. Liste yan menüde ve telefon menüsünde duruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'The OneMoreThink logo in the footer goes to onemorethink.dev, the studio\'s own site, instead of this site\'s home page.',
+          'Alt bilgideki OneMoreThink logosu bu sitenin ana sayfası yerine stüdyonun kendi sitesine, onemorethink.dev\'e gidiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: t(
+          'Input and Date Reel were missing from the table of the set in the README and from the skill\'s tables (which component for which need, and where to import it from). Both are there now.',
+          'Input ile Date Reel, README\'deki setin tablosunda ve skill\'in tablolarında (hangi ihtiyaca hangi bileşen, nereden içe aktarılır) yoktu. İkisi de artık orada.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.2.0',
+    date: '2026-12-08',
+    title: t('Date Reel: a date and time picker of wheels that glide on when flicked and land on an entry.', 'Date Reel: savrulunca süzülen ve bir girdiye inen makaralardan bir tarih ve saat seçici.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'date-reel',
+        text: t(
+          'Date Reel is a date and time picker on UI SDK\'s Date Input: every segment is a wheel, and its input lies over it, so the keyboard, typing and the form are UI SDK\'s. Flick a wheel and it glides on and lands on an entry; drag it past its end and it stretches and comes back; tap an entry to turn it in. The band across the wheels is a flat fill, not glass. Its motion was measured frame by frame on Arc UI\'s Date reel (`DATE_REEL`).',
+          'Date Reel, UI SDK\'nın Date Input\'u üzerinde bir tarih ve saat seçici: her segment bir makara ve input\'u onun üstünde duruyor; böylece klavye, yazma ve form UI SDK\'nın. Bir makarayı savur, süzülür ve bir girdiye iner; sonunun ötesine sürükle, esner ve geri gelir; bir girdiye dokun, şeride döner. Makaraların ortasından geçen şerit cam değil, düz bir dolgu. Hareketi Arc UI\'ın Date reel\'inde kare kare ölçüldü (`DATE_REEL`).',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.7',
+    date: '2026-12-07',
+    title: t('Install commands pin the shadcn CLI, and agents take only how an example calls a component.', 'Kurulum komutları shadcn CLI sürümünü sabitliyor; ajanlar bir örnekten yalnız bileşenin nasıl çağrıldığını alıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'ai',
+        text: t(
+          'Every install command runs `shadcn@4.24.1` instead of `shadcn@latest`, so the CLI an agent runs is one that was checked. The skill, llms.txt and the registry tell agents to copy an example\'s imports, props and composition, and to replace its text, data and links with the user\'s own. Thanks to 2KU77B0N3S, who reported both from a security scan of the skill.',
+          'Her kurulum komutu `shadcn@latest` yerine `shadcn@4.24.1` çalıştırıyor; böylece ajanın çalıştırdığı CLI denetlenmiş bir sürüm. Skill, llms.txt ve registry ajanlara bir örneğin içe aktarmalarını, prop\'larını ve yapısını kopyalamasını, metnini, verisini ve bağlantılarını ise kullanıcınınkilerle değiştirmesini söylüyor. İkisini de skill\'in bir güvenlik taramasından bildiren 2KU77B0N3S\'e teşekkürler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'card',
+        also: ['button'],
+        text: t(
+          'The examples no longer link to the project: Card\'s calendar shows two ordinary events, and Button\'s `asChild` example is a link to the docs.',
+          'Örnekler artık projeye bağlantı vermiyor: Card\'ın takviminde iki sıradan etkinlik var, Button\'ın `asChild` örneği belgelere giden bir bağlantı.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.6',
+    date: '2026-12-07',
+    title: t('A new sponsor: Fatih Kadir Akın.', 'Yeni bir sponsor: Fatih Kadir Akın.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'Fatih Kadir Akın (@f) now sponsors Liquid Glass, shown by GitHub picture and name: under Individual sponsors on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
+          'Fatih Kadir Akın (@f) artık Liquid Glass\'ın sponsoru. GitHub profil resmi ve adı Sponsorlar sayfasında Bireysel sponsorlar altında, geniş ekranlarda her doküman sayfasının yanındaki sponsor panelinde, panelin görünmediği yerde doküman sayfasının sonunda ve GitHub\'daki README\'de duruyor. Teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.5',
+    date: '2026-12-06',
+    title: t('Input is frosted again, in Search\'s field glass; its example\'s button is blue and its field has no clear button.', 'Input yeniden buzlu, Search\'ün alan camında; örneğinin butonu mavi ve alanında temizle düğmesi yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'input',
+        text: t(
+          'The field is made of Search\'s field glass again (`tint` 0.74, 3.5 px of frost, its hairline edge and Card\'s shadow by default): in Button\'s glass it was clear inside, and text read poorly on a busy backdrop.',
+          'Alan yeniden Search\'ün alan camından (varsayılan `tint` 0.74, 3.5 px buzlanma, ince kenar çizgisi ve Card\'ın gölgesi): Button\'ın camında içi saydamdı ve hareketli bir arka planda yazı zor okunuyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'The first example\'s Subscribe button is tinted glass in Apple\'s system blue, so the field\'s call to action stands out, and its field has no clear button (`clearable={false}`): Subscribe is the one thing beside it to press.',
+          'İlk örnekteki Subscribe butonu artık Apple\'ın sistem mavisinde renkli cam; böylece alanın eylem çağrısı öne çıkıyor. Alanında temizle düğmesi yok (`clearable={false}`): yanında basılacak tek şey Subscribe.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.4',
+    date: '2026-12-06',
+    title: t('Input has Button\'s glass; its message tells you when it shows, and on a phone the example\'s button makes room for it.', 'Input, Button\'ın camını aldı; mesajı göründüğünü haber veriyor ve telefonda örneğin butonu ona yer açıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'The field is made of Button\'s glass now, as clear and as full of light as the GlassButton beside it (`tint` 0.6 and no frost by default, where it had Search\'s frosted field glass at 0.74 and 3.5 px), so a field and its button read as one material.',
+          'Alan artık Button\'ın camından: yanındaki GlassButton kadar berrak ve ışık dolu (varsayılan `tint` 0.6 ve buzlanma yok; önceden Search\'ün buzlu alan camıydı, 0.74 ve 3.5 px). Böylece bir alan ve butonu tek bir malzeme gibi görünüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'input',
+        text: t(
+          'GlassInputError takes `onShownChange`: it is called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill floats and takes no room, so this is how what is below it makes room. The first example uses it: on a phone its Subscribe button goes under the field, in the middle, and moves down out of the message\'s way while it shows, its glass going with it.',
+          'GlassInputError artık `onShownChange` alıyor: hap gelirken `true`, gitmeye başlarken `false` ile, aynı karede çağrılıyor. Hap süzülür ve yer kaplamaz; altındakinin ona yer açması bununla oluyor. İlk örnek bunu kullanıyor: telefonda Subscribe butonu alanın altına, ortaya iniyor ve mesaj görünürken onun yolundan aşağı kayıyor, camı da onunla birlikte.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.3',
+    date: '2026-12-06',
+    title: t('A toast that arrives in one place of the screen clears the toasts standing in another.', 'Ekranın bir yerine gelen toast, başka bir yerde duran toast\'ları kaldırıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'With two toasters on the page in different places (one at the top, one at the bottom), a toast arriving in one left the other\'s toasts on the screen, and both stood there at once. Now the newest news wins: as a toast arrives, the toasters standing elsewhere with a queue of their own are cleared, and their toasts leave as they always do. A stack in the same place, the swipe and an update to a toast that is already showing are as they were.',
+          'Sayfada farklı yerlerde iki toaster varken (biri üstte, biri altta), birine gelen toast ötekinin toast\'larını ekranda bırakıyordu ve ikisi aynı anda duruyordu. Artık son gelen haber baskın: bir toast gelince başka yerde duran, kendi kuyruğu olan toaster\'lar temizleniyor ve toast\'ları her zamanki gibi gidiyor. Aynı yerdeki yığın, kaydırarak kapatma ve zaten görünen bir toast\'un güncellenmesi olduğu gibi.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.2',
+    date: '2026-12-06',
+    title: t('The light on a Tabs lens and a Slide to Confirm thumb peaks sooner and fades faster.', 'Tabs merceğindeki ve Slide to Confirm başparmağındaki ışık daha erken parlayıp daha çabuk sönüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        also: ['slide-to-confirm'],
+        text: t(
+          'The light a Tabs lens takes as it lands, and the one a Slide to Confirm thumb takes when the slide ends in success, now peak in about 75 ms and are gone in about 0.7 s, where they took some 200 ms to peak and 1.4 s to fade. They have a timing of their own (`GLOW_BRIEF` in `engine.ts`, asked for with `light(view, { brief: true })`); the light of a press on a button is as it was.',
+          'Tabs merceğinin yerine otururken aldığı ışık ve Slide to Confirm başparmağının kaydırma başarıyla bitince aldığı ışık artık yaklaşık 75 ms\'de en parlak hâline geliyor ve 0,7 saniye civarında sönüyor; önceden parlaması 200 ms, sönmesi 1,4 saniye kadar sürüyordu. Kendi zamanlamaları var (`engine.ts` içinde `GLOW_BRIEF`, `light(view, { brief: true })` ile istenir); bir butona basıştaki ışık olduğu gibi kaldı.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.1',
+    date: '2026-12-06',
+    title: t('Dialog is laid out as Apple lays out an alert.', 'Dialog, Apple\'ın bir uyarıyı dizdiği gibi diziliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'dialog',
+        text: t(
+          'The inside of the pane follows the Alerts page of Apple\'s Human Interface Guidelines, measured on its drawings: the title and the message 22 px in from the edge, the buttons 14 px, as 48 px capsules that share the row in one width with the main action trailing, and corners of 38 px that run with the buttons\' own. Three answers, or two whose words need more than half the row, stack with the main action on top and Cancel at the bottom (`stack` on the footer decides it yourself). The main action is Apple\'s blue, and `destructive` is now Apple\'s red in words on the soft button, for an answer that destroys what the visitor did not set out to destroy. An alert is narrower (20rem), `GlassDialogIcon` puts an icon over the title, and Command-Period closes the pane as Escape does. The trash example now confirms with the main action and offers "Don\'t ask again", and a new example asks with three answers.',
+          'Panonun içi, Apple\'ın İnsan Arayüzü Yönergeleri\'ndeki Alerts sayfasını izliyor, çizimleri üzerinden ölçülerek: başlık ve mesaj kenardan 22 px, butonlar 14 px içeride; butonlar satırı eşit genişlikte paylaşan 48 px\'lik kapsüller, ana eylem sonda; 38 px\'lik köşeler de butonların köşeleriyle birlikte akıyor. Üç yanıt ya da sözcükleri satırın yarısından fazlasını isteyen iki yanıt, ana eylem en üstte ve Cancel en altta olacak biçimde alt alta diziliyor (footer\'daki `stack` bunu senin seçmeni sağlıyor). Ana eylem Apple\'ın mavisi; `destructive` artık ziyaretçinin yok etmeye niyetlenmediği bir şeyi yok eden yanıt için yumuşak buton üstünde Apple\'ın kırmızısıyla sözcükler. Uyarı daha dar (20rem), `GlassDialogIcon` başlığın üstüne bir ikon koyuyor ve Command-Nokta panoyu Escape gibi kapatıyor. Çöp örneği artık ana eylemle onaylıyor ve "Bir daha sorma" sunuyor; yeni bir örnek de üç yanıtla soruyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.1.0',
+    date: '2026-12-06',
+    title: t('Input: a field whose clear button is a droplet of it.', 'Input: temizle düğmesi kendi damlası olan bir alan.'),
     changes: [
       {
         kind: 'new',
         page: 'input',
         text: t(
-          'Input: a text field made of glass, with a label above it and a line under it. The page bends at its rim and what you type stays sharp on top, in the glass\'s own tone. As a search field (`type="search"`) it brings a magnifier and a clear button that empties it and gives focus back. It is as tall as Select\'s button and wears the same glass, so the two make a filter row. The label, form and clear behaviour come from UI SDK.',
-          'Input: camdan bir metin alanı, üstünde etiketi, altında bir satırla. Sayfa kenarında bükülür, yazdıkların ise camın kendi tonunda, üstte keskin kalır. Arama alanı olarak (`type="search"`) bir büyüteç ve alanı boşaltıp odağı geri veren bir temizle butonu getirir. Select\'in butonuyla aynı boyda ve aynı camdan, bu yüzden ikisi bir filtre satırı olur. Etiket, form ve temizleme davranışı UI SDK\'dan gelir.',
+          'Input is a text field of frosted glass on UI SDK\'s Input. Type in it and its clear button pinches off its end as a droplet; press it and the text goes, the caret stays, and the droplet melts back in. Submit a value that fails its check and the field shakes while `GlassInputError` rises in under it as a pill, then goes up and out two seconds later: Lué Studio\'s contact form, frame for frame. It takes a Field\'s label, text or an icon around the value (`start`, `end`), three sizes, and every native input prop.',
+          'Input, UI SDK\'nın Input\'u üzerinde buzlu camdan bir metin alanı. İçine yazınca temizle düğmesi ucundan bir damla olarak kopar; basınca yazı gider, imleç kalır ve damla geri erir. Kontrolden geçemeyen bir değer gönderilince alan sallanır, `GlassInputError` da altında bir hap olarak belirir ve iki saniye sonra yukarı çıkıp gider: kare kare Lué Studio\'nun iletişim formu. Bir Field\'ın etiketini, değerin etrafında metin ya da ikon (`start`, `end`), üç boyutu ve her yerel input prop\'unu alır.',
         ),
+      },
+    ],
+  },
+  {
+    version: '3.0.22',
+    date: '2026-12-06',
+    title: t('Sweep plays the wave alone; on a phone the footer puts Resources beside Docs.', 'Sweep yalnız dalgayı oynatıyor; telefonda alt bilgi Kaynaklar\'ı Doküman\'ın yanına alıyor.'),
+    changes: [
+      {
+        kind: 'removed',
+        page: 'sweep',
+        text: t(
+          'The band is set aside as a look to choose, to come back later, made better: `look` is gone from `sweepPage` and from Action Button\'s `sweep`, and the example on the Sweep page no longer offers Wave and Band. What crosses the screen is the wave. The band still plays by itself where there is no WebGL2, and this site\'s theme switch keeps it.',
+          'Bant, seçilecek bir görünüm olarak şimdilik kenara kondu; ileride daha iyi hâliyle dönecek: `look`, `sweepPage`\'den ve Action Button\'ın `sweep`\'inden kalktı; Sweep sayfasındaki örnek de artık Dalga ile Bant arasında seçtirmiyor. Ekrandan geçen şey dalga. Bant, WebGL2 olmayan yerde yine kendiliğinden oynuyor; bu sitenin tema düğmesi de onu koruyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'On a phone the footer no longer runs down one side: Resources sits beside Docs, and Components follows under them.',
+          'Telefonda alt bilgi artık tek bir kenardan aşağı uzamıyor: Kaynaklar Doküman\'ın yanında duruyor, Bileşenler de onların altında.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.21',
+    date: '2026-12-06',
+    title: t('The first sponsor: ThriveOnDev, at Gold.', 'İlk sponsor: ThriveOnDev, Altın kademede.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'ThriveOnDev is Liquid Glass\'s first sponsor, at the Gold tier. Its logo now stands on the Sponsors page, in the sponsor panel beside every docs page on wide screens, at the end of a docs page where the panel is not shown, and in the README on GitHub. Thank you.',
+          'ThriveOnDev, Liquid Glass\'ın ilk sponsoru, Altın kademede. Logosu artık Sponsorlar sayfasında, geniş ekranlarda her doküman sayfasının yanındaki sponsor panelinde, panelin görünmediği yerde doküman sayfasının sonunda ve GitHub\'daki README\'de duruyor. Teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.20',
+    date: '2026-12-05',
+    title: t('An icon in a Button Group shows its word; the light on a Tabs lens fades all the way out.', 'Button Group\'taki bir ikon yazısını gösteriyor; Tabs merceğindeki ışık sonuna kadar sönüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: t(
+          'The soft light a lens takes as it lands no longer goes out in one step near its end. The lens was handed back to the flat highlight as soon as it had stopped moving, with some of the light still on it; it now stays until the light has faded.',
+          'Merceğin yerine otururken aldığı yumuşak ışık artık sonuna doğru bir adımda kesilmiyor. Mercek, hareketi biter bitmez, üzerinde hâlâ ışık varken düz vurguya geri veriliyordu; artık ışık sönene kadar yerinde kalıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button-group',
+        text: t(
+          'An icon item can show its word: give it `reveal="Back"` and, under the pointer or the keyboard\'s focus, the word comes in beside the icon while the body grows to it and the bodies beside it make room. It goes again after. The change is `GlassReveal` of `glass-layer.tsx`, which the header of a Toast list now uses too. In the first example Back and Snooze do it, and Archive and Report do on a phone, where they are icons.',
+          'Bir ikon öğesi yazısını gösterebiliyor: `reveal="Back"` ver; imleç altında ya da klavye odağında yazı ikonun yanına gelir, gövde ona göre büyür ve yanındaki gövdeler yer açar. Sonra yine gider. Geçiş, `glass-layer.tsx` içindeki `GlassReveal`\'dır; bir Toast listesinin başlığı da artık onu kullanıyor. İlk örnekte Back ve Snooze bunu yapıyor; Archive ve Report da ikon oldukları telefonda.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The two buttons over an open list change between their word and their icon as a notification centre\'s do. The word and the icon lie one over the other at the button\'s leading edge and fade through each other while the button grows or shrinks to the one it shows, in 320 ms that begin as gently as they end. Before, what a button showed was built anew at every change, so it jumped to the other at once and only the padding moved.',
+          'Açık listenin üstündeki iki buton, yazısı ile simgesi arasında bir bildirim merkezindeki gibi geçiyor. Yazı ile simge butonun baş kenarında üst üste duruyor ve buton gösterdiğinin genişliğine büyüyüp küçülürken birbirinin içinden solarak değişiyor: yumuşak başlayıp yumuşak biten 320 ms içinde. Önceden butonun gösterdiği her değişimde baştan kuruluyor, bu yüzden bir anda ötekine atlıyor ve yalnızca iç boşluk hareket ediyordu.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.19',
+    date: '2026-12-05',
+    title: t('Slider, Switch and Checkbox no longer need three.js.', 'Slider, Switch ve Checkbox artık three.js istemiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'Slider, Switch and Checkbox are now drawn in plain WebGL2, as the rest of the kit is. Their renderer no longer needs `three`: the install adds only UI SDK, and a project that used `three` for nothing else can remove it. The picture is the same: the shader is the one three.js built out of the old code, kept statement for statement, and the old and the new renderer were compared pixel by pixel.',
+          'Slider, Switch ve Checkbox artık kitin geri kalanı gibi düz WebGL2 ile çiziliyor. Çizicileri `three` paketini istemiyor: kurulum yalnızca UI SDK\'yı ekler, `three`\'yi başka bir şey için kullanmayan proje onu kaldırabilir. Görüntü aynı: gölgelendirici, three.js\'in eski koddan ürettiğinin satır satır korunmuş hâli; eski ve yeni çizici piksel piksel karşılaştırıldı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'Drawn in plain WebGL2 and without `three`, like Slider; it looks as it did.',
+          'Slider gibi `three` olmadan, düz WebGL2 ile çiziliyor; görünüşü aynı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'checkbox',
+        text: t(
+          'Drawn in plain WebGL2 and without `three`, like Slider; it looks as it did.',
+          'Slider gibi `three` olmadan, düz WebGL2 ile çiziliyor; görünüşü aynı.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.18',
+    date: '2026-12-05',
+    title: t('Search loses its blue ring, the Action Button example is blue, and Toast\'s bottom example sits on the grid.', 'Search mavi halkasını bırakıyor, Action Button örneği mavi, Toast\'ın alttaki örneği ızgaranın üstünde.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'search',
+        text: t(
+          'The field no longer draws a blue ring around itself. The ring 3.0.16 added for the keyboard showed on every press as well, since a text field counts as focused by the keyboard however it was reached; the caret says where focus is, as before.',
+          'Alan artık çevresine mavi bir halka çizmiyor. 3.0.16\'nın klavye için eklediği halka her basışta da görünüyordu, çünkü bir metin alanı nasıl gelinirse gelinsin klavyeyle odaklanmış sayılır; odağın nerede olduğunu eskisi gibi imleç söylüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'The button of the first example is blue with white text, and what it sends across the page on a success is now the wave, in the same blue (`colors`), in place of the band.',
+          'İlk örneğin butonu mavi, yazısı beyaz; başarıda sayfadan geçirdiği şey de artık bant değil, aynı mavide dalga (`colors`).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'The swell at the end of an action is lit: as the success lands the button takes the light of a press at its middle, which holds a moment and fades as it spreads. It is the engine\'s rule for every button that swells by itself (GlassLayer\'s `pulse`), so nothing is set for it.',
+          'Bir eylemin sonundaki şişme artık ışıklı: başarı yerine otururken buton, ortasında bir basışın ışığını alıyor; ışık bir an kalıp yayılarak sönüyor. Kendi kendine şişen her buton için motorun kuralı bu (GlassLayer\'ın `pulse`\'ı), ayarlanacak bir şey yok.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'The thumb is lit as the slide ends in success: where it swells with the check it takes the light of a press, and on a white thumb, which cannot get brighter, the light spills around it.',
+          'Kaydırma başarıyla bittiğinde topuz ışık alıyor: onay işaretiyle şiştiği anda bir basışın ışığını alıyor; daha fazla parlayamayan beyaz topuzda ışık çevresine taşıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Glass that lands by itself is lit softly as it does, with the light of a choice: the lens of Tabs as it arrives on a tab, and an Accordion item as it opens. Nothing is set for it; menus and lists already light where they were pressed.',
+          'Kendi kendine yerine oturan cam, otururken hafifçe ışık alıyor; bir seçimin ışığıyla: bir sekmeye varan Tabs merceği ve açılan Accordion öğesi. Ayarlanacak bir şey yok; menüler ve listeler zaten basıldıkları yerde ışıklanıyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'sweep',
+        text: t(
+          '`SWEEP.sink` (off by default, `tune: { sink: 1 }` for one turn): what was pressed goes in with the page once its sweep has begun, shrinking towards the point as the page beside it does, instead of being left as it is. A slide\'s pull before the sweep is not touched. The landing page\'s slide turns it on: its label, its spinner and its thumb are drawn in with the page. `SWEEP.beat` (ms, 0 by default) makes the blow wait once the work is done: what was pressed shows its success first, and the blow and the wave come as its light fades. The landing page waits 380 ms, and its slide is no longer kept in front of the wave (`under: null`): the wave crosses it as it crosses the page.',
+          '`SWEEP.sink` (varsayılan olarak kapalı, tek bir dönüş için `tune: { sink: 1 }`): basılan şey, dönüşü başladıktan sonra olduğu gibi bırakılmak yerine sayfayla birlikte içeri çekilir; yanındaki sayfa gibi noktaya doğru küçülür. Dönüşten önceki kaydırma çekişine dokunulmaz. Ana sayfadaki kaydırma bunu açıyor: yazısı, dönen işareti ve topuzu sayfayla birlikte içeri çekiliyor. `SWEEP.beat` (ms, varsayılan 0) iş bittikten sonra vuruşu bekletir: basılan şey önce başarısını gösterir, vuruş ve dalga onun ışığı sönerken gelir. Ana sayfa 380 ms bekliyor; kaydırması da artık dalganın önünde tutulmuyor (`under: null`): dalga onun üstünden de sayfanın üstünden geçtiği gibi geçiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'action-button',
+        text: t(
+          'A clear Action Button with `sweep` and `from: \'center\'` no longer stays a pill of the page\'s colour in the middle of the band: the ring crosses clear glass as it crosses the page, so its colour shows in the button too. A filled button is kept in front of the ring, as before. `sweepPage` takes `under: null` for the same.',
+          '`sweep` ve `from: \'center\'` verilmiş berrak bir Action Button artık bandın ortasında sayfa renginde bir hap olarak kalmıyor: halka berrak camın üstünden de sayfanın üstünden geçtiği gibi geçiyor, rengi butonda da görünüyor. Dolu bir buton eskisi gibi halkanın önünde kalıyor. Aynısı için `sweepPage` `under: null` alıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The Types and promises example sends its toasts to the bottom of the screen, at its end.',
+          'Türler ve promise\'ler örneği bildirimlerini ekranın altına, sonuna gönderiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The example with messages at the bottom of the screen no longer has fields of colour behind it: like the other examples on the page, it sits on the fine grid on the page\'s own colour, centred on the button.',
+          'Ekranın altında mesajlar örneğinin arkasında artık renk alanları yok: sayfadaki öbür örnekler gibi, sayfanın kendi renginde, düğmeye ortalanmış ince ızgaranın üstünde duruyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Docs: with the Quick switch on, the Code tab of that example shows `tempo="quick"` on its component, which is what to write to get the same speed. Off, the code is the file as it is. The Button page no longer has the switch: nothing in its first example changes.',
+          'Dokümanlar: Hızlı anahtarı açıkken o örneğin Kod sekmesi bileşenin üstünde `tempo="quick"` gösteriyor; aynı hızı almak için yazılacak olan bu. Kapalıyken kod, dosyanın kendisi. Button sayfasında anahtar artık yok: ilk örneğinde değişen bir şey yok.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.17',
+    date: '2026-12-04',
+    title: t('Glass asks the GPU only for the pixels it shows, and the first sweep is made ready ahead.', 'Cam GPU\'dan yalnızca gösterdiği pikselleri istiyor, ilk dönüş de önceden hazırlanıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Every glass asks the GPU only for the pixels it shows. A glass was drawn over the whole of its canvas, which is larger than the glass itself (room for its shadow, or the whole track of a thumb). The draw is now cut to the glass and its shadow, and only that part is copied to the screen. On the landing page\'s slide that is about a third of the canvas; on the docs pages, from a fifth of it to most of it by component. Glass that melts into another, droplets and a button\'s halo are drawn whole, as before, and so are Card and Search. Nothing on the screen changes: on every docs page, walked and pressed, each draw cut this way was drawn once more in full, and every pixel outside the cut was empty. This is the GPU\'s work, which slowing the processor does not slow: what it gives on a phone has to be seen on a phone.',
+          'Her cam GPU\'dan yalnızca gösterdiği pikselleri istiyor. Cam, kendisinden büyük olan tuvalinin tamamına çiziliyordu (gölgesi için bırakılan pay, ya da bir topuzun bütün rayı). Çizim artık camın kendisiyle gölgesine kadar kesiliyor ve ekrana yalnızca o kısım kopyalanıyor. Ana sayfadaki kaydırmada bu, tuvalin yaklaşık üçte biri; doküman sayfalarında, bileşene göre, beşte birinden çoğuna kadar. Bir başkasına karışan cam, damlalar ve bir düğmenin halesi eskisi gibi bütün çiziliyor; Card ve Search de öyle. Ekranda hiçbir şey değişmiyor: gezilip basılan her doküman sayfasında, bu şekilde kesilen her çizim bir kez de bütün olarak çizildi ve kesimin dışındaki her piksel boş çıktı. Bu GPU\'nun işi; işlemciyi yavaşlatmak onu yavaşlatmıyor: telefonda ne kazandırdığı telefonda görülür.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'The page\'s lean (`pullPage`, `sweepPage`, a toast\'s arrival) is drawn only where it shows. While a slide has only just been taken, the lean moves nothing by as much as a fifth of a pixel, and the whole screen was filled with an empty picture on every frame: those frames are no longer drawn, and the others are cut to as far out as the lean reaches. Where it does not show, the shader no longer reads the page\'s picture. What the first sweep needs (the lean\'s shader and its picture of the page, the wave\'s shaders) is made ahead, while the page is idle: `warmSweep()`, which `pullPage` calls by itself `SWEEP.warm` ms after it is called. On a phone slowed six times, the first pull of the landing page\'s slide stopped twice, for 67 to 83 ms, with ten shaders compiled in the middle of it; it now compiles none, and each of the two stops is a single dropped frame. Frame by frame nothing changes: the old shader and the new gave the same pixels on every frame compared, a slide\'s pull, a toast\'s arrival and the theme switch among them.',
+          'Sayfanın bükülmesi (`pullPage`, `sweepPage`, bir toast\'ın gelişi) yalnızca göründüğü yere çiziliyor. Kaydırma daha yeni tutulmuşken bükülme hiçbir şeyi pikselin beşte biri kadar bile oynatmaz; buna rağmen her karede bütün ekran boş bir resimle dolduruluyordu: o kareler artık çizilmiyor, öbürleri de bükülmenin vardığı yere kadar kesiliyor. Görünmediği yerde shader artık sayfanın resmini okumuyor. İlk dönüşün ihtiyaç duydukları (bükülmenin shader\'ı ve sayfa resmi, dalganın shader\'ları) sayfa boştayken önceden hazırlanıyor: `warmSweep()`; `pullPage` onu, çağrılmasından `SWEEP.warm` ms sonra kendisi çağırır. Altı kat yavaşlatılmış bir telefonda ana sayfadaki kaydırmanın ilk çekişi iki kez, 67 ile 83 ms arasında duruyordu; ortasında on shader derleniyordu. Artık hiç derlemiyor ve iki duruşun her biri tek bir kaçan kare. Kare kare hiçbir şey değişmiyor: eski shader ile yenisi, karşılaştırılan her karede aynı pikselleri verdi; bir kaydırmanın çekişi, bir toast\'ın gelişi ve tema düğmesi de bunların arasında.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.16',
+    date: '2026-12-04',
+    title: t('Action Button says when it failed, Search shows its focus, and text clears its contrast.', 'Action Button başarısızlığı söylüyor, Search odağını gösteriyor, yazılar kontrastını tutturuyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'New `errorLabel`: after a failed action it takes the label\'s place until the next press, and screen readers hear it too. The failing example uses it, so a failure no longer passes in silence.',
+          'Yeni `errorLabel`: başarısız bir eylemden sonra bir sonraki basışa dek etiketin yerini alır, ekran okuyucular da duyar. Başarısız örnek bunu kullanıyor; bir hata artık sessizce geçmiyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'search',
+        text: t(
+          'The field shows a focus ring when it is reached by the keyboard. Until now only the caret said where focus was.',
+          'Alan, klavyeyle gelindiğinde bir odak halkası gösteriyor. Şimdiye dek odağın nerede olduğunu yalnızca imleç söylüyordu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'tabs',
+        text: t(
+          'On a phone under 360px the first example takes the small size: its four large segments were cut off at both sides.',
+          '360px\'ten dar bir telefonda ilk örnek küçük boyu kullanıyor: dört büyük bölümü iki yandan kesiliyordu.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Text that fell just short of 4.5:1 clears it: code comments in dark mode, the New, Improved and Fixed pills on a hovered or current row, faint text on the muted surface, and the grey captions of the examples on the light stage. The success label of the Sweep example is dark on its green, and the error toast in the Toast example says how to recover.',
+          '4.5:1\'in az altında kalan yazılar artık onu geçiyor: koyu temada kod yorumları, üstüne gelinen ya da açık olan satırdaki Yeni, İyileştirildi ve Düzeltildi etiketleri, soluk yüzeydeki silik yazılar ve açık sahnedeki örneklerin gri açıklamaları. Sweep örneğinin başarı etiketi yeşilin üstünde koyu, Toast örneğindeki hata mesajı da nasıl düzeleceğini söylüyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Site: the section you are in is marked in the header by weight as well as colour; inline code wraps instead of running out of the changelog on a phone; a long table of contents scrolls inside its column; and on the docs index the name under each example no longer covers the example.',
+          'Site: başlıkta bulunduğun bölüm yalnız renkle değil kalınlıkla da belli; satır içi kod telefonda sürüm notlarının dışına taşmak yerine alt satıra geçiyor; uzun bir içindekiler listesi kendi sütununda kayıyor; doküman girişinde de her örneğin altındaki ad artık örneğin üstüne binmiyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.14',
+    date: '2026-12-04',
+    title: t('The theme switch turns with fewer dropped frames.', 'Tema düğmesi daha az kare kaçırarak dönüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The theme switch in the header swaps the colours without working out the style of the whole page a second time. It held every transition off with a stylesheet while the theme changed, and taking that stylesheet away again, two frames into the turn, made the browser restyle every element on the page: on the docs index, about 5,700 of them, for about 100 ms on a phone slowed six times. The transitions the swap starts are now finished as soon as they are made, before a frame is drawn. There, the swap drops 2 frames where it dropped 3, on every press (in both languages); on lighter pages, such as the landing page, it drops as many as before, and the frame the colours change in can last a refresh or two longer. Nothing on the screen changes, frame by frame.',
+          'Başlıktaki tema düğmesi renkleri, sayfanın tamamının stilini ikinci kez hesaplatmadan değiştiriyor. Tema değişirken bütün geçişleri bir stil sayfasıyla durduruyordu; dönüşün iki karesi sonra o stil sayfasının kaldırılması, tarayıcıya sayfadaki her öğenin stilini yeniden hesaplatıyordu: belgeler ana sayfasında yaklaşık 5.700 öğe, altı kat yavaşlatılmış bir telefonda yaklaşık 100 ms. Değişimin başlattığı geçişler artık başladıkları anda, bir kare çizilmeden bitiriliyor. Orada renk değişimi her basışta 3 yerine 2 kare kaçırıyor (iki dilde de); açılış sayfası gibi daha hafif sayfalarda eskisi kadar kare kaçırıyor, renklerin değiştiği kare ise bir iki yenileme süresi uzayabiliyor. Ekranda, kare kare, hiçbir şey değişmiyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.13',
+    date: '2026-12-04',
+    title: t('Slide to Confirm: while the thumb moves, only the part of the track the glass reads is sent to the GPU.', 'Slide to Confirm: topuz hareket ederken GPU\'ya rayın yalnızca camın okuduğu kısmı gidiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'While the thumb moves, the glass sends the GPU only the part of the track\'s picture it can read: what lies under the thumb, as far as it bends and blurs it. Until now the whole picture went up on every frame. On the landing page\'s slide, pulled on a phone slowed six times, the picture sent during a pull went from about 212 MB to about 82 MB, in as many uploads. Nothing on the screen changes, frame by frame, and every other glass is drawn as before: the engine does this only for glass that asks for it, as the slide now does.',
+          'Topuz hareket ederken cam, rayın resminden GPU\'ya yalnızca okuyabildiği kısmı gönderiyor: topuzun altında kalanı, büktüğü ve bulanıklaştırdığı yere kadar. Şimdiye dek her karede resmin tamamı gidiyordu. Altı kat yavaşlatılmış bir telefonda ana sayfadaki kaydırma çekilirken gönderilen resim, aynı sayıda yüklemede, yaklaşık 212 MB\'tan 82 MB\'a indi. Ekranda, kare kare, hiçbir şey değişmiyor; öbür camların hepsi eskisi gibi çiziliyor: motor bunu yalnızca isteyen cam için yapıyor, kaydırmanın artık yaptığı gibi.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.12',
+    date: '2026-12-04',
+    title: t('Checkbox no longer leaves a white dot behind when it is unchecked.', 'Checkbox işareti kaldırılınca artık arkasında beyaz bir nokta bırakmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'checkbox',
+        text: t(
+          'Unchecked, the box no longer keeps a small white dot where the check began: the mark is drawn inside the box\'s clip and not at all once it has faded out. Thanks to Axyl1410 for the fix.',
+          'İşareti kaldırılan kutu, onay işaretinin başladığı yerde artık küçük beyaz bir nokta tutmuyor: işaret kutunun kırpmasının içinde çiziliyor, söndükten sonra hiç çizilmiyor. Düzeltme için Axyl1410\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.11',
+    date: '2026-12-04',
+    title: t('Sweep: what the page does not show is not looked at.', 'Sweep: sayfanın göstermediğine bakılmıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'When a sweep looks for the page\'s own view transition names, as the turn starts and once the new page is there, it no longer goes inside an element that is not displayed: nothing in it is in the transition, whatever its name, and the browser had to work out a style for each of its elements, one by one, while the screen stood still. On a phone that is the docs\' sidebar and their table of contents. Turning the landing page to the docs on a phone, 340 of 2,173 style lookups are gone, and the sweep\'s search for names takes a fifth to a half of the time it did (about 15 ms to 3–6 ms on a phone slowed six times, with the profiler on). The whole frozen frame is a few hundred milliseconds, so this is within its noise. Nothing on the screen changes, frame by frame.',
+          'Sweep, dönüş başlarken ve yeni sayfa geldiğinde sayfanın kendi view transition adlarını ararken artık görüntülenmeyen bir öğenin içine girmiyor: adı ne olursa olsun, içindeki hiçbir şey geçişte yer almıyor, ama tarayıcı ekran dururken oradaki her öğenin stilini tek tek hesaplamak zorunda kalıyordu. Telefonda bunlar dokümanların kenar çubuğu ve içindekiler tablosu. Telefonda ana sayfadan dokümanlara dönerken 2.173 stil sorgusundan 340\'ı kalktı; Sweep\'in ad araması eskisinin beşte biri ile yarısı arasında bir sürede bitiyor (altı kat yavaşlatılmış bir telefonda, profiler açıkken yaklaşık 15 ms\'den 3–6 ms\'ye). Donmuş karenin tamamı birkaç yüz milisaniye olduğundan bu, onun gürültüsü içinde kalıyor. Ekranda, kare kare, hiçbir şey değişmiyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.10',
+    date: '2026-12-04',
+    title: t('Slide to Confirm: one picture of the track a frame while the thumb moves.', 'Slide to Confirm: topuz hareket ederken her karede rayın tek resmi.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'While the clear thumb moves over a shimmering label, the glass takes one picture of the track a frame where it took two. The band of light is painted into that picture by hand, cut from a picture of the lit label, and that picture of the lit label was taken again on every frame, though the lit label never changes: only the band moves over it. It is now taken once and kept, and taken again only when the label\'s size, text, colour or font, the page\'s language or the theme changes, or a font loads. On the landing page\'s slide, pulled on a phone slowed six times, the pictures taken during a pull went from about 185 to about 110. Nothing on the screen changes, frame by frame.',
+          'Berrak topuz ışıldayan bir etiketin üstünde hareket ederken cam, her karede rayın iki yerine tek bir resmini alıyor. Işık bandı o resme elle çiziliyor, aydınlık etiketin bir resminden kesilerek; aydınlık etiketin o resmi her karede yeniden alınıyordu, oysa aydınlık etiket hiç değişmiyor, üstünden yalnızca bant geçiyor. Artık bir kez alınıp saklanıyor; yalnızca etiketin boyu, yazısı, rengi ya da yazı tipi, sayfanın dili veya tema değiştiğinde ya da bir yazı tipi yüklendiğinde yeniden alınıyor. Altı kat yavaşlatılmış bir telefonda ana sayfadaki kaydırma çekilirken alınan resimler yaklaşık 185\'ten 110\'a indi. Ekranda, kare kare, hiçbir şey değişmiyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.9',
+    date: '2026-12-04',
+    title: t('A Quick speed on Emil Kowalski\'s timings, to pick on every page that has it; keys skip the motion and a second finger changes nothing.', 'Emil Kowalski\'nin sürelerinde bir Hızlı seçeneği, olan her sayfada seçilebiliyor; tuşlar hareketi atlıyor, ikinci parmak hiçbir şeyi değiştirmiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'popover',
+        also: ['button', 'button-group', 'select', 'dropdown-menu', 'menu', 'search', 'accordion', 'action-button'],
+        text: t(
+          'A `tempo` prop: `quick` plays the same motion on Emil Kowalski\'s timings, `default` (left out) the speed each glass was made with. Select, Dropdown Menu, Popover, Menu and Search open in 250 ms and close in 200; Accordion\'s card opens in 300 ms and closes in 250; a changing label in Button and Button Group comes in over 250 ms on a strong ease-out. `setGlassTempo(\'quick\')` sets it for the whole page, and a prop on one component wins over it. Each of these pages has a Default / Quick switch over its preview. Dialog and Action Button have no switch: they keep Emil Kowalski\'s way by default (the dialog\'s ease-out exit; the action button\'s label and check coming in over 250 ms on a strong ease-out, its swell after a success held that much shorter).',
+          'Bir `tempo` prop\'u: `quick` aynı hareketi Emil Kowalski\'nin süreleriyle oynuyor, `default` (verilmezse) her camın yapıldığı hızla. Select, Dropdown Menu, Popover, Menu ve Search 250 ms\'de açılıp 200 ms\'de kapanıyor; Accordion\'ın kartı 300 ms\'de açılıp 250 ms\'de kapanıyor; Button ve Button Group\'ta değişen bir etiket güçlü bir ease-out ile 250 ms\'de geliyor. `setGlassTempo(\'quick\')` bunu bütün sayfa için ayarlıyor, tek bir bileşendeki prop onu geçiyor. Bu sayfaların her birinde önizlemenin üstünde Varsayılan / Hızlı seçimi var. Dialog ve Action Button\'da seçim yok: varsayılan olarak Emil Kowalski\'nin yolunda kalıyorlar (dialog\'un ease-out çıkışı; action button\'ın etiketi ve onay işareti güçlü bir ease-out ile 250 ms\'de geliyor, başarıdan sonraki şişkinliği de o kadar kısa sürüyor).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          '`sweep` takes `tune`, numbers of `SWEEP` for that button\'s turn alone, as `sweepPage` does. The example plays the band from under the button (`look: \'band\'`, `from: \'center\'`) with the kit\'s settings, its palette turned orange.',
+          '`sweep` artık `sweepPage` gibi `tune` da alıyor: yalnız o butonun çevirişi için `SWEEP` sayıları. Örnek, bandı butonun altından (`look: \'band\'`, `from: \'center\'`) kitin ayarlarıyla, paleti turuncuya çevrilmiş olarak oynatıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'menu',
+        text: t(
+          'By default the glass opens and closes at Popover\'s time: in place about 590 ms after the press and back in 420 ms after the close (`MENU.open` 0.94, `close` 0.56; Glass HQ\'s 0.42 and 0.32 took about 260 and 240, quicker than any other surface).',
+          'Cam varsayılan olarak Popover\'ın süresinde açılıp kapanıyor: basıştan yaklaşık 590 ms sonra yerinde, kapatmadan 420 ms sonra içeride (`MENU.open` 0.94, `close` 0.56; Glass HQ\'nin 0.42 ve 0.32\'si yaklaşık 260 ve 240 ms sürüyordu, öbür yüzeylerin hepsinden hızlı).',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Select, Dropdown Menu, Popover and Menu open and shut at once from the keyboard (Enter, Space, an arrow, Escape, a choice made with Enter): a key is pressed many times a day, and motion would only make it feel slow. A pointer keeps the whole motion. Moving through a list with the arrows, the highlight is where focus is on the same frame, with no fade behind it.',
+          'Select, Dropdown Menu, Popover ve Menu klavyeyle (Enter, Space, bir ok, Escape, Enter ile yapılan bir seçim) anında açılıp kapanıyor: bir tuşa günde defalarca basılır ve hareket onu yalnızca yavaş hissettirir. İmleç bütün hareketi koruyor. Oklarla listede gezerken vurgu, arkasında bir geçiş olmadan, odakla aynı karede.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'Chosen with an arrow key, the lens is on the new option at once instead of travelling to it. A press or a drag keeps the travel. A second finger on the options no longer moves the lens or chooses for the first.',
+          'Ok tuşuyla seçilince mercek, oraya yolculuk etmek yerine anında yeni seçenekte. Basma ve sürükleme yolculuğu koruyor. Seçeneklerin üstündeki ikinci bir parmak artık merceği oynatmıyor, ilkinin yerine seçim yapmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'search',
+        text: t(
+          'Once open, the field takes a new count of results at once: typing no longer makes it glide under every key. The height is written on the engine\'s frame, so the glass is never a frame behind it. The results no longer scroll the page once they reach their end.',
+          'Alan açıkken yeni bir sonuç sayısını anında alıyor: yazarken artık her tuşta kaymıyor. Boy motorun karesinde yazılıyor; cam ondan hiç bir kare geride kalmıyor. Sonuçlar sona varınca artık sayfayı kaydırmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'A flick confirms: let go past halfway while the thumb still moves forward at 0.6 px per ms or more, and it confirms as if dragged to the end. A second finger no longer grabs the thumb, and lifting it no longer ends the drag.',
+          'Fırlatma da onaylıyor: başparmak hâlâ ms başına 0,6 px ya da daha hızlı ileri giderken yolun yarısını geçip bırakınca, sona kadar sürüklenmiş gibi onaylıyor. İkinci bir parmak artık başparmağı yakalamıyor, kalkınca da sürüklemeyi bitirmiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'A flick toggles it whichever side the knob is on, and a touch the browser takes for a scroll toggles nothing. A second finger no longer restarts the drag.',
+          'Fırlatma, topuz hangi taraftaysa onu çeviriyor; tarayıcının kaydırma sandığı bir dokunuş hiçbir şeyi çevirmiyor. İkinci bir parmak artık sürüklemeyi baştan başlatmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'switch',
+        text: t(
+          'On the docs, the Speed choice above the previews is this switch, orange while Quick is on.',
+          'Dokümanlarda ön izlemelerin üstündeki Hız seçimi de bu switch: Hızlı açıkken turuncu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slider',
+        text: t(
+          'A vertical swipe that starts on the slider scrolls the page again, and leaves the value as it found it. A second finger no longer makes the value jump.',
+          'Slider\'ın üstünde başlayan dikey bir kaydırma yeniden sayfayı kaydırıyor ve değeri bulduğu gibi bırakıyor. İkinci bir parmak artık değeri zıplatmıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'Under reduced motion a change fades over 150 ms instead of jumping, and a loading spinner breathes instead of standing still.',
+          'Azaltılmış harekette değişim zıplamak yerine 150 ms\'de saydamlaşarak geliyor, yükleme simgesi durmak yerine yavaşça yanıp sönüyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'dialog',
+        text: t(
+          'The pane leaves on a strong ease-out instead of an ease-in, so it answers the close at once; still 150 ms.',
+          'Panel artık ease-in yerine güçlü bir ease-out ile çıkıyor; kapatmaya anında karşılık veriyor. Süre yine 150 ms.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'menu',
+        text: t(
+          'A submenu grows out of the item that opened it instead of its own middle, and leaves in 100 ms (150 in).',
+          'Alt menü kendi ortasından değil, onu açan öğeden büyüyor ve 100 ms\'de çıkıyor (girişte 150).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A toast swiped away carries on at the speed of the finger instead of stopping for a moment and speeding up again (the drawer curve, not an ease-in).',
+          'Kaydırılarak atılan bir bildirim, bir an durup yeniden hızlanmak yerine parmağın hızıyla devam ediyor (ease-in değil, çekmece eğrisi).',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'A surface that opens writes its list\'s place, size, cut and focus on the list itself, as properties that are not inherited: a frame of its motion restyles the list alone, not every item and label inside it. The kit\'s glass no longer flashes grey on a tap, and the close buttons of Popover, Dialog and Toast keep still under reduced motion.',
+          'Açılan bir yüzey, listesinin yerini, boyunu, kesimini ve netliğini kalıtılmayan özellikler olarak listenin kendisine yazıyor: hareketinin bir karesi yalnızca listeyi yeniden stilliyor, içindeki her öğeyi ve etiketi değil. Kitin camı dokununca artık gri yanıp sönmüyor; Popover, Dialog ve Toast\'ın düğmeleri azaltılmış harekette küçülmüyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.7',
+    date: '2026-12-03',
+    title: t('Toast: the frost behind the list\'s header has no edge.', 'Toast: listenin başlığının arkasındaki buzun kenarı yok.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The row under an open list\'s header no longer frosts the page in a pill with round ends, which stood behind the name like a card. Its frost grows instead: from nothing 40 px past the row on either side (never past the edge of the screen: it is cut there) and 50 px above it, to twice the toasts\' blur (`blur`) 143 px in from the sides and 120 px in from the top, and it ends 40 px under the row, under the first toast. It is four layers of backdrop blur, each more blurred than the one before it, so the page goes soft gradually instead of a blurred page fading in over a sharp one. The name and the buttons stay where they were, and the name takes the tone of the toasts\' glass. The row draws no glass of its own any more: one canvas and its pictures of the page fewer while a list is open.',
+          'Açık bir listenin başlığının altındaki satır, sayfayı artık uçları yuvarlak bir hap biçiminde buzlamıyor; o hap adın arkasında bir kart gibi duruyordu. Buz artık kademeli: satırın iki yanında 40 px (ekranın kenarını hiç geçmeden: orada kesiliyor), üstünde 50 px dışarıda hiçten başlıyor; yanlardan 143 px, üstten 120 px içeride bildirimlerin bulanıklığının (`blur`) iki katına varıyor ve satırın 40 px altında, ilk bildirimin altında bitiyor. Bunu, her biri bir öncekinden daha bulanık dört backdrop blur katmanı yapıyor; böylece keskin bir sayfanın üstünde bulanık bir sayfa belirmiyor, sayfa yavaş yavaş yumuşuyor. Ad ve butonlar yerinde kalıyor, ad bildirimlerin camının tonunu alıyor. Satır artık kendi camını çizmiyor: liste açıkken bir tuval ve onun sayfa resimleri eksik.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The page leans in for a toast with a wider ring of blur around the place the toast will stand: 40 px of blur where it had 16 (`ARRIVE.haze`, tuned in the lab with the rest of the arrival). It is the toast\'s own: Sweep\'s lean, the landing page\'s slide and the theme switch keep 16.',
+          'Sayfa bir bildirim için içe bükülürken, bildirimin duracağı yerin etrafındaki bulanıklık halkası daha geniş: 16 yerine 40 px bulanıklık (`ARRIVE.haze`, gelişin geri kalanıyla birlikte lab\'de ayarlandı). Bu yalnız bildirimin: Sweep\'in bükülmesi, ana sayfadaki kaydırma ve tema düğmesi 16\'da kalıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.6',
+    date: '2026-12-03',
+    title: t('Sweep: the turn weighs less on the new page.', 'Sweep: dönüş yeni sayfaya daha az yük bindiriyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'While a sweep turns the page, the page\'s own view transition names are held off element by element: the elements that carry one are found as the turn starts and once the new page is there, and marked `data-sweep-unnamed`. A rule on every element did it before, and every element\'s style paid for it, the new page\'s too, while the browser held the screen still to put it up. On a phone slowed six times the frame the screen stands still in, between the blow and the wave, is about 80 ms shorter. Nothing on the screen changes, frame by frame.',
+          'Sweep sayfayı döndürürken sayfanın kendi view transition adları artık öğe öğe kapatılıyor: ad taşıyan öğeler dönüş başlarken ve yeni sayfa geldiğinde bulunup `data-sweep-unnamed` ile işaretleniyor. Önceden bunu her öğeye yazılan bir kural yapıyordu ve bedelini, tarayıcı yeni sayfayı ekrana koymak için ekranı dondururken yeni sayfanınki de dahil her öğenin stili ödüyordu. Altı kat yavaşlatılmış bir telefonda, vuruşla dalga arasında ekranın durduğu kare yaklaşık 80 ms kısaldı. Ekranda, kare kare, hiçbir şey değişmiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'When the landing page\'s slide opens the docs index, only the tiles on the screen put their demo up while the sweep turns the page; the others come one at a time, from the top, once the wave is over and the browser is idle, or as soon as they come within a screen of the view, never before the tiles above them. Before, every demo was put up inside the view transition, and the wave dropped frames while the new page settled. On a phone slowed six times the screen stands still about 60% shorter between the blow and the wave, and the wave runs without a late frame (16 to 20 before). Opened any other way, the page puts every demo up at once, as before.',
+          'Ana sayfadaki kaydırıcı doküman ana sayfasını açtığında, sweep sayfayı döndürürken yalnızca ekrandaki karoların demoları kuruluyor; diğerleri dalga bitip tarayıcı boşa çıkınca yukarıdan aşağı birer birer, ya da görünüme bir ekran yaklaştıkları anda geliyor, hiçbiri üstündeki karolardan önce değil. Önceden bütün demolar view transition\'ın içinde kuruluyordu ve yeni sayfa yerleşirken dalga kare atlıyordu. Altı kat yavaşlatılmış bir telefonda vuruşla dalga arasında ekranın durduğu süre yaklaşık %60 kısaldı ve dalga artık hiç geç kare vermeden akıyor (önceden 16-20). Sayfa başka bir yoldan açıldığında bütün demolar eskisi gibi hemen kuruluyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.5',
+    date: '2026-12-03',
+    title: t('The landing page: the slide pulls no colour behind it.', 'Ana sayfa: kaydırma arkasında renk sürüklemiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The slide on the landing page no longer pulls a blue fill behind its thumb: the track stays bare and the glass bends the label as it passes. It is `fill={false}` of Slide to Confirm; the success still takes its colour.',
+          'Ana sayfadaki kaydırma artık topuzunun ardında mavi bir dolgu sürüklemiyor: ray çıplak kalıyor, cam üzerinden geçtiği yazıyı büküyor. Bu, Slide to Confirm\'ün `fill={false}` ayarı; başarı anı rengini yine alıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.4',
+    date: '2026-12-03',
+    title: t('Sweep: the page turns behind a wave.', 'Sweep: sayfa bir dalganın ardında dönüyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'A label or an icon that changes inside a glass button now changes as it does in Action Button: plain text comes in letter by letter, each letter out of a blur and the dark, and an icon rises in as one piece out of a soft blur. Button and Button Group do it by themselves (Save → Saved needs nothing from you); nothing plays for what was there from the start, or under reduced motion. It is `GlassSwap` of `glass-layer.tsx`, exported for a changing label of your own inside glass.',
+          'Cam bir butonun içinde değişen yazı ya da ikon artık Action Button\'daki gibi değişiyor: düz yazı harf harf, her harf bulanıklıktan ve karanlıktan çıkarak geliyor; ikon tek parça halinde yumuşak bir bulanıklıktan yükseliyor. Button ve Button Group bunu kendiliğinden yapıyor (Kaydet → Kaydedildi için senin bir şey yapman gerekmiyor); baştan beri orada olan şey için ve hareketi azalt açıkken hiçbir şey oynamıyor. Bu, `glass-layer.tsx` içindeki `GlassSwap`; cam içinde değişen kendi etiketin için dışa açık.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'sweep',
+        text: t(
+          'What crosses the screen once the page has been struck is now a wave: it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is live right behind it. It is Jakub Antalik\'s Distortion Waves (libraries.dev/waves, MIT), its timeline and shader taken whole into the kit as `glass-wave-model.ts` and `glass-wave-renderer.ts`. Every `sweepPage` call plays it, `from` any side or `center` and in your `colors`, and so do Action Button\'s `sweep` and the slide on this site\'s landing page; the lean and the blow before it are as they were. The wave\'s own numbers go in `SWEEP.wave`. The band that came before is still there, in the kit\'s palette, in Mono or in any colours of yours: `look: \'band\'` on a call (or `SWEEP.look` for the whole app, and on Action Button\'s `sweep`), and the example on the Sweep page plays both. It plays by itself where there is no WebGL2. This site\'s theme switch keeps the band. The example at the top of the Sweep page is now an Action Button with `sweep`: the wave opens from under the button, which swells and turns green as its success lands.',
+          'Sayfa vurulduktan sonra ekrandan geçen şey artık bir dalga: cephesi boyunca sayfayı büküyor ve bulandırıyor, önüne parçacıklar saçıyor, rengini ekranın kenarlarında bırakıyor; yeni sayfa hemen ardında canlı duruyor. Bu, Jakub Antalik\'in Distortion Waves\'i (libraries.dev/waves, MIT); zaman çizelgesi ve shader\'ı `glass-wave-model.ts` ve `glass-wave-renderer.ts` olarak olduğu gibi kite alındı. Her `sweepPage` çağrısı onu oynatıyor (`from` hangi kenar ya da `center` olursa olsun, senin `colors` renklerinle); Action Button\'ın `sweep`\'i ve bu sitenin ana sayfasındaki kaydırma da öyle. Ondan önceki bükülme ve vuruş eskisi gibi. Dalganın kendi sayıları `SWEEP.wave` içine yazılır. Önceki bant yerinde duruyor; kitin paletiyle, Mono ile ya da kendi renklerinle: bir çağrıda `look: \'band\'` (bütün uygulama için `SWEEP.look`, Action Button\'ın `sweep`\'inde de var); Sweep sayfasındaki örnek ikisini de oynatıyor. WebGL2 olmayan yerde kendiliğinden oynuyor. Bu sitenin tema düğmesi bandı koruyor. Sweep sayfasının başındaki örnek artık `sweep` verilmiş bir Action Button: dalga butonun altından açılıyor, buton da başarısı gelirken kabarıp yeşile dönüyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.3',
+    date: '2026-12-03',
+    title: t('Slide to Confirm: the end confirms by itself.', 'Slide to Confirm: son kendiliğinden onaylar.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'slide-to-confirm',
+        text: t(
+          'A thumb carried to the end of the track now confirms there, without waiting for the finger to lift. On some devices a touch that reached the end never sent its release, and the slide, this site\'s landing page among them, stayed at the end unconfirmed. Letting go past `threshold` confirms as before. The track no longer stretches past its end under a finger.',
+          'Rayın sonuna kadar götürülen topuz artık orada onaylanıyor; parmağın kalkmasını beklemiyor. Bazı cihazlarda sona varan dokunuş bırakıldığını hiç bildirmiyor, kaydırma da (bu sitenin ana sayfasındaki dahil) onaylanmadan sonda kalıyordu. `threshold` geçildikten sonra bırakmak eskisi gibi onaylar. Ray artık parmağın altında sonunun ötesine uzamıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.2',
+    date: '2026-12-03',
+    title: t('The landing page: its turn moves as it did before.', 'Ana sayfa: dönüşü eskisi gibi hareket ediyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The ring that the landing page\'s slide ends in moves as it did in 3.0.0 again: a narrow colour on the edges of the screen that goes sooner, the band and the ripple as the kit has them. It keeps the kit\'s own palette.',
+          'Ana sayfadaki kaydırmanın bittiği halka yine 3.0.0\'daki gibi hareket ediyor: ekranın kenarlarında daha dar ve daha çabuk giden bir renk, bant ve dalga kitteki gibi. Kitin kendi paletini koruyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'Sweep: a ring that opens from a slide no longer leaves the shape of the slide\'s track clear of its colour. The track has drawn in around the thumb by then, so the ring comes out from under the thumb alone.',
+          'Sweep: bir kaydırmadan açılan halka artık kaydırmanın rayının şeklini renginin dışında bırakmıyor. Ray o sırada tutamağın çevresine toplanmış olduğu için halka yalnızca tutamağın altından çıkıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.1',
+    date: '2026-12-03',
+    title: t('The landing page: its turn in the kit\'s own colours.', 'Ana sayfa: dönüşü kitin kendi renklerinde.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The ring that the landing page\'s slide ends in is drawn in the kit\'s own palette now, not in four colours of the page\'s own. Its colour reaches further in from the edges of the screen and stays there longer, its band is tighter and brighter, and the ripple out of the slide runs longer.',
+          'Ana sayfadaki kaydırmanın bittiği halka artık sayfanın kendi dört rengiyle değil, kitin kendi paletiyle çiziliyor. Rengi ekranın kenarlarından daha içeri giriyor ve orada daha uzun kalıyor, bandı daha dar ve daha parlak, kaydırmadan yayılan dalga da daha uzun sürüyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.0.0',
+    date: '2026-12-03',
+    title: t('Sweep: a page turns behind a band of colour.', 'Sweep: sayfa bir renk bandının ardında dönüyor.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'sweep',
+        text: t(
+          'Sweep is the turn of this site\'s landing page, now yours: `sweepPage()` in `glass-sweep.ts`. The page leans in while the work runs and is struck further in when it is done; a band of colour crosses the screen, and the next page is there behind it. You choose where the band comes from (`from`: a side of the screen, or `center`, a ring from under the control) and what it is coloured with (`colors`: four of your own, or the kit\'s palette), for one call or for the whole app on `SWEEP`. The page leans in towards the place the band comes from, so the bend and the light are one thing. A band given colours is a front with a wake: a pale line at the front, the brightest colour right behind it, a wake that deepens towards where it came from, and specks of light in it; the four are read from the back of the wake to its front (deep, vivid, light, pale), and `SWEEP.wake = 0` makes it a crest like the palette\'s. The docs page has both to try: choose a side, start from one of six sets of colours or change each of the four, play, and copy the call. `pullPage()` lets the page lean in while a Slide to Confirm is still being pulled. What was pressed takes no second press until the turn is over. It needs no package, brings its own CSS, and plays nothing under reduced motion, without WebGL or without view transitions.',
+          'Sweep bu sitenin ana sayfasındaki dönüş; artık senin: `glass-sweep.ts` içindeki `sweepPage()`. İş sürerken sayfa içe bükülür, iş bitince bir vuruşla daha da içe oturur; ekrandan bir renk bandı geçer ve sıradaki sayfa onun ardında durur. Bandın nereden geleceğini (`from`: ekranın bir kenarı ya da `center`, kontrolün altından açılan bir halka) ve renklerini (`colors`: kendi dört rengin ya da kitin paleti) sen seçersin; tek bir çağrı için ya da `SWEEP` üzerinde bütün uygulama için. Sayfa bandın geldiği yere doğru bükülür: bükülme ile ışık aynı yerden gelir. Renk verilen bant, ardında iz bırakan bir cephedir: önde soluk bir çizgi, hemen ardında en parlak renk, geldiği yere doğru koyulaşan bir iz ve içinde ışık noktaları; dört renk izin gerisinden önüne doğru okunur (koyu, canlı, açık, soluk), `SWEEP.wake = 0` ise onu paletinki gibi bir tepe yapar. Doküman sayfasında ikisi de denenebiliyor: bir kenar seç, altı renk takımından biriyle başla ya da dört rengin her birini değiştir, oynat ve çağrıyı kopyala. `pullPage()`, bir Slide to Confirm daha çekilirken sayfanın bükülmeye başlamasını sağlar. Basılan şey, dönüş bitene kadar ikinci bir basış almaz. Paket istemez, kendi CSS\'ini getirir; hareketi azalt açıkken, WebGL ya da görünüm geçişi yokken hiçbir şey oynatmaz.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'sweep',
+        text: t(
+          'One turn can differ from the rest: `sweepPage` takes `tune`, any of `SWEEP`\'s numbers for that call alone. Two of them are for such a turn and off by default: `soft`, which lets the old page run into the new one under the band instead of being cut along the crest, and `dusk`, which darkens the page a little while it leans in. A lean that goes all the way in while it waits (`hold` no less than `strike`) softens and brings the band up to strength as it goes. However far the lean reaches, it stays under whatever is marked `data-sweep-above` (`above`).',
+          'Tek bir dönüş ötekilerden farklı olabilir: `sweepPage` `tune` alır; `SWEEP` sayılarından dilediğin, yalnızca o çağrı için. Bunlardan ikisi böyle bir dönüş içindir ve varsayılan olarak kapalıdır: `soft`, eski sayfanın tepe boyunca kesilmek yerine bandın altında yenisine karışmasını sağlar; `dusk`, sayfa bükülürken onu biraz karartır. Beklerken sonuna kadar içe giren bir bükülme (`hold`, `strike`\'tan küçük değilse) giderken yumuşar ve bandı da gücüne ulaştırır. Bükülme ne kadar uzağa varırsa varsın `data-sweep-above` ile işaretli şeyin altında kalır (`above`).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'action-button',
+        also: ['sweep'],
+        text: t(
+          'Action Button takes `sweep`, for the one action that changes everything on the screen (Publish, Pay, Sign in). The page leans in towards where the band will come from while the action runs, the button showing its pending label and spinner meanwhile; on the success a band of colour crosses the screen, and behind it the button has landed and the page is the next one. It is Sweep called from the button: `onAction` is the work, `sweep.change` what turns the page, `from` and `colors` as on Sweep. Where no sweep can play the button behaves as before. The page\'s lean now follows the control it leaves alone, so a button whose label grows while the page leans in is never covered.',
+          'Action Button artık `sweep` alıyor; ekrandaki her şeyi değiştiren tek eylem için (Yayınla, Öde, Giriş yap). Eylem sürerken sayfa bandın geleceği yere doğru içe bükülür, buton da bu sırada bekleme etiketini ve döner simgesini gösterir; başarıyla birlikte ekrandan bir renk bandı geçer ve onun ardında buton yerine oturmuş, sayfa da sıradaki sayfa olmuştur. Bu, butondan çağrılan Sweep\'tir: `onAction` iştir, `sweep.change` sayfayı çeviren şeydir, `from` ve `colors` Sweep\'teki gibidir. Dönüşün oynayamadığı yerde buton eskisi gibi davranır. Sayfanın bükülmesi artık dışarıda bıraktığı kontrolü izliyor; böylece sayfa bükülürken etiketi uzayan bir butonun üstü hiç örtülmüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'This site\'s landing page turns with it. The slide draws the page in a fifth of the way as it is pulled, not all of it, so that the lean has somewhere left to go; when the slide ends a ring opens from where it ended, in four warm colours, and leaves its colour on the edges of the screen for a moment as it passes. It is Sweep with `from: \'center\'`, `colors` and three numbers of its own (`edge`, `tones`, `linger`) given to that one call. Its styles left the site\'s stylesheet for the kit\'s file.',
+          'Bu sitenin ana sayfası da onunla dönüyor. Kaydırma çekilirken sayfayı tümüyle değil beşte bir oranında içe çeker; böylece bükülmenin gidecek yeri kalır. Kaydırma bitince, bittiği yerden dört sıcak renkte bir halka açılır ve geçerken rengini bir an ekranın kenarlarında bırakır. Bu, o tek çağrıya `from: \'center\'`, `colors` ve kendine ait üç sayı (`edge`, `tones`, `linger`) verilmiş Sweep\'tir. Stilleri de sitenin stil dosyasından kitin dosyasına taşındı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'This site\'s theme switch turns the theme behind a band: it is glimm\'s "Toggle the theme" demo (glimm.dev, MIT), played by Sweep with that demo\'s numbers and its two palettes, one on the way to dark and one on the way to light. With reduced motion on, the theme changes at once, as before.',
+          'Bu sitenin tema düğmesi temayı bir bandın ardında çeviriyor: glimm\'in "Toggle the theme" demosu (glimm.dev, MIT); Sweep onu o demonun sayılarıyla ve iki paletiyle oynatıyor, biri koyuya, biri açığa giderken. Hareketi azalt açıkken tema eskisi gibi hemen değişir.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'sweep',
+        also: ['toast'],
+        text: t(
+          'A band centred on a control near a side of a tall screen changed its width along a line; it now runs on evenly. An icon drawn for the first time was missing from the picture of a page that leans in (Sweep, and a toast\'s arrival); the picture is taken again as soon as the icon is there.',
+          'Dar ve uzun bir ekranda, kenara yakın bir kontrole göre ortalanan bant bir çizgi boyunca genişlik değiştiriyordu; artık kesintisiz ilerliyor. İlk kez çizilen bir simge, içe bükülen sayfanın resminde eksik kalıyordu (Sweep\'te ve bir bildirimin gelişinde); simge hazır olur olmaz resim yeniden alınıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.8',
+    date: '2026-12-03',
+    title: t('Toast: at the top right, and the same stack at the bottom.', 'Toast: sağ üstte, altta da aynı yığın.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'Toasts now arrive at the top right of the screen: `GlassToaster` stands at `side="top"` and `align="end"` unless you say otherwise (it stood at the middle of the bottom edge; `side="bottom" align="center"` keeps it there).',
+          'Bildirimler artık ekranın sağ üstünden geliyor: `GlassToaster`, aksini söylemedikçe `side="top"` ve `align="end"` ile durur (önceden alt kenarın ortasındaydı; `side="bottom" align="center"` onu orada tutar).',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A stack at the bottom of the screen now looks as it does at the top: the newest toast on top and the ones behind it showing 10 px under it, where they used to show over it. The pile stands on its place, so the newest is lifted by the ones under it and nothing reaches past the gap to the edge. Opened, the list reads downwards too, under its header: the newest first, the rest below. The header follows the list as toasts come and go and stays where it was while a list is cleared, a toast on its way out keeps its place, and Show less folds into an arrow that points down, towards the pile.',
+          'Ekranın altındaki yığın artık üstteki gibi görünüyor: en yeni bildirim üstte, arkasındakiler onun altından 10 px taşıyor; önceden üstünden taşıyorlardı. Yığın yerinin üstüne oturuyor: en yeni bildirimi altındakiler yukarı kaldırıyor ve hiçbir şey kenardaki boşluğa taşmıyor. Açılınca liste de başlığının altında aşağı doğru okunuyor: önce en yenisi, altında ötekiler. Başlık, bildirimler gelip giderken listeyi izliyor ve liste temizlenirken olduğu yerde kalıyor; giden bildirim yerini koruyor, Daha az göster de yığına doğru, aşağı bakan bir oka katlanıyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'The header of an open list now stands on a row that frosts the page behind it, with the blur the toasts and Dialog\'s pane have (10.25 px, set by `blur`): a row 44 px tall with round ends and nothing else of glass, no tint, no line, no bend, no light and no shadow. The list\'s name reads on it over text and colour, in the tone of the page.',
+          'Açık listenin başlığı artık arkasındaki sayfayı buzlayan bir satırın üstünde duruyor; bulanıklık, bildirimlerin ve Dialog panosunun bulanıklığı (10,25 px, `blur` ile ayarlanır): 44 px boyunda, uçları yuvarlak bir satır ve camdan başka hiçbir şey taşımıyor; ton yok, çizgi yok, bükme yok, ışık yok, gölge yok. Listenin adı, sayfanın tonunda, yazının ve rengin üstünde okunuyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'On a page that sets `interpolate-size: allow-keywords` (this site does), the toasts behind the newest were measured as tall as the newest: after a one-line toast arrived, the two-line toasts behind it stood cut to its height in the open list, their text against the edge, and a short toast behind a tall one stood too tall. UI SDK measures a toast by setting its height to `auto` for a moment; with that setting the toast\'s height began a transition towards `auto`, and what was read was the height it started from. The stack now keeps `interpolate-size: numeric-only` for itself, so every toast is measured at its own height.',
+          '`interpolate-size: allow-keywords` kullanan bir sayfada (bu site kullanıyor) en yeni bildirimin arkasındakiler onun boyunda ölçülüyordu: tek satırlık bir bildirim gelince arkasındaki iki satırlık bildirimler açık listede onun boyuna kesiliyor, yazıları kenara yapışıyordu; uzun bir bildirimin arkasındaki kısa bildirim de fazla uzun duruyordu. UI SDK bir bildirimi, boyunu bir an için `auto` yaparak ölçüyor; o ayarla bildirimin boyu `auto`ya doğru bir geçişe başlıyor ve okunan değer geçişin başladığı boy oluyordu. Yığın artık kendi içinde `interpolate-size: numeric-only` tutuyor; her bildirim kendi boyunda ölçülüyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The Save Children band above the header now stands on the landing page only; the docs, the changelog and the sponsors page begin with the header.',
+          'Başlığın üstündeki Çocukları kurtar bandı artık yalnızca ana sayfada duruyor; doküman, sürüm notları ve sponsorlar sayfası başlıkla başlıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.7',
+    date: '2026-12-03',
+    title: t('The landing page: nothing of the old page stays behind the band.', 'Ana sayfa: bandın ardında eski sayfadan bir şey kalmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'After the band had crossed, the landing page\'s text could stay on the docs for about half a second, unbending as it faded. The turn ends once the band\'s front has left the screen, while the page\'s lean, which is a picture of the landing page, was kept until the page had been let go: only the turn\'s cut kept the docs clear of it. It showed whenever the page was let go over longer than the band takes to cross, as it now is. The lean ends with the turn now: when the band has crossed, on a press, a scroll or a key that ends it early, and when the docs arrive late.',
+          'Bant geçtikten sonra ana sayfanın yazısı dokümanın üstünde yarım saniye kadar kalabiliyor, düzelerek soluyordu. Dönüş, bandın ön kenarı ekrandan çıkınca bitiyor; sayfanın bükülmesi ise ana sayfanın bir resmi ve sayfa bırakılana kadar tutuluyordu: dokümanı ondan yalnızca dönüşün kesimi koruyordu. Sayfa, bandın geçişinden uzun sürede bırakıldığında görünüyordu; şimdi öyle bırakılıyor. Bükülme artık dönüşle birlikte bitiyor: bant geçtiğinde, dönüşü erken bitiren bir basışta, kaydırmada ya da tuşta ve doküman geç geldiğinde.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The turn has new numbers, tuned by hand. The slide draws the page in, late in the pull and soft around the slide, and the page no longer stands still once the slide has ended: it goes on leaning in for the second and a half it waits, is struck further in when the docs are there (a sixth of a second), and as the band comes a ripple leaves the slide through the landing page. The page is let go over 1.2 s while the band crosses in 1.7 s. The band is wider and brighter, and its ends trail further behind its middle.',
+          'Dönüşün sayıları elle yeniden ayarlandı. Kaydırma sayfayı içe çekiyor, çekişin sonuna doğru ve kaydırmanın çevresinde yumuşayarak; kaydırma bitince de sayfa artık yerinde durmuyor: beklediği bir buçuk saniye boyunca bükülmeyi sürdürüyor, doküman hazır olunca bir vuruşla daha da içe oturuyor (saniyenin altıda biri) ve bant gelirken kaydırmadan çıkan bir dalga ana sayfanın içinden geçiyor. Bant 1,7 saniyede geçerken sayfa 1,2 saniyede bırakılıyor. Bant daha geniş ve daha parlak; uçları ortasının daha gerisinden geliyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          '`leanPage`, the lean alone in `glass-gather.ts`, can go further and can ripple. `lean()` takes up to 2 (1 is as far as a toast draws the page in), and `ripple(along, strength)` places the crest of the ripple yourself: how far out of the point it is, as a share of the field, and how strong. A toast\'s own lean is as it was.',
+          '`glass-gather.ts` içindeki yalın bükülme `leanPage` artık daha ileri gidebiliyor ve dalga da çıkarabiliyor. `lean()` 2\'ye kadar değer alıyor (1, bir bildirimin sayfayı çektiği kadardır); `ripple(along, strength)` ise dalganın tepesini senin yerleştirmeni sağlıyor: noktadan ne kadar uzakta olduğunu alanın payı olarak, bir de gücünü veriyorsun. Bildirimin kendi bükülmesi olduğu gibi duruyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.6',
+    date: '2026-12-03',
+    title: t('Slide to Confirm: the label shimmers.', 'Slide to Confirm: etiket ışıldıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'The label of the slide is now dim, and a band of light crosses it from left to right every two seconds (motion-primitives\' Text Shimmer at its defaults: light grey to black on a light page, grey to white on a dark one). It shimmers at rest and goes on while the thumb is dragged: the clear glass bends the band with the label it passes, and the fill covers both behind the thumb, where the label is written on it as before. It stops once the track has drawn in around the thumb, and does not run on an error, on a disabled slide, while the slide is out of view, or with reduced motion (the label is then plain, as it was). The reference moves a gradient clipped to the text, which a browser paints again on every frame; here the lit label lies under a mask shaped like the band, and the two move against each other, so only two transforms are animated, which a browser can run without painting anything again. The glass\'s picture of the track cannot see a mask, so the band is painted into it by hand, and that picture is taken on every frame while the glass is held clear over the label. No new dependency. `shimmer={false}` leaves the label plain.',
+          'Kaydırmanın etiketi artık soluk duruyor ve üzerinden iki saniyede bir soldan sağa bir ışık bandı geçiyor (motion-primitives\'in Text Shimmer\'ı, varsayılan değerleriyle: açık sayfada açık griden siyaha, koyu sayfada griden beyaza). Etiket dururken de, topuz sürüklenirken de ışıldıyor: berrak cam, üstünden geçtiği etiketle birlikte bandı da büküyor; topuzun arkasında dolgu ikisini de örtüyor ve etiket orada eskisi gibi dolgunun üstünde yazıyor. Ray topuzun çevresine çekilince ışıltı duruyor; hata yazısında, devre dışı kaydırmada, kaydırma görünür değilken ve hareketi azalt açıkken çalışmıyor (etiket o zaman eskisi gibi düz). Referans, yazıya kırpılmış bir geçişi kaydırıyor; tarayıcı bunu her karede yeniden boyuyor. Burada aydınlık etiket, bant biçiminde bir maskenin altında duruyor ve ikisi birbirine karşı hareket ediyor; yalnızca iki transform canlanıyor, tarayıcı bunu hiçbir şeyi yeniden boyamadan yürütebiliyor. Camın ray resmi maskeyi göremediği için bant o resme elle çiziliyor; cam etiketin üstünde berrak tutulduğu sürece resim her karede yeniden alınıyor. Yeni bağımlılık yok. `shimmer={false}` etiketi düz bırakır.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.5',
+    date: '2026-12-03',
+    title: t('Toast: a toast no longer widens the page on a phone.', 'Toast: bildirim telefonda sayfayı artık genişletmiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'toast',
+        text: t(
+          'On an iPhone a toast made the page wider than the screen for as long as it stood there: the toast came out wider than it should, and the picture the page leans in with sat a few pixels off the page under it. The toast\'s glass kept its canvas\'s width to steps of 128 px, as glass that grows sideways does, and the columns it had to spare reached past the right edge of the screen (17 px on a screen 375 px wide). iOS counts that into the width of the page, even from what is pinned to the viewport. A toast keeps its width, so its canvas now ends 8 px past it (GlassLayer\'s `slack` takes `fixedWidth` for glass like this), which is also that much less to draw. The stack is its own layout too (`contain: layout`): a toast that lands a little larger than its size, or is swiped off to the side, is no part of the page\'s width either.',
+          'iPhone\'da bir bildirim, durduğu sürece sayfayı ekrandan geniş yapıyordu: bildirim olması gerekenden geniş çıkıyor, sayfanın içe büküldüğü resim de altındaki sayfadan birkaç piksel kayık duruyordu. Bildirimin camı, yana doğru büyüyen camlar gibi tuvalinin genişliğini 128 px\'lik adımlarda tutuyordu ve yedekte kalan sütunlar ekranın sağ kenarını aşıyordu (375 px genişliğindeki bir ekranda 17 px). iOS bunu, görüntü alanına sabitlenmiş bir şeyden gelse bile sayfanın genişliğine sayıyor. Bildirimin genişliği değişmiyor; tuvali artık ondan 8 px ötede bitiyor (GlassLayer\'ın `slack` değeri böyle camlar için `fixedWidth` alıyor), çizilecek alan da o kadar küçüldü. Yığın artık kendi yerleşimi de (`contain: layout`): boyundan biraz büyük konan ya da yana kaydırılıp atılan bir bildirim de sayfanın genişliğine katılmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.4',
+    date: '2026-12-03',
+    title: t('Toast: a toast goes where it stands.', 'Toast: bildirim durduğu yerde gidiyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A toast that is closed no longer shrinks as it fades. It goes where it stands, as a notification does when its cross is pressed: within a seventh of a second what it says blurs away (10 px, and already a fifth of that on the first frame), and the glass fades as it grows to 103% of its size, so the page shows sharp through it before it has gone. The cross in its corner is gone on that first frame. Every toast goes this way: closed from its corner or with one of its buttons, left by itself, or cleared with the list; one that is swiped away does too, on its way off to the side. With reduced motion it only fades.',
+          'Kapatılan bildirim artık solarken küçülmüyor. Çarpısına basılan bir bildirimin yaptığı gibi durduğu yerde gidiyor: saniyenin yedide biri içinde yazısı bulanıklaşarak kayboluyor (10 px; daha ilk karede bunun beşte biri), cam da boyunun %103\'üne büyürken soluyor; cam daha gitmeden sayfa arkasında net görünüyor. Köşedeki çarpı o ilk karede kayboluyor. Her bildirim böyle gidiyor: köşesinden ya da butonlarından biriyle kapatılan, kendiliğinden giden, listeyle birlikte temizlenen; kaydırılan da yana giderken aynı biçimde. Hareketi azalt açıksa yalnızca soluyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.3',
+    date: '2026-12-02',
+    title: t('The landing page: the page leans in as the slide is pulled.', 'Ana sayfa: kaydırma çekilirken sayfa bükülmeye başlıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The landing page no longer waits for the slide to reach the end before it leans in. The page is drawn in towards the slide as the thumb is pulled, further the further it goes, and goes back with the thumb when it is let go early; at the end of the track the turn takes the lean from where the slide left it. One picture of the page is taken for a pull, as the thumb first moves. The slide is left out of that picture now: its spinner, which turns unseen all the time, had the picture taken again every 120 ms while the page waited for the docs.',
+          'Ana sayfa artık bükülmek için kaydırmanın sona varmasını beklemiyor. Topuz çekildikçe sayfa kaydırmaya doğru toplanıyor, topuz ilerledikçe daha çok; erken bırakılırsa topuzla birlikte geri dönüyor. Rayın sonunda dönüş, bükülmeyi kaydırmanın bıraktığı yerden devralıyor. Bir çekiş için sayfanın tek resmi alınıyor, topuz ilk kıpırdadığında. Kaydırma artık o resmin dışında: hiç görünmeden sürekli dönen döner simgesi, sayfa dokümanı beklerken resmi 120 ms\'de bir yeniden aldırıyordu.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.2',
+    date: '2026-12-02',
+    title: t('Sponsors: a page, and a place for them in the docs.', 'Sponsorlar: bir sayfa ve dokümanda onlara ayrılan yer.'),
+    changes: [
+      {
+        kind: 'new',
+        text: t(
+          'Liquid Glass can now be sponsored through GitHub Sponsors, and the site says where a sponsor stands. The new Sponsors page lists the three tiers (Platinum, Gold, Silver) with what each one gets and who holds it; every docs page carries a sponsor panel beside it on wide screens and closes with the sponsors\' logos and a line on who makes the kit. The repository has a Sponsor button (`.github/FUNDING.yml`) and a Sponsors section in its README.',
+          'Liquid Glass artık GitHub Sponsors üzerinden desteklenebiliyor ve site bir sponsorun nerede durduğunu söylüyor. Yeni Sponsorlar sayfası üç kademeyi (Platin, Altın, Gümüş), her birinin ne aldığını ve kimde olduğunu listeliyor; her doküman sayfasının yanında geniş ekranlarda bir sponsor paneli duruyor, sayfa da sponsorların logoları ve kiti kimin yaptığını söyleyen bir satırla bitiyor. Depoda bir Sponsor düğmesi (`.github/FUNDING.yml`) ve README\'de bir Sponsors bölümü var.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.1',
+    date: '2026-12-02',
+    title: t('The landing page: the slide turns the page behind a band.', 'Ana sayfa: kaydırma, sayfayı bir bandın arkasında çeviriyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Sliding the landing page\'s slide to the end now turns the page instead of swapping it. While the docs load, the page leans in towards the slide; then a band of colour comes down the screen and the docs are there behind it, with the landing page still ahead of it. The swap is a view transition (the View Transitions API): both pages are the browser\'s own pictures, the old one cut to what is still ahead of the band, and the docs take presses as soon as the band\'s front has left the screen. A press, a scroll or a key ends it at once. The motion is glimm\'s (glimm.dev, MIT), with its numbers; its ripple under the band is left out, because a picture the browser holds cannot be bent. Under reduced motion, without WebGL, or in a browser without view transitions the page turns as it did before.',
+          'Ana sayfadaki kaydırmayı sona götürmek artık sayfayı değiştirmek yerine çeviriyor. Doküman yüklenirken sayfa kaydırmaya doğru toplanıyor; sonra ekranın üstünden bir renk bandı iniyor ve doküman onun arkasında duruyor, ana sayfa hâlâ bandın önünde. Değişim bir görünüm geçişi (View Transitions API): iki sayfa da tarayıcının kendi resmi, eskisi bandın önünde kalan kısma kesiliyor ve bandın ön kenarı ekrandan çıkar çıkmaz doküman basışları alıyor. Bir basış, bir kaydırma ya da bir tuş geçişi hemen bitiriyor. Hareket glimm\'in (glimm.dev, MIT), kendi sayılarıyla; bandın altındaki dalgası alınmadı, çünkü tarayıcının tuttuğu bir resim bükülemez. Azaltılmış harekette, WebGL yokken ya da görünüm geçişi olmayan bir tarayıcıda sayfa eskisi gibi dönüyor.',
+        ),
+      },
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          '`glass-gather.ts`, the page effect that comes with Toast, has a second way in. `leanPage(point)` is the lean alone, with no ripple after it, held for as long and as far as its caller says (`lean(0…1)`, `still()`, `end()`): for a page that waits on something it was asked for. Both it and `gatherPage` take `keep`, an element left as it is, live, while the page leans in around it: what was pressed, when it is glass (glass is in no picture of the page).',
+          'Toast ile gelen sayfa efekti `glass-gather.ts`\'e ikinci bir giriş eklendi. `leanPage(point)` yalnızca toplanmadır, ardından dalga gelmez; çağıranın söylediği kadar süre ve söylediği kadar içeride tutulur (`lean(0…1)`, `still()`, `end()`): kendisinden istenen bir şeyi bekleyen sayfa için. Hem o hem `gatherPage`, `keep` alır: sayfa etrafında toplanırken olduğu gibi, canlı bırakılan bir eleman; yani basılan şey, cam olduğunda (cam, sayfanın hiçbir resminde yoktur).',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.4.0',
+    date: '2026-12-02',
+    title: t('Toast.', 'Toast.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'toast',
+        text: t(
+          'Toast: news that arrives on the page. The page around where a toast will stand leans in towards it for a third of a second, the toast comes up out of it on the spring Dialog\'s pane rises on, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; a press opens the pile into a list under a header of two glass buttons, Show less and a cross that opens into Clear, as a notification centre has them. They are swiped away with the glass following the finger, and carry their type\'s icon, an action and a close button in the corner. The lean is ported from glimm\'s page effect and moves a picture of the page, so it runs wherever WebGL2 does; `gather={false}` leaves the page still. The queue, the timers, the swipe, the keyboard and the announcements come from UI SDK.',
+          'Toast: sayfaya gelen haber. Bildirimin duracağı yerin etrafındaki sayfa saniyenin üçte biri boyunca ona doğru içe bükülür, bildirim oradan Dialog\'un panosunun yükseldiği yayla çıkar ve sayfa kendini bırakırken dışarı bir dalga yayılır. Bildirimler en yenisinin arkasında yığılır; yığına basınca, bir bildirim merkezindeki gibi iki cam butonlu bir başlığın altında listeye açılır: Daha az göster ve Temizle\'ye açılan bir çarpı. Cam parmağı izlerken kaydırılarak gönderilirler; türlerinin ikonunu, bir eylemi ve köşede bir kapatma düğmesini taşır. Bükülme glimm\'in sayfa efektinden taşındı ve sayfanın bir resmini hareket ettirir; yani WebGL2 olan her yerde çalışır. `gather={false}` sayfayı yerinde bırakır. Kuyruk, zamanlayıcılar, kaydırma, klavye ve duyurular UI SDK\'dan gelir.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.8',
+    date: '2026-12-02',
+    title: t('Select, Dropdown Menu, Popover and Menu: no picture of the page while it scrolls.', 'Select, Dropdown Menu, Popover ve Menu: sayfa kayarken sayfanın resmi çekilmiyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The glass of a control that opens (Select, Dropdown Menu, Popover, Menu, a Button Group\'s menu) no longer pictures the page again while the page scrolls. 2.3.3 said so, but this glass still took a new picture of what lies behind it every 120 ms for as long as the scroll lasted, though it rides along with the page and nothing behind it changes. Now it takes none during the scroll and one once the scroll has ended, in the same queue as every other glass on the page: one at a time. A box that scrolls by itself elsewhere on the page is as before.',
+          'Açılan bir kontrolün camı (Select, Dropdown Menu, Popover, Menu, Button Group\'un menüsü) sayfa kayarken artık sayfanın resmini yeniden çekmiyor. 2.3.3 bunu söylüyordu, ama bu cam kaydırma sürdükçe arkasındakinin resmini her 120 ms\'de bir yeniden çekiyordu; oysa sayfayla birlikte gidiyor ve arkasında hiçbir şey değişmiyor. Artık kaydırma boyunca hiç çekmiyor, kaydırma bitince bir tane çekiyor; sayfadaki öbür camlarla aynı sırada, teker teker. Sayfanın başka bir yerinde kendi içinde kayan bir kutu için değişen bir şey yok.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.7',
+    date: '2026-12-02',
+    title: t('A page on building a whole screen, Hugeicons in the examples, and an install that brings everything.', 'Bütün bir ekran kurmak üzerine bir sayfa, örneklerde Hugeicons ve her şeyi getiren bir kurulum.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'layout',
+        text: t(
+          'A new page, Building a screen, for the case no component page covers: many controls at once, in an editor or a dashboard. It says where the glass goes (the controls, not the panels), gives every row one height (40 or 48 px, and the `size` that makes it), asks for icons on toolbar actions, sets one scale of gaps (and why glass buttons stay 8 px apart) and tells Select, Dropdown Menu, Menu, Popover and Dialog apart in a line each. It shows a toolbar done well and done badly, and ends with a list to check before you finish: a mistake and its fix on each line. The skill ships the page as a reference and `llms.txt` points to it, so an assistant asked for a whole interface reads it first.',
+          'Hiçbir bileşen sayfasının anlatmadığı durum için yeni bir sayfa, Ekran kurmak: bir editörde ya da bir panoda aynı anda pek çok kontrol. Camın nereye konduğunu (panellere değil, kontrollere), her satıra tek boy verilmesini (40 ya da 48 px ve onu veren `size`), araç çubuğu eylemlerinde ikon kullanmayı, tek bir boşluk ölçeğini (ve cam butonların neden 8 px ayrı durduğunu) söylüyor; Select, Dropdown Menu, Menu, Popover ve Dialog\'u birer satırda ayırıyor. İyi ve kötü kurulmuş birer araç çubuğu gösteriyor ve bitirmeden önce bakılacak bir listeyle bitiyor: her satırda bir hata ve düzeltmesi. Skill sayfayı kaynak olarak taşıyor, `llms.txt` ona yönlendiriyor; bütün bir arayüz istenen asistan önce onu okuyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The examples and the site now use Hugeicons in place of lucide-react: an icon is written `<HugeiconsIcon icon={PlayIcon} />`, from `@hugeicons/react` and `@hugeicons/core-free-icons`. The kit itself still ships no icons and takes any inline SVG; copy an example and it now asks for these two packages.',
+          'Örnekler ve site artık lucide-react yerine Hugeicons kullanıyor: ikon `<HugeiconsIcon icon={PlayIcon} />` diye yazılıyor, `@hugeicons/react` ve `@hugeicons/core-free-icons` paketlerinden. Kitin kendisi hâlâ ikon getirmiyor ve satır içi her SVG\'yi alıyor; bir örneği kopyalarsan artık bu iki paketi ister.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'installation',
+        text: t(
+          'The command that installs everything (`/r/liquid-glass.json`) now does: it left out the slider, the switch and the checkbox, and every component imported from its own file (Select, Dropdown Menu, Popover, Menu, Search, Dialog, Accordion). The item is now built from the list of components, so a new one joins it by itself.',
+          'Her şeyi kuran komut (`/r/liquid-glass.json`) artık gerçekten her şeyi kuruyor: kaydırıcıyı, anahtarı ve onay kutusunu, bir de kendi dosyasından içe aktarılan bileşenleri (Select, Dropdown Menu, Popover, Menu, Search, Dialog, Accordion) dışarıda bırakıyordu. Öğe artık bileşen listesinden kuruluyor; yeni gelen kendiliğinden katılıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.6',
+    date: '2026-12-02',
+    title: t('Tabs: the label\'s colour is cut to the lens.', 'Tabs: etiketin rengi merceğin biçimine kesiliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'A label now changes colour at the edge of the lens, not over time. Wherever the lens covers a label it reads in the selected colour, while the glass is clear too, and everywhere else in its own: a label the lens is half over is two colours, split along the glass. Before, the label the lens left faded over 0.2 s and labels under the clear lens stayed in their unselected colour. With GlassLens on your own markup the same holds wherever the selected colour reads on the track at least as well as the label\'s own; a dark label on a white pill over a dark track keeps its own colour under clear glass, as before.',
+          'Etiketin rengi artık zamanla değil, merceğin kenarında değişiyor. Mercek bir etiketin neresini örtüyorsa orası, cam berrakken de, seçili renkte; geri kalanı kendi renginde okunuyor: merceğin yarısına geldiği etiket, camın kenarından bölünmüş iki renkte. Önceden merceğin ayrıldığı etiket 0,2 saniyede soluyor, berrak merceğin altındaki etiketler seçili olmayan renklerinde kalıyordu. GlassLens\'i kendi işaretlemende kullanırken de aynısı geçerli; yeter ki seçili renk zeminde en az etiketin kendi rengi kadar okunsun. Koyu zemindeki beyaz hapın koyu etiketi, berrak camın altında eskisi gibi kendi renginde kalıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.5',
+    date: '2026-12-01',
+    title: t('Card: no line on light glass, a white rim on dark.', 'Card: açık camda çizgi yok, koyu camda beyaz bir kenar.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card\'s edge is retuned. Light glass loses its line: the 0.5 px black hairline at 8% is gone, and the shadow alone sets the card off the page. Dark glass draws a brighter one, white at 45% and about 1 px wide in place of 8% at 0.5 px, with a faint dark outline on its very edge. The tint, the frost and the shadow are as they were. `optics.borderAlpha` sets your own line, on both.',
+          'Card\'ın kenarı yeniden ayarlandı. Açık camda çizgi kalktı: %8\'lik, 0.5 px siyah çizgi artık yok, kartı sayfadan yalnız gölgesi ayırıyor. Koyu camdaki çizgi belirginleşti: %8 ve 0.5 px yerine %45 beyaz ve yaklaşık 1 px; en dış kenarında da silik, koyu bir dış çizgi var. Ton, buz ve gölge olduğu gibi. `optics.borderAlpha` kendi çizgini kurar, ikisinde de.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.4',
+    date: '2026-12-01',
+    title: t('Accordion: pills that open into cards.', 'Accordion: karta açılan haplar.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'accordion',
+        text: t(
+          'Accordion is now a list of glass pills that each expand into a card: the pill grows in width and height over 0.45 s while the others make room, its label leaves and the content rises in. `GlassAccordionPrevious` and `GlassAccordionNext` step from card to card without closing one, `GlassAccordionClose` or Escape hands the card back to its pill, and focus follows the card. The items now go inside `GlassAccordionList`. The motion and the behaviour are those of Chánh Đại\'s Apple Accordion (MIT), on UI SDK\'s accordion and the kit\'s engine.',
+          'Accordion artık her biri bir karta genişleyen cam haplardan bir liste: hap 0,45 saniyede eni ve boyuyla büyür, diğerleri yer açar, etiketi çekilir ve içerik yükselerek gelir. `GlassAccordionPrevious` ve `GlassAccordionNext` kartı kapatmadan karttan karta geçer, `GlassAccordionClose` ya da Escape kartı hapına geri verir, odak da kartı izler. Öğeler artık `GlassAccordionList` içine girer. Hareket ve davranış Chánh Đại\'nin Apple Accordion\'ından (MIT) alındı; UI SDK\'nın accordion\'u ve kitin motoru üzerinde.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'accordion',
+        text: t(
+          'The block of tiles that part is still here, as `variant="tiles"`. Unchanged otherwise: add the prop to an accordion you already have to keep it as it was.',
+          'Ayrılan karolardan blok hâlâ burada: `variant="tiles"`. Başka hiçbir şeyi değişmedi: elindeki accordion\'u olduğu gibi tutmak için bu prop\'u ekle.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.3',
+    date: '2026-12-01',
+    title: t('Accordion runs smoothly on a phone.', 'Accordion telefonda akıcı çalışıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: t(
+          'Accordion no longer hitches on a mid-range phone. A tap made every tile picture the page behind it again at once, the tiles did it several more times after they had come to rest, and a tile whose answer wrapped to more lines ran out of its picture half way and took another. Now nothing is pictured while the tiles move: a tile reads the picture it has, with room above and below only and twice as much of it, a sticky header nearby no longer counts as the page having moved, and once every tile is at rest they take their new pictures one at a time. Its canvas grows in steps instead of on every frame, and scrolling past an accordion draws nothing. On a phone-sized page with the processor slowed six times, four toggles went from 84 pictures of the page to 16, all of them after the motion, and from 11 frames later than 34 ms to 1. The motion and the look are unchanged.',
+          'Accordion artık orta sınıf bir telefonda takılmıyor. Her dokunuşta bütün karolar arkalarındaki sayfanın resmini aynı anda baştan çekiyordu, durduktan sonra bunu birkaç kez daha yapıyorlardı, cevabı daha çok satıra sarılan karo da resminin dışına yolun ortasında çıkıp bir tane daha çekiyordu. Artık karolar hareket ederken hiç resim çekilmiyor: karo elindeki resimden okuyor; resimdeki pay yalnızca üstte ve altta, öncekinin iki katı; yakındaki yapışkan bir başlık artık sayfa kaymış sayılmıyor; bütün karolar durunca da yeni resimlerini sırayla, tek tek çekiyorlar. Karonun tuvali her karede değil, adım adım büyüyor; accordion\'un yanından kaydırıp geçmek de hiçbir şey çizdirmiyor. Telefon boyutunda bir sayfada, işlemci altı kat yavaşlatılmışken dört aç-kapa 84 sayfa resminden 16\'ya (hepsi hareket bittikten sonra), 34 ms\'den geç gelen kare sayısı da 11\'den 1\'e indi. Hareket ve görünüm değişmedi.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: t(
+          'A tile\'s glass is drawn on the frame its tile changes. The springs ran on a loop of their own, after the glass had drawn, so the glass showed the height and the corners of the frame before: for a moment it was shorter than its opening tile and taller than its closing one. They now run on the engine\'s frame, before it draws.',
+          'Karonun camı, karonun değiştiği karede çiziliyor. Yaylar kendi döngülerinde, cam çizildikten sonra çalışıyordu; cam da bir önceki karenin yüksekliğini ve köşelerini gösteriyordu: bir an için açılan karosundan kısa, kapanan karosundan uzun kalıyordu. Artık motorun karesinde, o çizmeden önce çalışıyorlar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Glass with no light of its own (Card, Dialog\'s pane, Accordion\'s tiles) no longer takes a picture of what surrounds it for a reflection it never shows. It took one each time it was measured: a walk of the page for nothing.',
+          'Kendi ışığı olmayan cam (Card, Dialog\'un camı, Accordion\'un karoları) hiç göstermediği bir yansıma için artık çevresinin resmini çekmiyor. Her ölçüldüğünde bir tane çekiyordu: sayfa boşuna dolaşılıyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'Scrolling a page no longer makes the glass on it picture the page again. Clear glass (Button, Dialog, Select, Dropdown Menu, Popover, Menu, Search, Button Group) took a new picture of what lies behind it every 120 ms for as long as the page scrolled, though it rides along with the page and nothing behind it changes. Now it takes none while the page scrolls and one once the scroll has ended, one glass at a time; a box that scrolls elsewhere on the page (a code block) is nothing to a button\'s glass at all.',
+          'Sayfayı kaydırmak artık üzerindeki camlara sayfanın resmini baştan çektirmiyor. Berrak cam (Button, Dialog, Select, Dropdown Menu, Popover, Menu, Search, Button Group) sayfa kaydığı sürece her 120 ms\'de arkasındakinin yeni bir resmini çekiyordu; oysa sayfayla birlikte gidiyor ve arkasında hiçbir şey değişmiyor. Artık sayfa kayarken hiç çekmiyor, kaydırma bitince bir kez çekiyor, camlar sırayla; sayfanın başka bir yerinde kayan bir kutu (bir kod bloğu) ise düğmenin camını hiç ilgilendirmiyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'For a spring of your own on a host\'s size: GlassLayer\'s `slack` also takes `{ x, y }`, room one way alone for glass that only travels that way, and the engine has `drive(step)`, which steps your spring at the start of each frame, so the glass is drawn as its host is on that same frame.',
+          'Bir host\'un boyutuna kendi yayını yazanlar için: GlassLayer\'ın `slack` değeri `{ x, y }` de alıyor, yalnızca tek yönde giden cam için o yönde pay; motorda da `drive(step)` var: yayını her karenin başında adımlıyor, cam da host\'unun o karedeki haliyle çiziliyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.2',
+    date: '2026-12-01',
+    title: t('Tabs: the glass opens where you press.', 'Tabs: cam bastığın yerde açılıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tabs',
+        text: t(
+          'Press and hold another option and glass appears there, under the pointer: it grows out of the press, already clear, while the selected highlight fades. Let go and it settles as the new selection; drag it first and it follows the pointer. A press that is cancelled lets the glass go back into the point it grew from, and the highlight returns. Before, the glass opened over the selected option, away from the press. A quick click still sends the lens travelling, and GlassLens does the same for your own options, in a column too.',
+          'Başka bir seçeneğe basılı tuttuğunda cam orada, imlecin altında beliriyor: bastığın noktadan, baştan berrak olarak büyüyor; seçili vurgu da o sırada soluyor. Bırakınca yeni seçim olarak oturuyor; önce sürüklersen imleci izliyor. Yarıda kesilen basışta cam büyüdüğü noktaya geri çekiliyor ve vurgu geri geliyor. Önceden cam, basılan yerden uzakta, seçili seçeneğin üstünde açılıyordu. Hızlı tıklamada mercek yine yolculuk ediyor; GlassLens aynısını kendi seçeneklerinde de yapıyor, alt alta dizilmiş olsalar bile.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.1',
+    date: '2026-12-01',
+    title: t('Accordion opens without a stutter.', 'Accordion takılmadan açılıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'accordion',
+        text: t(
+          'Accordion no longer stutters as it opens and closes. Every tile pictured the whole page behind it again on each frame of the spring, four tiles at a time. Now a tile takes that picture once, a little wider than itself, and reads from it while it moves; it takes another only when it comes to rest or travels past it. The motion and the look are unchanged.',
+          'Accordion artık açılıp kapanırken takılmıyor. Her karo, yayın her karesinde arkasındaki bütün sayfanın resmini baştan çekiyordu; dört karo birden. Artık karo o resmi bir kez, kendinden biraz geniş çekiyor ve hareket ederken ondan okuyor; yenisini yalnızca durduğunda ya da resmin dışına çıktığında çekiyor. Hareket ve görünüm değişmedi.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'GlassLayer takes `slack` and `except`. `slack` (px) is for glass you move or resize over a still page: its picture of the page is taken that much wider, and the glass reads from it for as long as it stays inside. `except` is a CSS selector of elements left out of what the glass bends, for glass that moves alongside it.',
+          'GlassLayer `slack` ve `except` alıyor. `slack` (px), duran bir sayfanın üstünde taşıdığın ya da boyutunu değiştirdiğin cam için: sayfanın resmi o kadar geniş çekiliyor ve cam içinde kaldığı sürece ondan okuyor. `except`, camın büktüğü şeyin dışında bırakılan öğelerin CSS seçicisi; yanında hareket eden camlar için.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.3.0',
+    date: '2026-12-01',
+    title: t('Accordion.', 'Accordion.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'accordion',
+        text: t(
+          'Accordion: a block of glass tiles that part to let one open. The tile steps 10 px away from its neighbours and its corners round, with the corners that face it; its height opens on a spring that goes a little past its size, and sinks as far under it when it closes, while the answer clears from a blur. The tiles wear the glass of Dialog\'s pane. One item or several open, `bounce={false}` for a height that only settles, and `hiddenUntilFound` so find in page can open an answer. The open items, the keyboard, the headings and ARIA come from UI SDK.',
+          'Accordion: biri açılsın diye ayrılan cam karolardan bir blok. Karo komşularından 10 px uzaklaşır, köşeleri ve ona bakan köşeler yuvarlanır; boyu kendini biraz aşan bir yayla açılır, kapanırken o kadar altına çöker, cevap da bulanıktan netleşir. Karolar Dialog\'un panosunun camını taşır. Tek ya da birkaç öğe açık olabilir; `bounce={false}` yalnızca oturan bir boy içindir, `hiddenUntilFound` ile sayfada bul bir cevabı açabilir. Açık öğeler, klavye, başlıklar ve ARIA UI SDK\'dan gelir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button',
+        text: t(
+          'The example on the Button page shows `tint` in five steps, 0, 0.25, 0.5, 0.75 and 1, each over a flat disc of its own. It showed only the two ends.',
+          'Button sayfasındaki örnek `tint` değerini beş adımda gösteriyor: 0, 0.25, 0.5, 0.75 ve 1; her biri kendi düz renkli diskinin üstünde. Eskiden yalnızca iki ucu gösteriyordu.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'A glass whose corners differ keeps each its own. The glass took the top left corner for all four; now `rounded-t-3xl` on a Card, or any radius set corner by corner, is drawn as it is written.',
+          'Köşeleri farklı olan bir cam artık her birini ayrı tutuyor. Cam dört köşe için de sol üst köşeyi alıyordu; artık bir Card üzerindeki `rounded-t-3xl` ya da köşe köşe verilen herhangi bir yarıçap yazıldığı gibi çiziliyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card\'s glass is whiter on a light page: its tint covers 85% in place of 60%, so what is on the card reads over any colour behind it. The dark card keeps its 62% grey, and a `tint` of yours still applies to both.',
+          'Card\'ın camı açık sayfada daha beyaz: tonu %60 yerine %85 örtüyor; böylece kartın üstündeki, arkasındaki her rengin üstünde okunuyor. Koyu kart %62 grisini koruyor; verdiğin `tint` yine ikisine de uygulanıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'The `tint` of clear glass covers it to its edge when the glass lies on a picture. Over a photo or a coloured block, the rim took what was under the glass for a neighbour and mirrored it over the tint, so only the middle looked tinted. The rim now mirrors what differs from what the glass lies on: a neighbour beside it shows as before, and glass on a plain page has not changed.',
+          'Berrak camın `tint`\'i, cam bir resmin üstünde dururken de onu kenarına kadar örtüyor. Bir fotoğrafın ya da renkli bir bloğun üstünde kenar, camın altındakini komşu sanıp tint\'in üstüne yansıtıyordu; yalnızca orta tint\'li görünüyordu. Kenar artık camın üstünde durduğu şeyden farklı olanı yansıtıyor: yanındaki komşu eskisi gibi görünür, düz bir sayfadaki cam değişmedi.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.2.2',
+    date: '2026-12-01',
+    title: t('Button Group is a toolbar, and Dialog can ask a question.', 'Button Group bir araç çubuğu oldu, Dialog da soru sorabiliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'button-group',
+        text: t(
+          'Button Group is now a toolbar, on UI SDK. Tab stops in it once, on the item focused last; the arrow keys move between its items (up and down in a vertical group), Home and End go to the ends. Nested groups share that one tab stop. A disabled item stays reachable with the arrow keys and does nothing when pressed, and `disabled` on the group does the same for all of them; `loop={false}` stops the arrow keys from wrapping. The glass has not changed. Button Group now needs `@ui-sdk/core` and `@ui-sdk/react`: the install command adds them.',
+          'Button Group artık UI SDK üstünde bir araç çubuğu. Tab onda bir kez durur: en son odaklanan öğede. Ok tuşları öğeler arasında gezer (dikey grupta yukarı ve aşağı), Home ve End uçlara gider. İç içe gruplar bu tek Tab durağını paylaşır. Devre dışı bir öğe ok tuşlarıyla erişilebilir kalır ve basılınca bir şey yapmaz; gruptaki `disabled` aynısını hepsi için yapar, `loop={false}` ok tuşlarının başa dönmesini durdurur. Cam değişmedi. Button Group artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar: kurulum komutu onları ekler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        page: 'button-group',
+        text: t(
+          'The separator of a horizontal group is drawn again. Its height was a share of a row that has no height of its own, which came to nothing; it is now half an item tall, in each size.',
+          'Yatay grubun ayracı yeniden çiziliyor. Boyu, kendi yüksekliği olmayan bir satırın payıydı ve sıfıra iniyordu; artık her boyutta bir öğenin yarısı kadar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'dialog',
+        text: t(
+          'Dialog can be an alert dialog. `alert` on `GlassDialog` is for a question that must be answered: a press outside does not close it, focus starts on the first Close part, and screen readers hear an `alertdialog`. `createConfirm()` asks it from code, `if (await ask()) remove()`, and `variant="destructive"` on a Close part paints the answer that deletes red. The pane and its glass are the same.',
+          'Dialog artık bir uyarı dialog\'u olabiliyor. `GlassDialog` üzerindeki `alert`, yanıtlanması gereken bir soru içindir: dışarı basmak onu kapatmaz, odak ilk Close parçasında başlar ve ekran okuyucular bir `alertdialog` duyar. `createConfirm()` soruyu koddan sorar, `if (await ask()) remove()`; bir Close parçasındaki `variant="destructive"` de silen yanıtı kırmızıya boyar. Pano ve camı aynı.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.2.1',
+    date: '2026-11-30',
+    title: t('A new glass for Card, and one for everything that opens over the page.', 'Card için yeni bir cam, sayfanın üstüne açılan her şey için bir başkası.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card has a new default glass, tuned in the lab beside Glisse\'s (MIT). The tint is lighter: 60% white on a light page and 62% of a dark grey (rgb(40 40 40)) on a dark one, in place of 70% white and black. The frost is 3 px in place of 5, what shows through is 1.5 times as vivid, and the rim\'s bend stays close to the edge instead of reaching half way in. The 1.3 px white line gives way to a 0.5 px hairline at 8%, black on light glass and white on dark. `tint` and `blur` still set your own, and a `tint` of yours applies to both themes.',
+          'Card\'ın varsayılan camı yenilendi; labda Glisse\'in camının (MIT) yanında ayarlandı. Ton daha hafif: açık sayfada %60 beyaz, koyu sayfada %62 koyu gri (rgb(40 40 40)); eskiden %70 beyaz ve siyahtı. Buz 5 yerine 3 px, arkadan görünen 1.5 kat daha canlı, kenardaki büküm de kartın yarısına kadar uzanmak yerine kenarın yanında kalıyor. 1.3 px beyaz çizginin yerini %8\'lik, 0.5 px bir çizgi aldı; açık camda siyah, koyu camda beyaz. `tint` ve `blur` hâlâ kendi değerini kurar; verdiğin `tint` iki temaya da uygulanır.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'dialog',
+        also: ['select', 'dropdown-menu', 'popover', 'menu'],
+        text: t(
+          'Everything that opens over the page wears one glass, tuned over a page of text: Dialog\'s pane, the list of a Select, a Dropdown Menu, a Popover, and a Menu with its submenus. A 10 px frost in place of 5 lets the lines behind sit back, so what is on the surface reads; 11% of the sharp page still shows through it. The tint is 60%, white on a light page and black on a dark one, what shows through is 1.5 times as vivid, and the bend stays close to the edge. The line at the edge is 0.3 px: black at 8% on light glass, white at 79% on dark. The controls these surfaces open from keep Button\'s glass, and `tint`, `blur` and `optics` on `GlassDialogContent` still set your own.',
+          'Sayfanın üstüne açılan her şey artık tek bir cam taşıyor; yazı dolu bir sayfanın üstünde ayarlandı: Dialog\'un panosu, Select\'in listesi, Dropdown Menu, Popover ve alt menüleriyle Menu. 5 yerine 10 px buz arkadaki satırları geride bırakır, yüzeydeki yazı okunur; keskin sayfanın %11\'i yine de içinden görünür. Ton %60; açık sayfada beyaz, koyu sayfada siyah. Arkadan görünen 1.5 kat daha canlı, büküm de kenarın hemen yanında kalır. Kenardaki çizgi 0.3 px: açık camda %8 siyah, koyu camda %79 beyaz. Bu yüzeyleri açan kontroller Button\'ın camını korur; `GlassDialogContent` üzerindeki `tint`, `blur` ve `optics` hâlâ kendi değerini kurar.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'search',
+        text: t(
+          'Search\'s rim is a button\'s: the faint white line it drew just inside its edge, under the rim light, is gone, so the light on its rim is as thin as on a Button. The dark hairline on its very edge stays.',
+          'Search\'ün kenarı artık bir butonunki gibi: kenarın hemen içine, kenar ışığının altına çizdiği soluk beyaz çizgi kalktı; kenarındaki ışık bir Button\'daki kadar ince. En dış kenardaki koyu ince çizgi duruyor.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          '`GlassOptics` has a third way to bend, `bendMode: \'bezel\'`: straight in from the rim, as light bends through a rounded bezel, by Glisse\'s own formula (github.com/0kzh/glisse, MIT). `bendDepth` is then the bevel\'s width as a share of half the glass, `refraction` how far it bends, and `zoom` and `rimShine` come with it; a bevel as wide as half the glass makes a lens. No component uses it by default. `optics.dark.tintColor` gives dark glass a tint colour of its own.',
+          '`GlassOptics`\'e üçüncü bir büküm geldi, `bendMode: \'bezel\'`: ışığın yuvarlak bir pahtan geçerken büküldüğü gibi kenardan dümdüz içeri, Glisse\'in kendi formülüyle (github.com/0kzh/glisse, MIT). O zaman `bendDepth` pahın genişliğinin camın yarısına oranı, `refraction` ne kadar büküldüğüdür; `zoom` ve `rimShine` da onunla gelir. Camın yarısı kadar geniş bir pah bir mercek yapar. Hiçbir bileşen onu varsayılan olarak kullanmaz. `optics.dark.tintColor` koyu cama kendi ton rengini verir.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.2.0',
+    date: '2026-11-30',
+    title: t('Dialog.', 'Dialog.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'dialog',
+        text: t(
+          'Dialog: a pane of glass that rises over the whole page. The page dims and waits; the pane comes up in the middle of the screen in Card\'s frosted glass, a little past its size, then settled, and sinks back faster than it came. It comes with a title, a description, a footer and Close parts, forms that close it once they are valid (`method="dialog"`), `inline` to keep it inside a frame, and a controller to open it from a menu item or from code. The inert page, the focus trap, Escape, the outside press and ARIA come from UI SDK.',
+          'Dialog: bütün sayfanın üstüne yükselen bir cam pano. Sayfa kararıp bekler; pano ekranın ortasında Card\'ın buzlu camıyla yükselir, boyunu biraz aşıp yerine oturur ve geldiğinden hızlı geri çekilir. Başlık, açıklama, alt satır ve Close parçalarıyla, geçerli olduklarında onu kapatan formlarla (`method="dialog"`), onu bir çerçevenin içinde tutan `inline` ile ve bir menü öğesinden ya da koddan açmak için bir controller ile gelir. Etkisiz sayfa, odak tuzağı, Escape, dışarı basma ve ARIA UI SDK\'dan gelir.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.1.2',
+    date: '2026-11-28',
+    title: t('Search: the field says when its results are closed.', 'Search: alan, sonuçları kapalıyken bunu söylüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'search',
+        text: t(
+          'The field told screen readers its results were open at all times (`aria-expanded="true"`), also when it was empty or after Escape had emptied it. It now follows the glass: `true` while the results show, `false` when the field has closed over them.',
+          'Alan, ekran okuyuculara sonuçlarının her zaman açık olduğunu söylüyordu (`aria-expanded="true"`); boşken de, Escape alanı boşalttıktan sonra da. Artık camı izliyor: sonuçlar görünürken `true`, alan üzerlerine kapanınca `false`.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.1.1',
+    date: '2026-11-28',
+    title: t('Search: an example with other things to find.', 'Search: bulunacak başka şeylerle bir örnek.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'search',
+        text: t(
+          'The example looks in other content: the people are companions of the Prophet (Bilal ibn Rabah, Muadh ibn Jabal, Musab ibn Umayr, Umar ibn al-Khattab), the apps are Quran, Prayer times and Qibla next to Calendar, Maps and Notes, and the files and actions follow them.',
+          'Örnek başka bir içerikte arıyor: kişiler sahabeler (Bilal ibn Rabah, Muadh ibn Jabal, Musab ibn Umayr, Umar ibn al-Khattab), uygulamalar Calendar, Maps ve Notes\'un yanında Quran, Prayer times ve Qibla; dosyalar ve eylemler de onlara uyuyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.1.0',
+    date: '2026-11-28',
+    title: t('Search: one field that looks in several layers.', 'Search: birkaç katmanda arayan tek alan.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'search',
+        text: t(
+          'Search (`GlassSearch`): a search field that looks in several layers at once. Left empty under focus or the pointer, it pulls its end back and lets its layers out as a string of droplets that grow, spread and let go of each other; typed in, they melt back, the best match completes the text and the field grows down into its results, with the layers that answered as chips. A layer can answer later (`search`), and its results join the list when they arrive. Behaviour is UI SDK\'s Command.',
+          'Search (`GlassSearch`): aynı anda birkaç katmanda arayan arama alanı. Odak ya da imleç altında boş kalınca ucunu geri çeker ve katmanlarını büyüyen, yayılan ve birbirinden kopan bir damla dizisi olarak salar; yazınca damlalar geri erir, en iyi eşleşme yazıyı tamamlar ve alan aşağı doğru sonuçlarına büyür, cevap veren katmanlar da çip olarak dizilir. Bir katman sonradan cevap verebilir (`search`); sonuçları geldiklerinde listeye katılır. Davranış UI SDK\'nın Command\'ından gelir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          '`GlassLayer` draws a row of droplets: with more than one `data-glass-drop` child they bud off the body\'s end as a chain, each to the place its own element has (four at most), and tells each element where its droplet is (`--glass-drop-x`, `--glass-drop-size`, `--glass-drop-out`) so its content rides with the glass. `restHeight` shades glass that grows as if it were still the height it has at rest, so its rim, bend and shadow stay the same size. `optics.outlineAlpha` (with `outlineColor` and `outlineWidth`) draws a hairline on the very edge of clear glass, outside the rim line.',
+          '`GlassLayer` bir sıra damla çizer: birden fazla `data-glass-drop` çocuğu varsa gövdenin ucundan zincir hâlinde ayrılır, her biri kendi öğesinin durduğu yere gider (en fazla dört); her öğeye damlasının nerede olduğunu da söyler (`--glass-drop-x`, `--glass-drop-size`, `--glass-drop-out`), böylece içeriği camla birlikte gider. `restHeight`, büyüyen camı durduğu hâlin yüksekliğindeymiş gibi gölgelendirir; kenarı, bükmesi ve gölgesi aynı boyda kalır. `optics.outlineAlpha` (`outlineColor` ve `outlineWidth` ile) berrak camın en dış kenarına, kenar çizgisinin dışına ince bir çizgi çizer.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.0.9',
+    date: '2026-11-28',
+    title: t('A shorter landing page: slide the glass to open the docs.', 'Daha kısa bir ana sayfa: camı kaydır, doküman açılsın.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'The landing page holds one glass now: a Slide to Confirm in the hero, the page\'s call to action, opens the docs. The components are a line of names under it, each one its page; the live tiles moved to the docs index.',
+          'Ana sayfada artık tek bir cam var: hero\'daki Slide to Confirm sayfanın çağrısı, kaydırınca doküman açılıyor. Bileşenler altında bir isim satırı, her biri kendi sayfasına gidiyor; canlı kutular doküman girişine taşındı.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.0.8',
+    date: '2026-11-28',
+    title: t('The sitemap lists the pages, and only the pages.', 'Site haritası sayfaları, yalnızca sayfaları listeliyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'The sitemap also listed the anchors and filters of the changelog and the Markdown files, which search engines read as copies of the same page. It now holds one address per page.',
+          'Site haritası sürüm notlarının çapalarını ve filtrelerini, bir de Markdown dosyalarını listeliyordu; arama motorları bunları aynı sayfanın kopyası olarak okuyordu. Artık her sayfa için tek adres var.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.0.7',
+    date: '2026-11-28',
+    title: t('Every page opens at its own address, with no redirect on the way.', 'Her sayfa kendi adresinde açılıyor, yolda yönlendirme yok.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'A page such as /docs/button used to send the browser on to /docs/button/ before it opened. It now opens where it is, so an old onemorethink.dev link arrives in one step instead of two.',
+          '/docs/button gibi bir sayfa açılmadan önce tarayıcıyı /docs/button/ adresine gönderiyordu. Artık olduğu yerde açılıyor; eski bir onemorethink.dev bağlantısı iki adım yerine tek adımda varıyor.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'An address that does not exist showed the home page. It now shows the "Page not found" page.',
+          'Var olmayan bir adres ana sayfayı gösteriyordu. Artık "Sayfa bulunamadı" sayfasını gösteriyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.0.6',
+    date: '2026-11-28',
+    title: t('Search engines find the site at its new address.', 'Arama motorları siteyi yeni adresinde buluyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Every page says which address it lives at when it is shared, and the home page tells search engines the name of the site, the code it documents and who publishes it.',
+          'Her sayfa paylaşıldığında hangi adreste durduğunu söylüyor; ana sayfa da arama motorlarına sitenin adını, anlattığı kodu ve yayıncısını bildiriyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '2.0.5',
+    date: '2026-11-27',
+    title: t('The site moved to liquidglass.onemorethink.dev.', 'Site liquidglass.onemorethink.dev adresine taşındı.'),
+    changes: [
+      {
+        kind: 'improved',
+        text: t(
+          'Docs, install commands, the registry and the llms files now use liquidglass.onemorethink.dev. The old onemorethink.dev addresses for the docs, the registry and the llms files redirect to the same page here; onemorethink.dev itself is now the OneMoreThink page.',
+          'Dokümanlar, kurulum komutları, registry ve llms dosyaları artık liquidglass.onemorethink.dev adresini kullanıyor. Dokümanların, registry\'nin ve llms dosyalarının eski onemorethink.dev adresleri buradaki aynı sayfaya yönleniyor; onemorethink.dev\'in kendisi artık OneMoreThink sayfası.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The header carries the name as text, "Liquid" light and "Glass" heavy. The drawn logo stays in the footer.',
+          'Başlıkta ad artık yazıyla duruyor: "Liquid" ince, "Glass" kalın. Çizilmiş logo altbilgide kalıyor.',
+        ),
+      },
+      {
+        kind: 'removed',
+        text: t('The brand page is gone; its address redirects to the home page.', 'Marka sayfası kaldırıldı; adresi ana sayfaya yönleniyor.'),
       },
     ],
   },

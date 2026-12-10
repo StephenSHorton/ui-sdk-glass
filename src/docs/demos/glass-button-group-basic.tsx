@@ -1,4 +1,5 @@
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -14,10 +15,13 @@ const fade = (col: number, row: number) => {
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
 // the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and are a
-// Menu: their glass grows down into the menu and the dots go, and it runs back the same way.
-// Where the row would not fit (a phone), the labels step aside and the icons carry it.
+// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
+// bodies beside them make room. Archive and Report have their word where the row fits
+// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
+// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
+// go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
 // on the page's own colour, centred on the glass: plain DOM, every cell draws its own top
 // and left line, fainter towards the edge.
@@ -34,50 +38,47 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
-          <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+          <GlassButtonGroupItem reveal="Back">
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
-            <span className="@max-[440px]:sr-only">Archive</span>
+          <GlassButtonGroupItem reveal="Archive" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={ArchiveIcon} />
           </GlassButtonGroupItem>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
-            <span className="@max-[440px]:sr-only">Report</span>
+          <GlassButtonGroupItem reveal="Report" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={Flag02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
-            <span className="@max-[440px]:sr-only">Snooze</span>
+          <GlassButtonGroupItem reveal="Snooze">
+            <HugeiconsIcon icon={Clock01Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassMenu>
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>

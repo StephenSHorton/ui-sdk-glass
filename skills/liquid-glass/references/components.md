@@ -7,7 +7,8 @@ Every component page of ui-sdk-glass, a fork of Liquid Glass UI by Bilal Gürşe
 > A button made of glass. Clear glass bends the page behind it; tinted glass takes your background colour.
 
 ```tsx
-import { Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -34,7 +35,7 @@ export default function Demo() {
           </span>
         ))}
       </div>
-      <GlassButton size="xl" tint={0} icon={<Play />} iconPosition="start">
+      <GlassButton size="xl" tint={0} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
         Play
       </GlassButton>
     </div>
@@ -55,9 +56,9 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-button.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-button.tsx`
 - `glass-layer.tsx`
 
 Then add the packages they import:
@@ -85,7 +86,8 @@ import { GlassButton } from '@/components/liquid-glass'
 ### Every prop, side by side
 
 ```tsx
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon, PlusIcon } from '@hugeicons/core-free-icons'
 import type { ReactNode } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
@@ -95,7 +97,7 @@ import { GlassButton } from '@/components/liquid-glass'
 function Row({ prop, children }: { prop: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-      <code className="w-20 shrink-0 font-mono text-xs text-neutral-500 dark:text-neutral-400">{prop}</code>
+      <code className="w-20 shrink-0 font-mono text-xs text-neutral-600 dark:text-neutral-400">{prop}</code>
       <div className="relative isolate flex flex-wrap items-center gap-2.5">{children}</div>
     </div>
   )
@@ -118,15 +120,17 @@ export default function Demo() {
         </GlassButton>
       </Row>
 
-      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it. A flat disc to see it by. */}
+      {/* Clear glass only: 0 lets what lies behind it through, 1 covers it, and the steps between
+          cover it by that much. A flat disc behind each to see it by, the page at both its ends. */}
       <Row prop="tint">
-        <span aria-hidden className="absolute top-6 left-[25px] -z-10 size-20 -translate-y-1/2 rounded-full bg-[#ff6b35]" />
-        <GlassButton size="lg" tint={0}>
-          0
-        </GlassButton>
-        <GlassButton size="lg" tint={1}>
-          1
-        </GlassButton>
+        {[0, 0.25, 0.5, 0.75, 1].map((tint) => (
+          <span key={tint} className="relative isolate">
+            <span aria-hidden className="absolute top-1/2 left-1/2 -z-10 size-16 -translate-1/2 rounded-full bg-[#ff6b35]" />
+            <GlassButton size="lg" tint={tint} className="w-20 px-0">
+              {tint}
+            </GlassButton>
+          </span>
+        ))}
       </Row>
 
       <Row prop="size">
@@ -146,14 +150,14 @@ export default function Demo() {
 
       {/* `icon` with `iconPosition`; an icon alone needs an `aria-label`. */}
       <Row prop="icon">
-        <GlassButton size="lg" icon={<ArrowLeft />} iconPosition="start">
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} iconPosition="start">
           Back
         </GlassButton>
-        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<ArrowRight />}>
+        <GlassButton size="lg" material="tinted" className="bg-violet-600 text-white" icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Next
         </GlassButton>
         <GlassButton size="lg" material="tinted" aria-label="Add" className="w-12 bg-amber-500 !px-0 text-neutral-950">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButton>
       </Row>
 
@@ -171,7 +175,7 @@ export default function Demo() {
 }
 ```
 
-One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` at 0 and 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.
+One row per prop, its values next to each other: `material` (clear glass and three colours of tinted glass), `tint` in five steps from 0 to 1 over flat colour, the four of `size`, `icon` with `iconPosition`, and `pull`. The buttons of a row sit 10 px apart: hold one and pull it towards its neighbour, and the two melt into one body.
 
 ### Tinted colours and sizes
 
@@ -221,7 +225,8 @@ Colour tinted glass with a normal class such as `bg-sky-500`; the glass paints i
 ### As a link (asChild)
 
 ```tsx
-import { ArrowUpRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -231,13 +236,11 @@ export default function Demo() {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
-        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
-        <p className="mt-2 text-base text-neutral-500 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
+        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Start building</p>
+        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">Everything you need is in the docs.</p>
       </div>
-      <GlassButton asChild material="tinted" size="lg" icon={<ArrowUpRight />} className="bg-violet-600 text-white">
-        <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
-          Star on GitHub
-        </a>
+      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} className="bg-violet-600 text-white">
+        <a href="/docs">Read the docs</a>
       </GlassButton>
     </div>
   )
@@ -249,7 +252,8 @@ With `asChild` the glass goes on your single child element instead of a `<button
 ### Over colour with a scrim
 
 ```tsx
-import { ArrowRight, Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon, PlayIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -268,10 +272,10 @@ export default function Demo() {
       <p className="text-xs font-semibold tracking-[0.18em] text-white/70">TROMSØ · WINTER SEASON</p>
       <h3 className="mt-2 max-w-sm text-4xl leading-[1.05] font-semibold tracking-tight text-white">Chase the northern lights</h3>
       <div className="mt-6 flex flex-wrap gap-3">
-        <GlassButton size="lg" tint={0.35} icon={<ArrowRight />}>
+        <GlassButton size="lg" tint={0.35} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>
           Plan the trip
         </GlassButton>
-        <GlassButton size="lg" tint={0.15} icon={<Play />} iconPosition="start">
+        <GlassButton size="lg" tint={0.15} icon={<HugeiconsIcon icon={PlayIcon} />} iconPosition="start">
           Watch the film
         </GlassButton>
       </div>
@@ -287,7 +291,8 @@ Clear glass repaints what lies behind it: background colours, gradients and imag
 ### Square corners
 
 ```tsx
-import { Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -301,7 +306,7 @@ export default function Demo() {
           <span key={i} className="h-px bg-black/10 dark:bg-white/10" />
         ))}
       </div>
-      <GlassButton size="xl" tint={0.3} className="rounded-2xl" icon={<Plus />} iconPosition="start">
+      <GlassButton size="xl" tint={0.3} className="rounded-2xl" icon={<HugeiconsIcon icon={PlusIcon} />} iconPosition="start">
         New project
       </GlassButton>
       <GlassButton size="xl" material="tinted" className="rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
@@ -317,7 +322,8 @@ The glass takes the corners of the element it sits on. Add a `rounded-*` class a
 ### Hold and drag (pull)
 
 ```tsx
-import { Mic, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mic01Icon, PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -341,13 +347,13 @@ export default function Demo() {
         ))}
       </div>
       <GlassButton size="lg" tint={0.2} aria-label="Add" className="w-12 !px-0">
-        <Plus />
+        <HugeiconsIcon icon={PlusIcon} />
       </GlassButton>
       <GlassButton size="lg" tint={0.2}>
         Hold and drag
       </GlassButton>
       <GlassButton size="lg" material="tinted" aria-label="Record" className="w-12 bg-neutral-900 !px-0 text-white dark:bg-white dark:text-neutral-900">
-        <Mic />
+        <HugeiconsIcon icon={Mic01Icon} />
       </GlassButton>
     </div>
   )
@@ -358,13 +364,16 @@ A pointer that holds the button and drags away pulls it after itself. The button
 
 Two buttons that come near each other melt into one body, as two drops of liquid do: pull the round button towards the wide one above. Within reach the sides that face each other lean out, nearer still a bridge forms, and it thins and lets go as they part. They begin to melt once the gap between them is under 6 px, and join under half of that (`COHESION` in `engine.ts`). Joined, hold one and part of its light runs on into the other. Every button of the kit does it, Action Button and Button Group included; a card, a menu or a lens never melts.
 
+> Speed: the kit has two, Default and Quick. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends the page; tinted uses the background colour. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height 32, 40, 48 or 64 px. |
-| `icon` | `ReactNode` | — | An icon element (e.g. a lucide-react icon). |
+| `icon` | `ReactNode` | — | An icon element (e.g. a Hugeicons icon). |
 | `iconPosition` | `'start' \| 'end'` | `'end'` | Which side the icon sits on. |
 | `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). |
 | `asChild` | `boolean` | `false` | Put the glass on the single child element instead of a `<button>`. |
@@ -382,16 +391,24 @@ Two buttons that come near each other melt into one body, as two drops of liquid
 > A button for one async action. Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.
 
 ```tsx
-import { RotateCcw } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { RotateCcwIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// The wave in blue: deep, vivid, light and pale, as `colors` reads them.
+const BLUE = ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']
+
 // Press it: the arrow droplet melts into the button and stays merged.
 // "Start over" changes `resetKey`: the droplet splits off again and the label morphs back.
 // Each new label comes in letter by letter.
+// `sweep` is for the one action that changes the whole screen: the page leans in towards the
+// button while the deploy runs, and on the success the wave opens as a ring from the button
+// (`from: 'center'`) with the kit's own settings, only its colours turned blue (`colors`).
+// Give it `change` too to turn the page behind the wave; leave `sweep` out for an ordinary action.
 export default function Demo() {
   const [run, setRun] = useState(0)
   return (
@@ -400,19 +417,20 @@ export default function Demo() {
         resetKey={run}
         size="lg"
         material="tinted"
-        className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+        className="bg-[#0a6cff] text-white"
         pendingLabel="Deploying"
         successLabel="Deployed"
         onAction={() => wait(1400)}
+        sweep={{ from: 'center', colors: BLUE }}
       >
         Deploy to production
       </GlassActionButton>
       <button
         type="button"
         onClick={() => setRun((n) => n + 1)}
-        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+        className="flex cursor-pointer items-center gap-1.5 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
-        <RotateCcw className="size-3.5" />
+        <HugeiconsIcon icon={RotateCcwIcon} className="size-3.5" />
         Start over
       </button>
     </div>
@@ -433,10 +451,14 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-action-button.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-action-button.tsx`
+- `glass-gather.ts`
 - `glass-layer.tsx`
+- `glass-sweep.ts`
+- `glass-wave-model.ts`
+- `glass-wave-renderer.ts`
 
 ## Usage
 
@@ -459,8 +481,8 @@ import { GlassActionButton } from '@/components/liquid-glass'
 - **Idle.** The arrow floats apart from the body as a separate glass droplet.
 - **Press.** The droplet stretches back on a gooey bridge and melts into the body.
 - **Pending.** One body; the label morphs to `pendingLabel` and a spinner turns where the arrow was, until the promise from `onAction` settles.
-- **Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.
-- **Error.** If `onAction` throws, the droplet splits off again and `onActionError` gets the error.
+- **Success.** Still one body: `successLabel` and a check that draws itself in. As it lands the glass swells, as if hovered and pressed at the same time, lights up from its middle as a press lights it, and stretches the label and the check with it; it lets go a moment after the label is in. It stays merged, unless you set `resetAfter`.
+- **Error.** If `onAction` throws, the droplet splits off again, `errorLabel` takes the label's place until the next press and `onActionError` gets the error.
 - **Start over.** Change `resetKey` and the droplet splits off again from any state. Don't remount the button with `key`: that snaps it back.
 
 ## Examples
@@ -468,14 +490,16 @@ import { GlassActionButton } from '@/components/liquid-glass'
 ### Reset after success, and a failing action
 
 ```tsx
-import { Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PlusIcon } from '@hugeicons/core-free-icons'
 
 import { GlassActionButton } from '@/components/liquid-glass'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Left: `resetAfter` splits the droplet off again after a success.
-// Right: a rejected action splits it off at once, and `onActionError` gets the error.
+// Right: a rejected action splits it off at once, `errorLabel` says so until the next press,
+// and `onActionError` gets the error.
 export default function Demo() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
@@ -483,7 +507,7 @@ export default function Demo() {
         size="lg"
         material="tinted"
         className="bg-blue-600 text-white"
-        icon={<Plus />}
+        icon={<HugeiconsIcon icon={PlusIcon} />}
         pendingLabel="Adding"
         successLabel="Added"
         resetAfter={2400}
@@ -496,6 +520,7 @@ export default function Demo() {
         material="tinted"
         className="bg-rose-600 text-white"
         pendingLabel="Sending"
+        errorLabel="Not sent, retry"
         onAction={() => wait(900).then(() => Promise.reject(new Error('Offline')))}
         onActionError={(error) => console.warn(error)}
       >
@@ -508,6 +533,27 @@ export default function Demo() {
 
 With `resetAfter={2400}` the droplet splits off again 2.4 seconds after a success, ready for the next press. Any icon element can be the droplet with `icon`; the spinner and the check are built in.
 
+## An action that turns the page
+
+Some actions change everything on the screen: Publish, Pay, Sign in. Give that one button `sweep`. The page leans in towards where the wave will come from (the top of the screen, unless `from` says otherwise) for as long as the action runs, the button showing its `pendingLabel` and its spinner meanwhile; when the action succeeds the page is struck further in, a wave of colour crosses the screen, and behind it the success has landed and the page is the next one. The button at the top of this page has it, as a ring opening from under the button (`from: 'center'`) in four blues of its own (`colors`): press Deploy.
+
+```tsx
+<GlassActionButton
+  pendingLabel="Publishing"
+  successLabel="Published"
+  onAction={publish}                                   // what the page waits on
+  sweep={{
+    change: () => router.push('/published'),           // what turns the page
+    from: 'top',                                       // or bottom, left, right, center
+    colors: ['#cb30e0', '#ff2d55', '#ff8d28', '#ffcc00'],
+  }}
+>
+  Publish
+</GlassActionButton>
+```
+
+This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onAction` is the work the page waits on, and `sweep.change` is what turns the page, a navigation or a state update (flushed for you). `from` and `colors` are Sweep's own, and default to `SWEEP`'s; `sweep` alone, with no `change`, sends the band across the page as it is. The page is given a second and a half to lean in however soon the action is done, so keep `sweep` for an action worth that wait. An action that fails lets the page go without turning it. Where no sweep can play (reduced motion, no WebGL, no view transitions) the button behaves as it does without `sweep`, and `change` is still called. It is the same motion as glimm's Publish demo (glimm.dev, MIT), from which Sweep is ported.
+
 ## API reference
 
 | Prop | Type | Default | Description |
@@ -517,9 +563,11 @@ With `resetAfter={2400}` the droplet splits off again 2.4 seconds after a succes
 | `onActionError` | `(error) => void` | — | Called when `onAction` throws; the button returns to idle. |
 | `pendingLabel` | `ReactNode` | `children` | Label while `onAction` runs. |
 | `successLabel` | `ReactNode` | `children` | Label after it succeeds. |
+| `errorLabel` | `ReactNode` | `children` | Replaces the idle label after a failure, until the next press. Say what went wrong and that a press tries again. |
 | `resetAfter` | `number` | `0` | Milliseconds before splitting off again after a success. `0` stays merged. |
 | `resetKey` | `unknown` | — | Change it to return to idle: the droplet splits off again. A running action's result is dropped. |
 | `icon` | `ReactNode` | `arrow` | The droplet's idle icon. |
+| `sweep` | `boolean \| { change?: () => unknown; from?: SweepFrom; colors?: string[] \| null; tune?: Partial<typeof SWEEP> }` | `false` | Turns the page on a success: the page leans in towards where the wave will come from while the action runs, then a wave of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | As on GlassButton. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height 32, 40 or 48 px. |
 | `…rest` | `button attributes` | — | Passed to the `<button>` (not `onClick`: use `onAction`). |
@@ -529,7 +577,7 @@ With `resetAfter={2400}` the droplet splits off again 2.4 seconds after a succes
 - A real `<button>`; Enter and Space run the action.
 - Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.
 - A `role="status"` region announces the pending and success labels.
-- With reduced motion the droplet and labels switch without animation.
+- With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.
 
 # GlassTabs
 
@@ -537,28 +585,37 @@ With `resetAfter={2400}` the droplet splits off again 2.4 seconds after a succes
 
 ```tsx
 import NumberFlow from '@number-flow/react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
 
 const distance = { day: 8.4, week: 52.1, month: 214, year: 2480 }
 
+// On a phone under 360px the four large segments are wider than the screen: the small ones fit.
+const NARROW = '(max-width: 359px)'
+const watchNarrow = (change: () => void) => {
+  const query = matchMedia(NARROW)
+  query.addEventListener('change', change)
+  return () => query.removeEventListener('change', change)
+}
+
 // Click or drag: the selection slides as a lens that bends the labels it passes.
 // The figure rolls to its new value with NumberFlow (`@number-flow/react`).
 export default function Demo() {
   const [range, setRange] = useState<keyof typeof distance>('week')
+  const narrow = useSyncExternalStore(watchNarrow, () => matchMedia(NARROW).matches, () => false)
   return (
     <div className="flex flex-col items-center gap-8">
       <div className="text-center">
         <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
           <NumberFlow value={distance[range]} locales="en-US" />
-          <span className="ml-1.5 text-2xl font-medium text-neutral-400 dark:text-neutral-500">km</span>
+          <span className="ml-1.5 text-2xl font-medium text-neutral-500">km</span>
         </p>
-        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Distance this {range}</p>
+        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Distance this {range}</p>
       </div>
       <GlassTabs
         aria-label="Range"
-        size="lg"
+        size={narrow ? 'sm' : 'lg'}
         value={range}
         onValueChange={setRange}
         options={[
@@ -585,11 +642,11 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-tabs.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-layer.tsx`
 - `glass-lens.tsx`
-- `glass-tabs.tsx`
 
 Then add the packages they import:
 
@@ -622,7 +679,8 @@ const [view, setView] = useState('week')
 ### With icons
 
 ```tsx
-import { LayoutGrid, List, Rows3 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LayoutGridIcon, ListIcon, Rows3Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass'
@@ -651,9 +709,9 @@ export default function Demo() {
         value={layout}
         onValueChange={setLayout}
         options={[
-          { value: 'list', label: 'List', icon: <List /> },
-          { value: 'grid', label: 'Grid', icon: <LayoutGrid /> },
-          { value: 'rows', label: 'Rows', icon: <Rows3 /> },
+          { value: 'list', label: 'List', icon: <HugeiconsIcon icon={ListIcon} /> },
+          { value: 'grid', label: 'Grid', icon: <HugeiconsIcon icon={LayoutGridIcon} /> },
+          { value: 'rows', label: 'Rows', icon: <HugeiconsIcon icon={Rows3Icon} /> },
         ]}
       />
     </div>
@@ -661,7 +719,62 @@ export default function Demo() {
 }
 ```
 
-When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold to open the lens in place; drag and release to choose.
+### Vertical
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CropIcon, Cursor01Icon, Layers01Icon, TextIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassTabs } from '@/components/liquid-glass'
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+const tools = {
+  select: { title: <Say en="Select" tr="Seç" />, hint: <Say en="Move, align and resize layers" tr="Katmanları taşı, hizala, boyutlandır" /> },
+  crop: { title: <Say en="Crop" tr="Kırp" />, hint: <Say en="Trim frame to 16:9 or 4:5" tr="Kareyi 16:9 ya da 4:5 olarak kırp" /> },
+  text: { title: <Say en="Type" tr="Yazı" />, hint: <Say en="Add heading or caption text" tr="Başlık ya da alt yazı ekle" /> },
+  layers: { title: <Say en="Layers" tr="Katmanlar" />, hint: <Say en="Group, mask and reorder" tr="Grupla, maskele, yeniden sırala" /> },
+}
+
+// `orientation="vertical"` stacks the options and drags the lens up and down. The labels and the
+// card beside them speak the page's language.
+export default function Demo() {
+  const [tool, setTool] = useState<keyof typeof tools>('select')
+  const { title, hint } = tools[tool]
+  return (
+    <div className="flex items-center gap-8">
+      <GlassTabs
+        aria-label="Tools"
+        orientation="vertical"
+        size="lg"
+        value={tool}
+        onValueChange={setTool}
+        options={[
+          { value: 'select', label: tools.select.title, icon: <HugeiconsIcon icon={Cursor01Icon} /> },
+          { value: 'crop', label: tools.crop.title, icon: <HugeiconsIcon icon={CropIcon} /> },
+          { value: 'text', label: tools.text.title, icon: <HugeiconsIcon icon={TextIcon} /> },
+          { value: 'layers', label: tools.layers.title, icon: <HugeiconsIcon icon={Layers01Icon} /> },
+        ]}
+      />
+      <div className="w-44 rounded-2xl bg-black/[0.04] p-4 dark:bg-white/[0.06]">
+        <p className="text-sm font-semibold text-neutral-900 dark:text-white">{title}</p>
+        <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{hint}</p>
+      </div>
+    </div>
+  )
+}
+```
+
+`orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.
+
+When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
 
 ## Your own markup
 
@@ -671,56 +784,7 @@ Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with 
 - Options carry `role="radio"` or `role="tab"` (Radix Tabs works as is)
 - The selected option contains the resting highlight, marked `data-glass-highlight`. Its background colour is the lens colour and its corners are the lens corners: `rounded-full` travels as a pill, `rounded-lg` as a rounded rectangle.
 - Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
-
-### A billing switch with GlassLens
-
-```tsx
-import NumberFlow from '@number-flow/react'
-import { useState } from 'react'
-
-import { GlassLens } from '@/components/liquid-glass'
-
-const plans = {
-  Monthly: { price: 12, note: 'per month, cancel any time' },
-  Yearly: { price: 96, note: 'per year, four months free' },
-}
-type Plan = keyof typeof plans
-const usd = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } as const
-
-// Your own segmented control: role="radio" options and a `data-glass-highlight` pill.
-// The price rolls to its new value with NumberFlow (`@number-flow/react`).
-export default function Demo() {
-  const [plan, setPlan] = useState<Plan>('Yearly')
-  return (
-    <div className="flex flex-col items-center gap-8">
-      <div className="text-center">
-        <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
-          <NumberFlow value={plans[plan].price} locales="en-US" format={usd} />
-        </p>
-        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{plans[plan].note}</p>
-      </div>
-      <div role="radiogroup" aria-label="Billing" className="relative isolate inline-flex gap-1 rounded-2xl bg-neutral-900 p-1.5">
-        <GlassLens value={plan} />
-        {(Object.keys(plans) as Plan[]).map((p) => (
-          <button
-            key={p}
-            type="button"
-            role="radio"
-            aria-checked={p === plan}
-            onClick={() => setPlan(p)}
-            className={`relative h-11 cursor-pointer rounded-xl px-7 text-[15px] font-semibold ${
-              p === plan ? 'text-neutral-900 [[data-glass-traveling]_&]:text-white/60' : 'text-white/60'
-            }`}
-          >
-            {p === plan && <span data-glass-highlight className="absolute inset-0 rounded-xl bg-white [[data-glass-moving]_&]:opacity-0" />}
-            <span className="relative z-20">{p}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-```
+- Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
 
 ## API reference
 
@@ -732,8 +796,10 @@ export default function Demo() {
 | `aria-label` | `string` | — | Required: names the group for screen readers. |
 | `name` | `string` | — | Submits the selected value under this name with the form around it. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Segment height 28, 32 or 40 px. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
 | `highlightClassName` | `string` | `'bg-white dark:bg-neutral-700'` | Classes of the resting pill; its background is the lens colour. |
 | `GlassLens value` | `string \| number \| null` | — | Your own markup: the selected value; any change moves the lens. |
+| `GlassLens orientation` | `'horizontal' \| 'vertical'` | — | Drag axis. Omit to follow `aria-orientation` or the options' layout. |
 | `GlassLens disabled` | `boolean` | `false` | No lens; the highlight simply jumps. |
 
 ## Accessibility
@@ -780,9 +846,9 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-badge.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-badge.tsx`
 - `glass-layer.tsx`
 
 ## Usage
@@ -859,7 +925,7 @@ export default function Demo() {
           <GlassBadge className={swatch.badge} dotColor={swatch.dot}>
             {swatch.label}
           </GlassBadge>
-          <code className="text-xs text-neutral-500 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
+          <code className="text-xs text-neutral-600 dark:text-neutral-400">{swatch.badge.split(' ')[0]}</code>
         </div>
       ))}
     </div>
@@ -888,7 +954,7 @@ export default function Demo() {
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4 px-1">
         <p className="text-[17px] font-semibold tracking-tight text-neutral-900 dark:text-white">Night Drive LP</p>
-        <p className="text-[15px] text-neutral-500 tabular-nums dark:text-neutral-400">
+        <p className="text-[15px] text-neutral-600 tabular-nums dark:text-neutral-400">
           <s>$26</s> <span className="font-semibold text-neutral-900 dark:text-white">$18</span>
         </p>
       </div>
@@ -905,15 +971,16 @@ A rose badge hangs off the corner of the cover. Half of it is over the yellow an
 ### On a dock item
 
 ```tsx
-import { House, Library, Search, ShoppingBag } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Home01Icon, LibraryIcon, Search01Icon, ShoppingBag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassBadge } from '@/components/liquid-glass'
 
 const items = [
-  { label: 'Home', icon: House, active: true },
-  { label: 'Search', icon: Search },
-  { label: 'Library', icon: Library },
-  { label: 'Store', icon: ShoppingBag, badge: 'New' },
+  { label: 'Home', icon: Home01Icon, active: true },
+  { label: 'Search', icon: Search01Icon },
+  { label: 'Library', icon: LibraryIcon },
+  { label: 'Store', icon: ShoppingBag01Icon, badge: 'New' },
 ]
 
 // An orange badge on one item of a dock. The button is `relative`: the badge hangs off
@@ -930,7 +997,7 @@ export default function Demo() {
             item.active ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-500 dark:text-neutral-400'
           }`}
         >
-          <item.icon className="size-6" />
+          <HugeiconsIcon icon={item.icon} className="size-6" />
           {item.badge && (
             <GlassBadge className="absolute -top-3 left-8 bg-orange-500" dotColor="#fff7ed">
               {item.badge}
@@ -1033,7 +1100,8 @@ Without a position class the badge sits in the line like any inline element. Giv
 > A slide-to-confirm track. Drag its glass thumb to the end to run one deliberate action; let go early and it springs back.
 
 ```tsx
-import { AlarmClock } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState } from 'react'
 
 import { GlassSlideToConfirm } from '@/components/liquid-glass'
@@ -1058,8 +1126,8 @@ export default function Demo() {
     <div className="@container w-full max-w-2xl">
       <div className="flex flex-col items-center gap-8 @lg:flex-row @lg:justify-between">
         <div className="flex flex-col items-center @lg:items-start">
-          <p className="flex items-center gap-2 text-lg text-neutral-500 dark:text-neutral-400">
-            <AlarmClock className="size-5" />
+          <p className="flex items-center gap-2 text-lg text-neutral-600 dark:text-neutral-400">
+            <HugeiconsIcon icon={AlarmClockIcon} className="size-5" />
             <span>
               <span className="font-light">Time to</span> <span className="font-display">wake up</span>
             </span>
@@ -1105,10 +1173,10 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-slide-to-confirm.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-layer.tsx`
-- `glass-slide-to-confirm.tsx`
 
 ## Usage
 
@@ -1127,9 +1195,10 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 
 ## The flow
 
-- **Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track.
-- **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed past the end the track stretches like a rubber band; pushed against the start the wall gives a little. The thumb stays round at both.
+- **Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).
+- **Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill's text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.
 - **Let go early.** Below `threshold` the thumb springs back; the fill's tail follows and is absorbed after it.
+- **The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.
 - **Pending.** Past the threshold the thumb lands at the end, the track draws in to a ring around it and `pendingLabel` appears beside it while a spinner takes the chevron's place, until the promise from `onConfirm` settles.
 - **Success.** The white glass takes the fill's colour and the chevron's stroke bends into a check, beside `successLabel`; the thumb swells and settles as the check appears. It stays confirmed, unless you set `resetAfter`: then the track opens first, `successLabel` leaving with its edge, and the thumb flies home after it, squashing a little as it lands against the start.
 - **Error.** If `onConfirm` throws, the track opens again, the thumb returns and `errorLabel` replaces the instruction until the next slide.
@@ -1167,9 +1236,10 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 | `pendingLabel` | `string` | — | Written beside the spinner while `onConfirm` runs. |
 | `successLabel` | `string` | — | Written beside the check after it succeeds. |
 | `errorLabel` | `string` | — | Replaces the instruction after a failure, until the next slide. |
-| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms. |
+| `threshold` | `number` | `0.9` | Share of the track the thumb must pass before letting go confirms. The end itself confirms without letting go. |
 | `resetAfter` | `number` | `0` | Milliseconds after a success before the track opens again. `0` stays confirmed. |
 | `hint` | `boolean` | `true` | Nudges the thumb every few seconds until it has been touched. Off with reduced motion. |
+| `shimmer` | `boolean` | `true` | The label is dim and a band of light crosses it, at rest and while the thumb is dragged. `false` leaves the label plain. Off with reduced motion. |
 | `icon` | `ReactNode` | `chevron` | The thumb's idle icon. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Track height 40, 48, 56 or 96 px. |
 | `fillClassName` | `string` | `'bg-[#3291FF] text-white'` | Classes of the fill: its colour and the colour of the text on it. |
@@ -1191,7 +1261,8 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 > A card made of frosted glass. Your content sits on it; its face blurs and tints whatever lies behind so the text stays readable, and its rim pulls it towards the centre.
 
 ```tsx
-import { Cloud, Navigation } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import { GlassCard } from '@/components/liquid-glass'
@@ -1244,8 +1315,8 @@ function useToday() {
 export default function Demo() {
   const today = useToday()
   const events = [
-    { title: 'Visit my GitHub', note: 'github.com/bilalgursen', href: 'https://github.com/bilalgursen', colour: '#0a84ff' },
-    { title: 'Star liquid-glass', note: 'Leave a star on the repo', href: 'https://github.com/bilalgursen/liquid-glass', colour: '#ff6b3d' },
+    { title: 'Design review', note: '10:00 · Studio', colour: '#0a84ff' },
+    { title: 'Team standup', note: '14:30 · Room 4', colour: '#ff6b3d' },
   ]
   return (
     // Where the two cards do not fit side by side (a phone), only the first one shows, centred on the two rows.
@@ -1260,12 +1331,12 @@ export default function Demo() {
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             Istanbul
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
           <p className="opacity-60">H:19° L:15°</p>
         </div>
@@ -1278,14 +1349,12 @@ export default function Demo() {
         </div>
         <ul className="flex flex-col gap-2">
           {events.map((e) => (
-            <li key={e.title}>
-              <a href={e.href} target="_blank" rel="noreferrer" className="flex items-stretch gap-2.5 rounded-sm">
-                <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
-                <span>
-                  <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
-                  <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
-                </span>
-              </a>
+            <li key={e.title} className="flex items-stretch gap-2.5">
+              <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
+              <span>
+                <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
+                <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -1308,9 +1377,9 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-card.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-card.tsx`
 - `glass-layer.tsx`
 
 ## Usage
@@ -1335,7 +1404,8 @@ import { GlassCard } from '@/components/liquid-glass'
 ### Widgets over a wallpaper
 
 ```tsx
-import { Flame, Headphones, Smartphone, Watch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FlameIcon, HeadphonesIcon, SmartWatch01Icon, SmartphoneIcon } from '@hugeicons/core-free-icons'
 
 import { GlassCard } from '@/components/liquid-glass'
 
@@ -1364,9 +1434,9 @@ function Ring({ value, colour }: { value: number; colour: string }) {
 
 const move = { done: 420, goal: 600 }
 const devices = [
-  { name: 'Phone', level: 82, icon: Smartphone },
-  { name: 'Earbuds', level: 64, icon: Headphones },
-  { name: 'Watch', level: 18, icon: Watch },
+  { name: 'Phone', level: 82, icon: SmartphoneIcon },
+  { name: 'Earbuds', level: 64, icon: HeadphonesIcon },
+  { name: 'Watch', level: 18, icon: SmartWatch01Icon },
 ]
 const track = { title: 'Slow Liquid', artist: 'Glasswork', played: 0.38, elapsed: '1:12', left: '-2:04' }
 
@@ -1384,7 +1454,7 @@ export default function Demo() {
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
           <span className="relative w-12 sm:w-[72px]">
             <Ring value={move.done / move.goal} colour="#ff375f" />
-            <Flame className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
+            <HugeiconsIcon icon={FlameIcon} className="absolute inset-0 m-auto size-4 fill-current text-[#ff375f] sm:size-5" />
           </span>
           <div>
             <p className="text-[20px] leading-none font-semibold tracking-[-0.03em] tabular-nums sm:text-[26px]">
@@ -1397,10 +1467,10 @@ export default function Demo() {
 
         {/* Batteries: a level for each device. */}
         <GlassCard className="flex aspect-square flex-col justify-between p-3 sm:p-4">
-          {devices.map(({ name, level, icon: Icon }) => (
+          {devices.map(({ name, level, icon }) => (
             <div key={name}>
               <p className="flex items-center gap-1 text-[11px] leading-none font-semibold sm:gap-1.5 sm:text-[12px]">
-                <Icon className="size-3.5 shrink-0" />
+                <HugeiconsIcon icon={icon} className="size-3.5 shrink-0" />
                 <span className="flex-1">{name}</span>
                 <span className="tabular-nums opacity-60">{level}%</span>
               </p>
@@ -1439,7 +1509,7 @@ export default function Demo() {
 
 Over a still backdrop, like the wallpaper here, the card needs no `live`. Like every glass in the kit it repaints only when something changes, and draws nothing at rest. Turn `live` on only when content moves behind the card, as with the rows of colour above: the card then draws every frame while it is on screen.
 
-The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading over half the card, so type and colour stretch along the edge. The face then frosts the bent picture with a 5 px blur (`blur`) and covers it with a tint (`tint`): 70% white on a light page, 70% black on a dark one. A 1.3 px white line runs inside the rim; there is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
+The rim pulls what is behind towards the card's centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 85% white on a light page, 62% of a dark grey on a dark one. Light glass draws no line at its edge; dark glass carries a white hairline along its rim. There is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card's corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.
 
 ## API reference
 
@@ -1447,8 +1517,8 @@ The rim pulls what is behind towards the card's centre, by 6.5% of the viewport,
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | The card's content. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear bends what is behind; tinted uses the background colour. |
-| `tint` | `number` | `0.7` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page, black on a dark one. |
-| `blur` | `number` | `5` | Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
+| `tint` | `number` | `0.85 / 0.62` | Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both. |
+| `blur` | `number` | `3` | Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp. |
 | `live` | `boolean` | `false` | Repaint the backdrop every frame, for content that moves behind the card. |
 | `className` | `string` | — | Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`). |
 | `…rest` | `div attributes` | — | Passed to the `<div>` (`role`, `aria-label`, `onClick`…). |
@@ -1566,11 +1636,11 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-table.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-card.tsx`
 - `glass-layer.tsx`
-- `glass-table.tsx`
 
 ## Usage
 
@@ -1615,7 +1685,8 @@ The table sorts nothing by itself: a head with a `sortKey` is a button, and pres
 ### A month of transactions
 
 ```tsx
-import { Check, Paperclip } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Attachment01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import {
@@ -1735,11 +1806,11 @@ export default function Demo() {
               <GlassTableCell>
                 {r.receipt ? (
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium opacity-60">
-                    <Check className="size-3.5" aria-hidden />
+                    <HugeiconsIcon icon={Tick02Icon} className="size-3.5" aria-hidden />
                     Attached
                   </span>
                 ) : (
-                  <GlassButton size="sm" icon={<Paperclip />} aria-label={`Attach a receipt to ${r.payee}, ${day(r.date)}`} onClick={() => update(r.id, { receipt: true })}>
+                  <GlassButton size="sm" icon={<HugeiconsIcon icon={Attachment01Icon} />} aria-label={`Attach a receipt to ${r.payee}, ${day(r.date)}`} onClick={() => update(r.id, { receipt: true })}>
                     Attach
                   </GlassButton>
                 )}
@@ -1825,14 +1896,14 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
-- `controls/Icon.tsx`
 - `controls/RangeSlider.tsx`
-- `controls/glass/draw.ts`
-- `controls/glass/physics.ts`
-- `controls/glass/runtime.ts`
-- `controls/glass/tokens.ts`
-- `controls/glass/useGlassCanvas.ts`
-- `controls/shared.ts`
+- `controls\Icon.tsx`
+- `controls\glass\draw.ts`
+- `controls\glass\physics.ts`
+- `controls\glass\runtime.ts`
+- `controls\glass\tokens.ts`
+- `controls\glass\useGlassCanvas.ts`
+- `controls\shared.ts`
 - `dom-snapshot.ts`
 - `engine.ts`
 
@@ -1840,10 +1911,9 @@ Then add the packages they import:
 
 ```bash
 npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-npm install three
 ```
 
-> Slider, Switch and Checkbox are drawn by their own renderer, which needs `three`, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds all three; UI SDK is in beta, so it is added at the exact version this was built on.
+> Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.
 
 ## Usage
 
@@ -1894,6 +1964,7 @@ export default function Demo() {
 | `color` | `string` | `'#3291FF'` | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable. |
 | `theme` | `'light' \| 'dark'` | — | Overrides the page theme for this slider. |
 | `restFrost` | `number` | `1` | The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass. |
+| `lensScale` | `number` | `1` | Size of the lens while held: 1 is the full lens, down to 0.57, where it is no taller than the thumb at rest. Its optics shrink with it. |
 | `refraction` | `number` | `37` | How far the lens bends what lies beneath. |
 | `dispersion / rimIntensity / magnification` | `number` | `0.12 / 0.55 / 0` | Colour fringing, rim light and zoom of the lens. |
 | `motionStretch / motionSmoothing` | `number` | `3 / 30` | Squash and stretch with speed; how tightly the glass follows. |
@@ -1932,12 +2003,12 @@ export default function Demo() {
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
 - `controls/Switch.tsx`
-- `controls/glass/draw.ts`
-- `controls/glass/physics.ts`
-- `controls/glass/runtime.ts`
-- `controls/glass/tokens.ts`
-- `controls/glass/useGlassCanvas.ts`
-- `controls/shared.ts`
+- `controls\glass\draw.ts`
+- `controls\glass\physics.ts`
+- `controls\glass\runtime.ts`
+- `controls\glass\tokens.ts`
+- `controls\glass\useGlassCanvas.ts`
+- `controls\shared.ts`
 - `dom-snapshot.ts`
 - `engine.ts`
 
@@ -1945,7 +2016,6 @@ Then add the packages they import:
 
 ```bash
 npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-npm install three
 ```
 
 ## Usage
@@ -1958,7 +2028,7 @@ const [on, setOn] = useState(false)
 <Switch label="Notifications" description="Banners and sounds" checked={on} onChange={setOn} />
 ```
 
-Tap to flip, or hold the knob and drag it across. Needs `three` and UI SDK, like Slider.
+Tap to flip, or hold the knob and drag it across. Needs UI SDK, like Slider.
 
 ## Examples
 
@@ -2038,12 +2108,12 @@ export default function Demo() {
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
 - `controls/Checkbox.tsx`
-- `controls/glass/draw.ts`
-- `controls/glass/physics.ts`
-- `controls/glass/runtime.ts`
-- `controls/glass/tokens.ts`
-- `controls/glass/useGlassCanvas.ts`
-- `controls/shared.ts`
+- `controls\glass\draw.ts`
+- `controls\glass\physics.ts`
+- `controls\glass\runtime.ts`
+- `controls\glass\tokens.ts`
+- `controls\glass\useGlassCanvas.ts`
+- `controls\shared.ts`
 - `dom-snapshot.ts`
 - `engine.ts`
 
@@ -2051,7 +2121,6 @@ Then add the packages they import:
 
 ```bash
 npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-npm install three
 ```
 
 ## Usage
@@ -2064,7 +2133,7 @@ const [remember, setRemember] = useState(true)
 <Checkbox label="Remember this device" checked={remember} onChange={setRemember} />
 ```
 
-The glass cap is there at rest, not only while pressed. Needs `three` and UI SDK, like Slider.
+The glass cap is there at rest, not only while pressed. Needs UI SDK, like Slider.
 
 ## Examples
 
@@ -2171,11 +2240,11 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-select.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-layer.tsx`
 - `glass-popup.tsx`
-- `glass-select.tsx`
 
 Then add the packages they import:
 
@@ -2234,10 +2303,13 @@ const popup = useGlassPopup()
 - Items are `role="option"`, `role="menuitem"` or `data-glass-item`; `--glass-i` is each one's place in the queue.
 - The surface takes its corners from the content's own `rounded-*` class; leave about 12 px between it and the control for the neck.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `label` | `ReactNode` | — | The field's label, tied to the button. |
 | `options` | `{ value: string; label: ReactNode; disabled?: boolean }[]` | — | The choices, in order. |
 | `value` | `string \| null` | — | The selected value (controlled). `null` = nothing selected. |
@@ -2256,157 +2328,13 @@ const popup = useGlassPopup()
 - With reduced motion the list opens and closes at once, with no stretch or jolt.
 - Without WebGL2 it is a plain frosted list.
 
-# GlassInput
-
-> A text field made of glass, with a label above it. The page bends at its rim while what you type stays sharp on top; as a search field it brings a magnifier and a clear button.
-
-```tsx
-import { GlassInput } from '@/components/liquid-glass/glass-input'
-
-// A month of spending as flat bars, rising, and a search field laid across them: the bars bend at
-// the field's rim and the words stay sharp on the glass. The field sits 14px below the middle
-// (under its label), where the bars are centred. The first three are shorter than the field, so the label stays clear of them.
-const bars = [
-  { height: 40, colour: '#0a84ff' },
-  { height: 32, colour: '#ff6b3d' },
-  { height: 40, colour: '#30d158' },
-  { height: 118, colour: '#bf5af2' },
-  { height: 150, colour: '#ffd60a' },
-  { height: 196, colour: '#ff375f' },
-  { height: 164, colour: '#64d2ff' },
-  { height: 220, colour: '#ff9f0a' },
-  { height: 180, colour: '#5e5ce6' },
-]
-
-export default function Demo() {
-  return (
-    <div className="relative isolate flex h-80 w-full max-w-xl items-center justify-center">
-      <div aria-hidden className="absolute top-[calc(50%+14px)] left-1/2 -z-10 flex h-56 -translate-x-1/2 -translate-y-1/2 items-center gap-2.5">
-        {bars.map((bar, i) => (
-          <span key={i} className="w-7 shrink-0 rounded-full" style={{ height: bar.height, background: bar.colour }} />
-        ))}
-      </div>
-      <GlassInput label="Merchant" type="search" placeholder="Search merchants" className="w-72" />
-    </div>
-  )
-}
-```
-
-**Use it for**
-
-- A search box over a list or a table: `type="search"` adds a magnifier and a clear button.
-- A line of text in a form (a name, an email, a URL), with a label and a description: the value is submitted under `name`.
-- A filter row beside a Select: the two are the same height and the same glass.
-
-**Not for**
-
-- Picking from a known list of values: use Select.
-- Several paragraphs of text: a single line is all it holds.
-- A long form of fields on one page: glass is for the one field people come for, plain fields read faster in bulk.
-
-Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
-
-- `dom-snapshot.ts`
-- `engine.ts`
-- `glass-input.tsx`
-- `glass-layer.tsx`
-
-Then add the packages they import:
-
-```bash
-npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-```
-
-> The behaviour (the label, description and form wiring, the clear button) comes from UI SDK, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
-
-## Usage
-
-```tsx
-import { GlassInput } from '@/components/liquid-glass/glass-input'
-
-const [query, setQuery] = useState('')
-
-<GlassInput label="Merchant" type="search" placeholder="Search merchants" value={query} onValueChange={setQuery} />
-
-<GlassInput label="Email" type="email" name="email" required description="We send the receipt here." />
-```
-
-The field wears Button's clear glass, the same as Select's button, but it holds still under the pointer: it is a surface you write on, not a button. The text, the caret, the placeholder and the selection are the page's own, drawn over the glass, so they stay sharp, and they follow the glass's tone: dark on light glass, white on dark. The glass is clear, so it needs something behind it to bend.
-
-### A filter row beside a Select
-
-```tsx
-import { useState } from 'react'
-
-import { GlassInput } from '@/components/liquid-glass/glass-input'
-import { GlassSelect } from '@/components/liquid-glass/glass-select'
-
-const categories = [
-  { value: 'all', label: 'All categories' },
-  { value: 'travel', label: 'Travel' },
-  { value: 'meals', label: 'Meals' },
-  { value: 'software', label: 'Software' },
-]
-
-const tiles = ['#ff6b3d', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#0a84ff', '#ffd60a']
-
-// A filter row: the search field and a Select are the same height and the same glass, so they
-// line up. Behind them, one band of flat colour tiles, a little taller than the fields and centred
-// on them, so the labels above stay on the page's own colour.
-export default function Demo() {
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<string | null>('all')
-  return (
-    <div className="flex min-h-80 w-full max-w-2xl flex-col items-center justify-center gap-8 py-10">
-      <div className="relative isolate flex flex-wrap items-end justify-center gap-3">
-        <div aria-hidden className="absolute -inset-x-16 -bottom-1 -z-10 flex h-14 justify-center gap-2 overflow-hidden">
-          {tiles.map((colour, i) => (
-            <span key={i} className="size-14 shrink-0 rounded-2xl" style={{ background: colour }} />
-          ))}
-        </div>
-        <GlassInput label="Merchant" type="search" placeholder="Search merchants" value={query} onValueChange={setQuery} />
-        <GlassSelect label="Category" options={categories} value={category} onValueChange={setCategory} className="w-48" />
-      </div>
-      <p className="text-[13px] font-medium text-neutral-600 tabular-nums dark:text-neutral-400">
-        {query ? `Looking for “${query}”` : 'Every merchant'} · {categories.find((c) => c.value === category)?.label ?? 'All categories'}
-      </p>
-    </div>
-  )
-}
-```
-
-## API reference
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `ReactNode` | — | The label above the field, tied to it. Leave it out only with an `aria-label`. |
-| `description` | `ReactNode` | — | A line under the field, read out as its description. |
-| `type` | `'text' \| 'search' \| 'email' \| 'url' \| 'tel' \| 'password' \| 'number'` | `'text'` | The native input type. `search` adds a magnifier and a clear button that shows while there is text. |
-| `value` | `string` | — | The text (controlled). |
-| `defaultValue` | `string` | — | The starting text when the field keeps its own state. A form reset returns here. |
-| `onValueChange` | `(value: string, details) => void` | — | Called with the new text and why it changed (`details.reason`: typing, the clear button, a reset). |
-| `icon` | `ReactNode` | — | An icon at the start. A search field has a magnifier unless you give one. |
-| `clearLabel` | `string` | `'Clear'` | The clear button's name for screen readers. |
-| `name` | `string` | — | Submits the text with a form under this name. |
-| `disabled` | `boolean` | `false` | Dimmed, not editable and left out of the form. |
-| `tint` | `number` | `0.6` | How much tint covers the backdrop (0–1). |
-| `blur` | `number` | `0` | Frosts what the glass shows, in px like CSS `blur()`. |
-| `className` | `string` | — | Classes for the field (label, glass and description); it is 16rem wide by default. |
-| `...` | `input props` | — | `placeholder`, `required`, `autoComplete`, `aria-label` and any other native input prop go to the input. |
-
-## Accessibility
-
-- A native `<input>`, named by `label` and described by `description`; pressing the label or the magnifier focuses it.
-- The clear button is a real button with its own name (`clearLabel`): it empties the field and gives focus back to it.
-- Focus draws a blue outline around the whole glass; a focused clear button draws its own.
-- Without WebGL2 it is a plain frosted field.
-
 # GlassButtonGroup
 
 > Related actions in one body of glass. The buttons share a single lens: point at any of them and the whole body swells.
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -2422,10 +2350,13 @@ const fade = (col: number, row: number) => {
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
 // the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and are a
-// Menu: their glass grows down into the menu and the dots go, and it runs back the same way.
-// Where the row would not fit (a phone), the labels step aside and the icons carry it.
+// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
+// bodies beside them make room. Archive and Report have their word where the row fits
+// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
+// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
+// go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
 // on the page's own colour, centred on the glass: plain DOM, every cell draws its own top
 // and left line, fainter towards the edge.
@@ -2442,50 +2373,47 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
-          <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+          <GlassButtonGroupItem reveal="Back">
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
-            <span className="@max-[440px]:sr-only">Archive</span>
+          <GlassButtonGroupItem reveal="Archive" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={ArchiveIcon} />
           </GlassButtonGroupItem>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
-            <span className="@max-[440px]:sr-only">Report</span>
+          <GlassButtonGroupItem reveal="Report" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={Flag02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
-            <span className="@max-[440px]:sr-only">Snooze</span>
+          <GlassButtonGroupItem reveal="Snooze">
+            <HugeiconsIcon icon={Clock01Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassMenu>
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>
@@ -2509,11 +2437,19 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-button-group.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-button-group.tsx`
 - `glass-layer.tsx`
 - `glass-popup.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
 
 ## Usage
 
@@ -2551,6 +2487,22 @@ Nest groups to keep some actions in one body and others on their own. The outer 
 </GlassButtonGroup>
 ```
 
+## An icon that shows its word
+
+Give an icon item its word with `reveal`: under the pointer, or with the keyboard's focus on it, the word comes in beside the icon and goes again after. Under a finger it comes in too, and stays a moment after the finger has lifted. The icon stays where it is; the body grows to make room for the word, in 320 ms that begin as gently as they end, and the bodies beside it move over, their glass with them. The word is the item's `aria-label` too, so it needs no other. The item is square at rest by itself: leave `px-0` out. `--glass-open: 1` on the item keeps the word shown, so a breakpoint class such as `sm:[--glass-open:1]` gives a label where there is room and an icon that shows its word where there is not. In the example above Back and Snooze are always icons, and Archive and Report are on a phone. The change is `GlassReveal` of `glass-layer.tsx` with `keep`; without it the word takes the icon's place, as in the header of a Toast list. Use it, with `GLASS_REVEAL` for the timing and `followGlass` for the glass beside it, for a button of your own.
+
+```tsx
+<GlassButtonGroup aria-label="Message">
+  <GlassButtonGroup>
+    <GlassButtonGroupItem reveal="Back" onClick={back}><ArrowLeft /></GlassButtonGroupItem>
+  </GlassButtonGroup>
+  <GlassButtonGroup>
+    <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
+    <GlassButtonGroupItem>Report</GlassButtonGroupItem>
+  </GlassButtonGroup>
+</GlassButtonGroup>
+```
+
 ## With a menu
 
 For the actions that do not fit, wrap one group in a Menu and put its trigger on the three dots with `asChild`: the group's glass grows into the menu and the dots go, and it runs back the same way. The example above does it. A Dropdown Menu works the same way. See Menu and Dropdown Menu.
@@ -2560,7 +2512,8 @@ For the actions that do not fit, wrap one group in a Menu and put its trigger on
 ### Tinted, split, text and sizes
 
 ```tsx
-import { ChevronDown, Copy, GitBranch } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, GitBranchIcon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassButtonGroupText } from '@/components/liquid-glass'
 
@@ -2574,17 +2527,17 @@ export default function Demo() {
           <GlassButtonGroupItem>Follow</GlassButtonGroupItem>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem aria-label="Follow options">
-            <ChevronDown />
+            <HugeiconsIcon icon={ChevronDownIcon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup size="lg" className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
           <GlassButtonGroupText>
-            <GitBranch />
+            <HugeiconsIcon icon={GitBranchIcon} />
             main
           </GlassButtonGroupText>
           <GlassButtonGroupSeparator />
           <GlassButtonGroupItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Copy
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -2608,7 +2561,8 @@ Colour the glass with a normal class on the group, such as `bg-blue-600 text-whi
 ### Vertical
 
 ```tsx
-import { LocateFixed, Minus, Plus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LocateFixedIcon, MinusIcon, PlusIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass'
@@ -2631,14 +2585,14 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Map" orientation="vertical" size="lg">
         <GlassButtonGroupItem aria-label="Zoom in" disabled={zoom === 5} onClick={() => setZoom(zoom + 1)} className="px-0">
-          <Plus />
+          <HugeiconsIcon icon={PlusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupItem aria-label="Zoom out" disabled={zoom === 1} onClick={() => setZoom(zoom - 1)} className="px-0">
-          <Minus />
+          <HugeiconsIcon icon={MinusIcon} />
         </GlassButtonGroupItem>
         <GlassButtonGroupSeparator />
         <GlassButtonGroupItem aria-label="My location" className="px-0">
-          <LocateFixed />
+          <HugeiconsIcon icon={LocateFixedIcon} />
         </GlassButtonGroupItem>
       </GlassButtonGroup>
     </div>
@@ -2648,23 +2602,30 @@ export default function Demo() {
 
 `orientation="vertical"` stacks the items; the separators turn with them and the body takes corners that sit concentric with its items. For icon-only items, add `px-0` to keep them square and give each an `aria-label`.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of a horizontal group: 32, 40 or 48 px. The items follow. |
 | `material` | `'tinted' \| 'clear'` | `'tinted'` | Tinted is white, or the colour of your own `bg-*` class; clear bends the page. |
 | `tint` | `number` | `0.6` | Clear glass only: how much tint covers the backdrop (0–1). |
+| `disabled` | `boolean` | `false` | Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. |
+| `loop` | `boolean` | `true` | Whether the arrow keys wrap from the last item to the first. Set it on the outermost group. |
 | `…rest` | `div attributes` | — | Passed to the group (`aria-label`, `className`…). |
-| `GlassButtonGroupItem asChild` | `boolean` | `false` | Render the item on its single child element (a router `<Link>`, a menu trigger) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…). |
+| `GlassButtonGroupItem asChild` | `boolean` | `false` | Render the item on its single child element (a router `<Link>`, which stays a link) instead of a `<button>`. Otherwise it takes button attributes (`onClick`, `disabled`…); a disabled item stays reachable with the arrow keys and does nothing when pressed. |
+| `GlassButtonGroupItem reveal` | `string` | — | The word of an item that is an icon: under the pointer or the keyboard's focus it comes in beside the icon, and goes again after; under a finger it stays a moment. It is the item's `aria-label` too, unless you give one. `--glass-open: 1` on the item keeps the word shown (`sm:[--glass-open:1]`). Not with `asChild`. |
 | `GlassButtonGroupSeparator` | `className` | — | A hairline between two items. It turns with the group. |
 | `GlassButtonGroupText` | `span attributes` | — | Text that is not a button. |
 
 ## Accessibility
 
-- The group has `role="group"`: name it with `aria-label` or `aria-labelledby`.
-- Every item is a real `<button>`; Tab moves through them one by one, Enter and Space press.
+- The group has `role="toolbar"`: name it with `aria-label` or `aria-labelledby`. A group nested in it is a `group` of the same toolbar.
+- Tab stops in the group once, on the item focused last. The arrow keys move between the items (up and down in a vertical group), Home and End go to the first and the last, and Tab leaves.
+- Every item is a real `<button>`: Enter and Space press it. A disabled item keeps its place among the arrow keys with `aria-disabled`, so a screen reader still finds it.
 - Icon-only items need an `aria-label`. Separators are `role="separator"`.
 - Without WebGL2 it keeps its plain CSS colour.
 
@@ -2673,7 +2634,8 @@ export default function Demo() {
 > A menu of actions that swells out of the control that opens it as one body of glass: a button of its own, or a whole Button Group.
 
 ```tsx
-import { ChevronDown, Copy, Pencil, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassDropdownMenu,
@@ -2710,24 +2672,24 @@ export default function Demo() {
       <GlassDropdownMenu over="center">
         <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
           Options
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </GlassDropdownMenuTrigger>
         <GlassDropdownMenuContent>
           <GlassDropdownMenuItem>
-            <Pencil />
+            <HugeiconsIcon icon={PencilIcon} />
             Rename
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Duplicate
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassDropdownMenuItem>
           <GlassDropdownMenuSeparator />
           <GlassDropdownMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>
@@ -2750,9 +2712,9 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-dropdown-menu.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-dropdown-menu.tsx`
 - `glass-layer.tsx`
 - `glass-popup.tsx`
 
@@ -2795,7 +2757,8 @@ Leave `over` out for Select's motion: the list swells out of the whole trigger, 
 ### A list that stretches out of its button
 
 ```tsx
-import { ChevronDown, Copy, Pencil, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, CopyIcon, Delete02Icon, PencilIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassDropdownMenu,
@@ -2830,24 +2793,24 @@ export default function Demo() {
       <GlassDropdownMenu>
         <GlassDropdownMenuTrigger className="h-12 px-6 text-[15px]">
           Actions
-          <ChevronDown className="opacity-60" />
+          <HugeiconsIcon icon={ChevronDownIcon} className="opacity-60" />
         </GlassDropdownMenuTrigger>
         <GlassDropdownMenuContent>
           <GlassDropdownMenuItem>
-            <Pencil />
+            <HugeiconsIcon icon={PencilIcon} />
             Rename
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Copy />
+            <HugeiconsIcon icon={CopyIcon} />
             Duplicate
           </GlassDropdownMenuItem>
           <GlassDropdownMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassDropdownMenuItem>
           <GlassDropdownMenuSeparator />
           <GlassDropdownMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassDropdownMenuItem>
         </GlassDropdownMenuContent>
@@ -2878,7 +2841,8 @@ Wrap one group and the content in the menu, and put the trigger on one of the gr
 ### The three dots of a toolbar
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import {
@@ -2921,22 +2885,22 @@ export default function Demo() {
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
           <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
+            <HugeiconsIcon icon={ArchiveIcon} />
             <span className="@max-[440px]:sr-only">Archive</span>
           </GlassButtonGroupItem>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
+            <HugeiconsIcon icon={Flag02Icon} />
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
           <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
+            <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
@@ -2944,26 +2908,26 @@ export default function Demo() {
           <GlassButtonGroup>
             <GlassDropdownMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassDropdownMenuTrigger>
           </GlassButtonGroup>
           <GlassDropdownMenuContent>
             <GlassDropdownMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassDropdownMenuItem>
             <GlassDropdownMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassDropdownMenuItem>
             <GlassDropdownMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassDropdownMenuItem>
             <GlassDropdownMenuSeparator />
             <GlassDropdownMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassDropdownMenuItem>
           </GlassDropdownMenuContent>
@@ -2974,10 +2938,13 @@ export default function Demo() {
 }
 ```
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state. |
 | `over` | `'center' \| 'edge'` | — | On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button's own edge, away from it. Left out, the list swells out of the control on a neck. |
 | `from` | `'top' \| 'bottom'` | `'top'` | On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up. |
@@ -3001,15 +2968,16 @@ export default function Demo() {
 > A small surface its button unfolds into, right where the button is: the button lets go of its label, its glass grows over it into the popover and settles, and closing folds it back.
 
 ```tsx
-import { AlarmClock, Moon, Sunrise } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { AlarmClockIcon, MoonIcon, SunriseIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 
 const times = [
-  { id: 'hour', label: 'In an hour', icon: AlarmClock },
-  { id: 'tonight', label: 'Tonight at 8', icon: Moon },
-  { id: 'tomorrow', label: 'Tomorrow morning', icon: Sunrise },
+  { id: 'hour', label: 'In an hour', icon: AlarmClockIcon },
+  { id: 'tonight', label: 'Tonight at 8', icon: MoonIcon },
+  { id: 'tomorrow', label: 'Tomorrow morning', icon: SunriseIcon },
 ]
 
 const COLS = 13
@@ -3039,16 +3007,16 @@ export default function Demo() {
       </div>
       <GlassPopover>
         <GlassPopoverTrigger>
-          <AlarmClock />
+          <HugeiconsIcon icon={AlarmClockIcon} />
           {times.find((t) => t.id === picked)?.label ?? 'Remind me'}
         </GlassPopoverTrigger>
         <GlassPopoverContent>
           <GlassPopoverTitle>Remind me</GlassPopoverTitle>
           <GlassPopoverDescription>We will send one notification, then leave you alone.</GlassPopoverDescription>
           <div className="flex flex-col gap-1.5">
-            {times.map(({ id, label, icon: Icon }) => (
+            {times.map(({ id, label, icon }) => (
               <GlassPopoverClose key={id} className="justify-start px-4" onClick={() => setPicked(id)}>
-                <Icon />
+                <HugeiconsIcon icon={icon} />
                 {label}
               </GlassPopoverClose>
             ))}
@@ -3072,10 +3040,10 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-popover.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-layer.tsx`
-- `glass-popover.tsx`
 - `glass-popup.tsx`
 
 Then add the packages they import:
@@ -3107,7 +3075,7 @@ import {
 </GlassPopover>
 ```
 
-The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in Card's glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
+The popover settles around the button, the button in its middle (`over="edge"` grows it from the button's own edge instead, downwards unless `side` says otherwise). Around the button it stays where it is instead of flipping, so keep the button away from the top and bottom of the screen. Opening, the label goes and a surface comes out of the button, in its own frosted glass from the first frame; its own weight throws it a little way and it comes up into place from below (`from="top"` on `GlassPopover`: down from above), it lands a little past its size and settles, and its corners come last. The content is inside from the start, moves with the glass on both sides, and fades up and sharpens as the glass arrives. The press's light grows with it and reaches the content, and the shadow goes along. Closing is a calmer motion of its own: the content fades first, the surface slides back into the button and slows as it lands, and the button swells a little as it takes it while its label comes back letter by letter. A press on a Close part lights the surface where it lands, and that light goes into the button with it and fades there. While it is out the button is hidden, so it closes by a press outside, Escape or a Close part.
 
 ## Your own surface
 
@@ -3135,10 +3103,13 @@ const popup = useGlassPopup({ opening: 'morph' })
 - The control keeps its place while the surface is out, with its label hidden: it is the surface now.
 - The surface takes its corners from the content's own `rounded-*` class.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassPopover`: control the popover yourself, or let it keep its own state. |
 | `modal` | `boolean \| 'trap-focus'` | `false` | `false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert. |
 | `GlassPopoverTrigger className` | `string` | — | Classes for the button: 3rem tall with Button's glass by default. Any height works: the popover follows it. |
@@ -3162,7 +3133,8 @@ const popup = useGlassPopup({ opening: 'morph' })
 > A menu its button grows into: the button's own glass pours towards where the menu lies, below, above or beside it, and runs the same way back. With submenus, checkbox and radio items, groups and shortcuts.
 
 ```tsx
-import { Download, Ellipsis, FolderInput, Heart, Share2, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, Download01Icon, EllipsisIcon, FolderInputIcon, HeartIcon, Share08Icon } from '@hugeicons/core-free-icons'
 
 import {
   GlassMenu,
@@ -3201,24 +3173,24 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger aria-label="More" className="w-12 px-0">
-          <Ellipsis />
+          <HugeiconsIcon icon={EllipsisIcon} />
         </GlassMenuTrigger>
         <GlassMenuContent align="center">
           <GlassMenuItem>
-            <Heart />
+            <HugeiconsIcon icon={HeartIcon} />
             Save to library
           </GlassMenuItem>
           <GlassMenuItem>
-            <Share2 />
+            <HugeiconsIcon icon={Share08Icon} />
             Share
           </GlassMenuItem>
           <GlassMenuItem>
-            <Download />
+            <HugeiconsIcon icon={Download01Icon} />
             Download
           </GlassMenuItem>
           <GlassMenuSub>
             <GlassMenuSubTrigger>
-              <FolderInput />
+              <HugeiconsIcon icon={FolderInputIcon} />
               Move to
             </GlassMenuSubTrigger>
             <GlassMenuSubContent>
@@ -3229,7 +3201,7 @@ export default function Demo() {
           </GlassMenuSub>
           <GlassMenuSeparator />
           <GlassMenuItem destructive>
-            <Trash2 />
+            <HugeiconsIcon icon={Delete02Icon} />
             Delete
           </GlassMenuItem>
         </GlassMenuContent>
@@ -3253,11 +3225,11 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-menu.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
 - `glass-card.tsx`
 - `glass-layer.tsx`
-- `glass-menu.tsx`
 - `glass-popup.tsx`
 
 Then add the packages they import:
@@ -3299,7 +3271,8 @@ The button's glass is the menu. Pressed, its outline grows into the menu's on on
 ### Four buttons, four sides
 
 ```tsx
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowDown02Icon, ArrowLeft02Icon, ArrowRight02Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
 
@@ -3313,10 +3286,10 @@ const fade = (col: number, row: number) => {
 }
 
 const sides = [
-  { side: 'top', label: 'Open above', icon: ArrowUp, place: 'col-start-2 row-start-1' },
-  { side: 'left', label: 'Open to the left', icon: ArrowLeft, place: 'col-start-1 row-start-2' },
-  { side: 'right', label: 'Open to the right', icon: ArrowRight, place: 'col-start-3 row-start-2' },
-  { side: 'bottom', label: 'Open below', icon: ArrowDown, place: 'col-start-2 row-start-3' },
+  { side: 'top', label: 'Open above', icon: ArrowUp02Icon, place: 'col-start-2 row-start-1' },
+  { side: 'left', label: 'Open to the left', icon: ArrowLeft02Icon, place: 'col-start-1 row-start-2' },
+  { side: 'right', label: 'Open to the right', icon: ArrowRight02Icon, place: 'col-start-3 row-start-2' },
+  { side: 'bottom', label: 'Open below', icon: ArrowDown02Icon, place: 'col-start-2 row-start-3' },
 ] as const
 
 // Four buttons, four sides. `side` says where the menu lies and the glass finds its own way
@@ -3333,11 +3306,11 @@ export default function Demo() {
         ))}
       </div>
       <div className="grid grid-cols-3 grid-rows-3 gap-2">
-        {sides.map(({ side, label, icon: Icon, place }) => (
+        {sides.map(({ side, label, icon, place }) => (
           <div key={side} className={place}>
             <GlassMenu>
               <GlassMenuTrigger aria-label={label} className="w-12 px-0">
-                <Icon />
+                <HugeiconsIcon icon={icon} />
               </GlassMenuTrigger>
               <GlassMenuContent side={side} align="center">
                 <GlassMenuItem>Rename</GlassMenuItem>
@@ -3360,7 +3333,8 @@ export default function Demo() {
 ### A view menu
 
 ```tsx
-import { SlidersHorizontal } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { SlidersHorizontalIcon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import {
@@ -3405,7 +3379,7 @@ export default function Demo() {
       </div>
       <GlassMenu>
         <GlassMenuTrigger>
-          <SlidersHorizontal />
+          <HugeiconsIcon icon={SlidersHorizontalIcon} />
           View
         </GlassMenuTrigger>
         <GlassMenuContent align="center" className="min-w-56">
@@ -3477,7 +3451,8 @@ Wrap a GlassButtonGroup and the content in the menu, and put the trigger on one 
 ### The three dots of a toolbar
 
 ```tsx
-import { Archive, ArrowLeft, BellOff, Clock, Ellipsis, Flag, MailOpen, Tag, Trash2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArchiveIcon, ArrowLeft02Icon, BellOffIcon, Clock01Icon, Delete02Icon, EllipsisIcon, Flag02Icon, MailOpenIcon, Tag01Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass'
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '@/components/liquid-glass/glass-menu'
@@ -3493,10 +3468,13 @@ const fade = (col: number, row: number) => {
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
 // the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and are a
-// Menu: their glass grows down into the menu and the dots go, and it runs back the same way.
-// Where the row would not fit (a phone), the labels step aside and the icons carry it.
+// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
+// bodies beside them make room. Archive and Report have their word where the row fits
+// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
+// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
+// go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
 // on the page's own colour, centred on the glass: plain DOM, every cell draws its own top
 // and left line, fainter towards the edge.
@@ -3513,50 +3491,47 @@ export default function Demo() {
       </div>
       <GlassButtonGroup aria-label="Message">
         <GlassButtonGroup className="bg-neutral-900 text-white">
-          <GlassButtonGroupItem aria-label="Back" className="px-0">
-            <ArrowLeft />
+          <GlassButtonGroupItem reveal="Back">
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Archive />
-            <span className="@max-[440px]:sr-only">Archive</span>
+          <GlassButtonGroupItem reveal="Archive" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={ArchiveIcon} />
           </GlassButtonGroupItem>
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Flag />
-            <span className="@max-[440px]:sr-only">Report</span>
+          <GlassButtonGroupItem reveal="Report" className="@min-[440px]:[--glass-open:1]">
+            <HugeiconsIcon icon={Flag02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassButtonGroup material="clear">
-          <GlassButtonGroupItem className="@max-[440px]:px-0">
-            <Clock />
-            <span className="@max-[440px]:sr-only">Snooze</span>
+          <GlassButtonGroupItem reveal="Snooze">
+            <HugeiconsIcon icon={Clock01Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
         <GlassMenu>
           <GlassButtonGroup>
             <GlassMenuTrigger asChild>
               <GlassButtonGroupItem aria-label="More" className="px-0">
-                <Ellipsis />
+                <HugeiconsIcon icon={EllipsisIcon} />
               </GlassButtonGroupItem>
             </GlassMenuTrigger>
           </GlassButtonGroup>
           <GlassMenuContent align="end">
             <GlassMenuItem>
-              <MailOpen />
+              <HugeiconsIcon icon={MailOpenIcon} />
               Mark as read
             </GlassMenuItem>
             <GlassMenuItem>
-              <Tag />
+              <HugeiconsIcon icon={Tag01Icon} />
               Add label
             </GlassMenuItem>
             <GlassMenuItem>
-              <BellOff />
+              <HugeiconsIcon icon={BellOffIcon} />
               Mute thread
             </GlassMenuItem>
             <GlassMenuSeparator />
             <GlassMenuItem destructive>
-              <Trash2 />
+              <HugeiconsIcon icon={Delete02Icon} />
               Delete
             </GlassMenuItem>
           </GlassMenuContent>
@@ -3571,10 +3546,13 @@ export default function Demo() {
 
 Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any control that opens a surface the same motion, with `GlassPopupAnchor` as the control's first child and `GlassPopupSurface` as the content's. Wrap the content's children in an element with `data-glass-list`. The numbers (the spring, which side leads, when the label goes and the content shows) are `MENU` in `engine.ts`.
 
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | On `GlassMenu`: control the menu yourself, or let it keep its own state. |
 | `GlassMenuTrigger className` | `string` | — | The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`). |
 | `GlassMenuTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group's glass grows into the menu. |
@@ -3598,6 +3576,1633 @@ Menu is built on `GlassPopup`: `useGlassPopup({ opening: 'grow' })` gives any co
 - The button is hidden while the menu is out, and still there for the keyboard and for screen readers: focus returns to it on close.
 - An icon-only button needs an `aria-label`.
 - With reduced motion the menu opens and closes at once. Without WebGL2 it is a plain frosted list.
+
+# GlassSearch
+
+> A search field that looks in several layers at once. Left empty, it lets its layers bud off its end as droplets; typed in, they melt back and the field grows down into its results.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Folder01Icon, LayoutGridIcon, UsersIcon, ZapIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassSearch, type GlassSearchLayer } from '@/components/liquid-glass/glass-search'
+
+const files = ['Friday khutbah notes.md', 'Hajj checklist.pdf', 'Nawawi forty hadith.pdf', 'Ramadan plan.md', 'Sirah reading list.md', 'Zakat sheet.xlsx']
+
+const layers: GlassSearchLayer[] = [
+  {
+    value: 'apps',
+    label: 'Apps',
+    icon: <HugeiconsIcon icon={LayoutGridIcon} />,
+    items: [
+      { value: 'calendar', label: 'Calendar', keywords: ['hijri'] },
+      { value: 'maps', label: 'Maps' },
+      { value: 'notes', label: 'Notes' },
+      { value: 'prayer-times', label: 'Prayer times', keywords: ['salah', 'adhan'] },
+      { value: 'qibla', label: 'Qibla', keywords: ['compass', 'kaaba'] },
+      { value: 'quran', label: 'Quran', keywords: ['mushaf'] },
+    ],
+  },
+  {
+    value: 'files',
+    label: 'Files',
+    icon: <HugeiconsIcon icon={Folder01Icon} />,
+    // A layer that takes a while: it answers half a second later, and its results join the list then.
+    search: (query, signal) =>
+      new Promise((resolve) => {
+        const id = setTimeout(() => resolve(files.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => ({ value: name, label: name, description: 'Documents' }))), 500)
+        signal.addEventListener('abort', () => clearTimeout(id))
+      }),
+  },
+  {
+    value: 'people',
+    label: 'People',
+    icon: <HugeiconsIcon icon={UsersIcon} />,
+    items: [
+      { value: 'bilal', label: 'Bilal ibn Rabah', description: 'The first muezzin' },
+      { value: 'muadh', label: 'Muadh ibn Jabal', description: 'Teacher of Yemen' },
+      { value: 'musab', label: 'Musab ibn Umayr', description: 'Envoy to Medina' },
+      { value: 'umar', label: 'Umar ibn al-Khattab', description: 'Al-Faruq' },
+    ],
+  },
+  {
+    value: 'actions',
+    label: 'Actions',
+    icon: <HugeiconsIcon icon={ZapIcon} />,
+    items: [
+      { value: 'new-note', label: 'New note', keywords: ['create', 'write'] },
+      { value: 'sadaqah', label: 'Give sadaqah', keywords: ['charity', 'donate'] },
+      { value: 'mute', label: 'Mute for prayer', keywords: ['silence', 'quiet'] },
+      { value: 'night', label: 'Night mode', keywords: ['dark'] },
+    ],
+  },
+]
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Click the field and wait: its layers bud off the end as droplets. Type "n" and they melt back
+// in, the best match completes the text and the field grows down into the results; the Files
+// layer answers a moment later and the chips line up. Press a droplet or a chip to look in one
+// layer alone; choose a result and the field empties.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [opened, setOpened] = useState<string | null>(null)
+  return (
+    <div className="relative isolate flex h-[30rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {/* Three results at once: the list stays inside the example. */}
+      <GlassSearch label="Search" placeholder={opened ? `Opened ${opened}. Search again` : 'Search'} layers={layers} limit={3} className="w-full max-w-md" onAction={(item) => setOpened(item.label)} />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Finding one thing among several kinds of things from a single field: apps, files, people, actions.
+- A command palette that lives on the page instead of in a dialog.
+- Sources that answer at different speeds: each layer joins the list when it is ready.
+
+**Not for**
+
+- Picking a value for a form: use Select.
+- A handful of known actions: use Menu or Dropdown Menu.
+- Filtering one list of one kind of thing: a plain input does it. The layers are the point here.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-search.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+- `glass-layer.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (the list, the highlight and arrow keys, Enter, the announcements, ARIA) comes from UI SDK's Command, so Search needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassSearch } from '@/components/liquid-glass/glass-search'
+
+<GlassSearch
+  label="Search"
+  placeholder="Search"
+  className="w-full max-w-md"
+  onAction={(item, layer) => open(layer.value, item.value)}
+  layers={[
+    {
+      value: 'apps',
+      label: 'Apps',
+      icon: <LayoutGrid />,
+      items: [
+        { value: 'notes', label: 'Notes' },
+        { value: 'quran', label: 'Quran' },
+      ],
+    },
+    {
+      value: 'people',
+      label: 'People',
+      icon: <Users />,
+      items: [{ value: 'muadh', label: 'Muadh ibn Jabal', description: 'Teacher of Yemen' }],
+    },
+  ]}
+/>
+```
+
+Left empty under focus or the pointer for two seconds, the field pulls its end back and its layers come out of it as one string of droplets: small at first, growing as they spread, the nearest pinching off where it belongs, then each of the others letting go of the next. Their icons ride with them and, in order, fade up, grow from their centre and clear out of a blur as they land. Type, and the droplets melt back in one quick motion, the best match completes what you typed, and the field grows down into its results; empty it and the glass shuts over them from below, softly, on a spring with some weight. It is one body of glass from start to end, shaded for the height it has at rest, with a hairline of dark on its very edge. Its face is frosted and takes only a little of the kit's light; its rim keeps the light, which leans towards the pointer as it moves around the field, and its shadow is Card's. The glass is clear, so it needs something behind it to bend.
+
+## Layers
+
+A layer is a kind of thing to look in. Give it `items` when you have them up front: typing ranks them (the start of the label first, then the start of a word, then anywhere, then `keywords`), without case or accents. Give it `search` when the answer takes a while: it is called with what was typed and aborted when that changes, and what it resolves with joins the list when it arrives. Layers that answered line up as chips above the results. Press a droplet or a chip and the field looks in that layer alone; it shows in the field, and Backspace in the empty field lets it go. Up to four layers bud off as droplets, as many as leave the field at least 120px to type in; any others show only as chips.
+
+```tsx
+const layers: GlassSearchLayer[] = [
+  // Known up front: ranked as you type.
+  { value: 'apps', label: 'Apps', icon: <LayoutGrid />, items: apps },
+  // Takes a while: joins the list when it resolves.
+  {
+    value: 'files',
+    label: 'Files',
+    icon: <Folder />,
+    search: async (query, signal) => {
+      const response = await fetch(`/api/files?q=${encodeURIComponent(query)}`, { signal })
+      return response.json()
+    },
+  },
+]
+```
+
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSearch`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
+| `layers` | `GlassSearchLayer[]` | — | What the field looks in, in order: `{ value, label, icon, items?, search? }`. |
+| `layers[].items` | `{ value: string; label: string; description?: string; icon?: ReactNode; keywords?: string[]; disabled?: boolean }[]` | — | Results known up front. Typing ranks them. |
+| `layers[].search` | `(query: string, signal: AbortSignal) => Promise<GlassSearchItem[]>` | — | Results that take a while. Aborted when the text changes; what it resolves with is ranked, not filtered again. |
+| `label` | `string` | — | The field's accessible name. |
+| `placeholder` | `string` | — | Shown while the field is empty. One too long for the field flows through it without end, as a marquee does. |
+| `onAction` | `(item, layer) => unknown` | — | Called when a result is chosen (Enter or a press). Return a promise and the result stays pending until it settles; then the field empties. |
+| `onQueryChange` | `(query: string) => void` | — | Called with the text as it changes. |
+| `defaultLayer` | `string \| null` | `null` | The layer the field looks in alone at first. `null` = every layer. |
+| `onLayerChange` | `(layer: string \| null) => void` | — | Called when one layer is chosen or let go. |
+| `layersAfter` | `number` | `2000` | How long the empty field waits, under focus or the pointer, before its layers bud off (ms). |
+| `arrive` | `boolean` | `false` | Play the field's arrival when it mounts: it comes in a little large, out of a blur. For a field that is summoned, in a dialog or on a shortcut. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches. Write it in the page's language. |
+| `limit` | `number` | `50` | The most results listed at once. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
+| `className` | `string` | — | Sizes the field; it is 20rem wide by default and always 48px tall at rest. |
+
+## Accessibility
+
+- A `combobox` text field that controls a `listbox` (UI SDK's Command): focus stays in the field while the arrow keys move the highlight, and result counts are announced after typing pauses.
+- Enter runs the highlighted result. Tab or the right arrow at the end of the text takes the completion. Escape empties the field, then lets the chosen layer go; Backspace in the empty field does the same.
+- Droplets and chips are buttons named by their layer's `label`. The droplets leave the tab order while they are melted in.
+- With reduced motion the droplets and the results appear at once, with no budding or growth.
+- Without WebGL2 it is a plain frosted field with round buttons at its end.
+
+# GlassInput
+
+> A text field of frosted glass. Type in it and its clear button pinches off its end as a droplet; clear it and the droplet melts back in. A value that fails its check shakes the field, and its message rises in under it.
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mail01Icon } from '@hugeicons/core-free-icons'
+import { useLayoutEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
+import { followGlass } from '@/components/liquid-glass/glass-layer'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press Subscribe with the field empty, or with "hollis": the Field shakes and the message rises
+// in under it, then goes up and out two seconds later. The field has no clear button here
+// (`clearable={false}`): Subscribe beside it is the one thing to press.
+// On a phone the button goes under the field, in the middle and as wide as its word, and moves
+// down out of the message's way while it shows (`onShownChange`); the glass is told it moves (`followGlass`).
+// The button is tinted glass in Apple's system blue, the one colour on the page.
+// Behind it, only the Press demo's fine grid on the page's own colour, centred on the field (it
+// stays still while the Field shakes): plain DOM, every cell draws its own top and left line,
+// fainter towards the edge.
+const Grid = () => (
+  <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+    {Array.from({ length: COLS * ROWS }, (_, i) => (
+      <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+        <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+        <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+      </span>
+    ))}
+  </div>
+)
+
+export default function Demo() {
+  const [subscribed, setSubscribed] = useState('')
+  // Which message's pill is showing: the button makes room while either is.
+  const [missing, setMissing] = useState(false)
+  const [mismatch, setMismatch] = useState(false)
+  const room = missing || mismatch
+  const slot = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (slot.current) followGlass(slot.current)
+  }, [room])
+  return (
+    <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center">
+      {/* The field and its button on one row, the same height (both `lg`, 48 px) (one under the other on a phone). The
+          label above the field and the message below it are placed off its edges, so the row is
+          laid out by the two alone. */}
+      <form
+        className="flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-center"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSubscribed(String(new FormData(event.currentTarget).get('email')))
+        }}
+      >
+        <div className="relative min-w-0 sm:flex-1">
+          <Grid />
+          {/* Relative: the label and the message are placed off the Field, which is what shakes. */}
+          <Field name="email" className="relative">
+            <FieldLabel className="absolute bottom-full mb-2 px-4 text-sm font-medium text-neutral-900 dark:text-white">Email</FieldLabel>
+            <GlassInput
+              size="lg"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              clearable={false}
+              start={<HugeiconsIcon icon={Mail01Icon} />}
+              onValueChange={() => setSubscribed('')}
+              className="w-full"
+            />
+            <div className="absolute inset-x-0 top-full mt-2">
+              <GlassInputError match="valueMissing" onShownChange={setMissing}>
+                Enter your email address.
+              </GlassInputError>
+              <GlassInputError match="typeMismatch" onShownChange={setMismatch}>
+                Enter a valid email address.
+              </GlassInputError>
+            </div>
+          </Field>
+        </div>
+        {/* Moved by a transform, so the field above it stays where it is: down by the message's
+            height and its gaps (12 + 32 px) while one shows, on a phone only. */}
+        <div
+          ref={slot}
+          className={`max-sm:self-center transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${room ? 'max-sm:translate-y-11' : ''}`}
+        >
+          <GlassButton type="submit" size="lg" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
+            {subscribed ? 'Subscribed' : 'Subscribe'}
+          </GlassButton>
+        </div>
+      </form>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Short text in a form: a name, an email address, a website, a code.
+- A value someone types once and gets right: a username, a coupon, a reference number.
+- Text with fixed words around it (`https://`, `.com`, a unit) that are not part of the value.
+
+**Not for**
+
+- Looking in several kinds of things at once, with results: use Search.
+- Choosing from a known list: use Select.
+- Long text over several lines: a textarea.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-input.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+- `glass-layer.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (the native field, the form it is in, UI SDK's Field and its label and errors, and the reason each change is made) comes from UI SDK's Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-input'
+
+<form onSubmit={subscribe}>
+  <Field name="email">
+    <FieldLabel>Email</FieldLabel>
+    <GlassInput type="email" required autoComplete="email" placeholder="you@example.com" clearLabel="Clear email" />
+    <GlassInputError match="valueMissing">Enter your email address.</GlassInputError>
+    <GlassInputError match="typeMismatch">Enter a valid email address.</GlassInputError>
+  </Field>
+  <GlassButton type="submit">Subscribe</GlassButton>
+</form>
+```
+
+Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search's field glass, frosted, with a hairline of dark on its very edge and Card's shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.
+
+A `label` puts the field in UI SDK's Field with the label above it, and a `description` adds a line under it that is read out with it: `<GlassInput label="Email" description="We send the receipt here." />`. For errors, wrap it in a Field yourself, as above. `type="search"` brings a magnifier at the start (unless you give `start`) and hides the browser's own clear button: the droplet is the one.
+
+### A filter row beside a Select
+
+```tsx
+import { useState } from 'react'
+
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+
+const categories = [
+  { value: 'all', label: 'All categories' },
+  { value: 'travel', label: 'Travel' },
+  { value: 'meals', label: 'Meals' },
+  { value: 'software', label: 'Software' },
+]
+
+const tiles = ['#ff6b3d', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#30d158', '#0a84ff', '#ffd60a']
+
+// A filter row: the search field and a Select are the same height and the same glass, so they
+// line up. Behind them, one band of flat colour tiles, a little taller than the fields and centred
+// on them, so the labels above stay on the page's own colour.
+export default function Demo() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<string | null>('all')
+  return (
+    <div className="flex min-h-80 w-full max-w-2xl flex-col items-center justify-center gap-8 py-10">
+      <div className="relative isolate flex flex-wrap items-end justify-center gap-3">
+        <div aria-hidden className="absolute -inset-x-16 -bottom-1 -z-10 flex h-14 justify-center gap-2 overflow-hidden">
+          {tiles.map((colour, i) => (
+            <span key={i} className="size-14 shrink-0 rounded-2xl" style={{ background: colour }} />
+          ))}
+        </div>
+        <GlassInput label="Merchant" type="search" size="lg" placeholder="Search merchants" value={query} onValueChange={setQuery} />
+        <GlassSelect label="Category" options={categories} value={category} onValueChange={setCategory} className="w-48" />
+      </div>
+      <p className="text-[13px] font-medium text-neutral-600 tabular-nums dark:text-neutral-400">
+        {query ? `Looking for “${query}”` : 'Every merchant'} · {categories.find((c) => c.value === category)?.label ?? 'All categories'}
+      </p>
+    </div>
+  )
+}
+```
+
+## Validation
+
+Submit a form with a value that fails its check (`required`, `type="email"`, `pattern`…) and the field shakes from side to side, two pixels each way in 200 ms (inside a Field the whole Field does, its label with it), while its message rises in under it as a pill: from a little below, a little small and blurred, on a spring that just passes its place. Two seconds later the pill goes up, grows and blurs away; submit again and a new one comes in as the old one leaves. The field also shakes when your code marks it invalid (the Field's `invalid`). `GlassInputError` is UI SDK's FieldError: put it right after the GlassInput inside the Field, one per message, with the same `match`. It takes no room of its own (the pill floats over what is below it), and the message stays for screen readers after the pill has gone; `hideAfter={0}` keeps the pill too. The shake and the pill are Lué Studio's contact form (lue.studio/contact), taken from its code and checked frame by frame against a recording of it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | — | A visible label above the field: the field goes in UI SDK's Field with it. Leave it out only with an `aria-label`, or inside a Field of your own. |
+| `description` | `ReactNode` | — | A line under the field, read out as its description. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 40 or 48 px tall. |
+| `start` | `ReactNode` | — | Inside the glass, before the text: an icon, or text such as `https://`. Not part of the value. |
+| `end` | `ReactNode` | — | Inside the glass, after the text and before the droplet. |
+| `clearable` | `boolean` | `true` | A clear button that pinches off the field's end as a droplet while there is text. |
+| `clearLabel` | `string` | `'Clear'` | The clear button's accessible name. Write it in the page's language. |
+| `shake` | `boolean` | `true` | Shake from side to side when the value fails its check: on a submit, and when the Field marks it invalid. Inside a Field the whole Field shakes, its label and its message too. |
+| `value / defaultValue / onValueChange` | `UI SDK Input` | — | As on UI SDK's Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was. |
+| `controller` | `InputController` | — | From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere. |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
+| `className` | `string` | — | On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`. |
+| `inputClassName` | `string` | — | On the native input inside. |
+| `GlassInputError match` | `ValidityKey \| boolean` | — | When the message shows, as on UI SDK's FieldError: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |
+| `GlassInputError hideAfter` | `number` | `2000` | How long the pill stays before it goes up and out (ms); `0` keeps it while the value is wrong. The message stays for screen readers either way. |
+| `GlassInputError onShownChange` | `(shown: boolean) => void` | `—` | Called with `true` as the pill comes in and `false` as it starts to go, on the same frame. The pill takes no room, so this is how what is below makes room for it: the example moves its button down on a phone. |
+| `…` | `input props` | — | Every native input prop goes to the input: `type`, `name`, `placeholder`, `autoComplete`, `required`, `pattern`, `disabled`, `readOnly`… |
+
+## Accessibility
+
+- A native `<input>`: text editing, selection, autocomplete and the form behave as they always do. Name it with a Field's label or `aria-label`.
+- The clear button is a button named by `clearLabel`. It is in the tab order only while there is text; pressing it empties the field, reports `clear-press` and puts the caret back.
+- Inside a Field, an invalid value marks the input `aria-invalid` and the Field's errors describe it.
+- A failed check marks the input `aria-invalid`, describes it with the message (UI SDK's FieldError) and moves the focus to it. The pill is a picture of that message, hidden from screen readers, and the message stays after the pill has gone.
+- With reduced motion the cross and the pill fade in and out, and the field does not shake; the droplet's own motion is the engine's, which reduced motion stills.
+- Without WebGL2 it is a plain frosted field with a clear button at its end.
+
+# GlassDialog
+
+> A pane of glass that rises over the whole page: the page dims and waits, the pane comes up in the middle of the screen in Card's frosted glass, a little past its size, then settled, and keeps the focus until it is closed.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { PencilIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press it: the page dims and a pane of glass rises in the middle of the screen, a little past
+// its size, then settled. Focus lands in the field with the name selected; Enter saves, and
+// Escape, Cancel or a press outside closes it and gives focus back to the button.
+// The field is a capsule, in line with the buttons under it.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [name, setName] = useState('Spring launch')
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassDialog>
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={PencilIcon} />} iconPosition="start">
+          {name}
+        </GlassDialogTrigger>
+        <GlassDialogContent>
+          <GlassDialogTitle>Rename Board</GlassDialogTitle>
+          <GlassDialogDescription>Everyone on the team will see the new name.</GlassDialogDescription>
+          {/* A form with method="dialog" closes the dialog when it is submitted, and only if it is valid. */}
+          <form method="dialog" className="flex flex-col gap-4" onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')).trim())}>
+            <input
+              name="name"
+              aria-label="Board name"
+              defaultValue={name}
+              required
+              autoComplete="off"
+              className="-mx-2 h-12 rounded-full bg-current/8 px-5 outline-none placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF]"
+            />
+            <GlassDialogFooter>
+              <GlassDialogClose>Cancel</GlassDialogClose>
+              <GlassDialogClose type="submit" variant="solid">
+                Save
+              </GlassDialogClose>
+            </GlassDialogFooter>
+          </form>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A task the rest of the page should wait for: renaming something, a short form, a choice that needs a sentence of context.
+- Something that can be opened from anywhere: a menu item, a keyboard shortcut, your own code. It belongs to the page, not to one button.
+
+**Not for**
+
+- A little more about one control: use Popover, which comes out of its button and leaves the page usable.
+- A list of actions: use Menu or Dropdown Menu. Picking a value: use Select.
+- News that asks nothing of the visitor (saved, copied): do not take the page away for it.
+- Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-dialog.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+- `glass-button.tsx`
+- `glass-card.tsx`
+- `glass-layer.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from '@/components/liquid-glass/glass-dialog'
+
+<GlassDialog>
+  <GlassDialogTrigger>Archive</GlassDialogTrigger>
+  <GlassDialogContent>
+    <GlassDialogTitle>Archive this board?</GlassDialogTitle>
+    <GlassDialogDescription>It leaves the sidebar. You can bring it back from Settings.</GlassDialogDescription>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="solid" onClick={archive}>Archive</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>
+```
+
+The page dims and stops answering, and the pane comes up in the middle of the screen: it fades up as it grows from a little under its size, lands a little past it and settles. It wears the glass of every surface that opens over the page (a Popover, a Menu, the list of a Select), tuned so that what is on the pane reads over a page of text: a 60% tint (white, or black on a dark page), a 10 px frost in place of Card's 3, and a rim that bends the page it covers, close to the edge. It takes Card's `tint`, `blur` and `optics`, and its text follows the tone of the glass. It only fades and grows about its own middle and never slides, so the page the glass shows is the page behind it at every moment. Closing is quicker than opening: the pane sinks a little and goes, and the dim lifts with it. A press on a Close part lights the pane where it lands. The trigger is a GlassButton and takes its props (`material`, `size`, `icon`); `asChild` puts it on an element of your own.
+
+## Inside the pane
+
+The pane is laid out as Apple lays out an alert in its Human Interface Guidelines. The title and the message lead, 22 px in from the edge; the buttons sit closer to it, 14 px, as capsules a finger can find (48 px). One or two buttons share the row in one width, the main action trailing; three, or two whose words do not fit side by side, stack, the main action on top and Cancel at the bottom. Write them in the order of a row, Cancel first: the footer turns them over when it stacks (`stack` stacks them always). The pane's corners are the buttons' corners grown by the space around them (14 + 24 = 38 px), so the two curves run together. An alert is narrower than a dialog: 20rem, the width of an alert on a phone, where a dialog keeps 28rem for a form. `GlassDialogIcon` puts an icon over the title, as a Mac shows the app's icon in an alert. The main action is Apple's blue and a destructive answer Apple's red, each with its dark-mode value. Command-Period closes the pane, as Escape does.
+
+- The title says what happened, in two lines at most, never just "Error". A whole sentence ends in its mark ("Empty the trash?"); a fragment takes a capital on each word and no mark ("Rename Board").
+- The message is there only when it adds something: short, in whole sentences. It does not explain the buttons; their words should.
+- Three answers at most, each a verb or two for what it does ("Empty Trash", "Save"), never "Yes" or "No", and "OK" only when the pane only informs. The way out is always called "Cancel", and it is never the main action.
+- `variant="destructive"` is for an answer that destroys what the visitor did not set out to destroy ("Don't Save" when they only closed a draft). When they chose it (Empty Trash), the answer that confirms it is the main action, `solid`, and Cancel is always there beside a destructive one.
+- An alert that comes back every time can offer to stop asking: a checkbox ("Don't ask again") above the buttons.
+
+### Three answers, stacked
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Cancel01Icon, FileEditIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createAlertDialogController, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const SAID = { save: 'Saved and closed', discard: 'Closed without saving' } as const
+
+// Three answers, so they stack: the main one (Save) on top, Cancel at the bottom, and between
+// them the one that throws the changes away. Closing was what the visitor chose, not losing
+// their work, so that answer is the destructive one: red words, never the main action.
+// They are written in the order of a row, Cancel first; the footer turns them over as it stacks.
+// The answer comes back as the `returnValue` of the controller's Promise.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [close] = useState(() => createAlertDialogController())
+  const [said, setSaid] = useState<keyof typeof SAID | null>(null)
+  const ask = async () => {
+    const { returnValue } = await close.open()
+    if (returnValue === 'save' || returnValue === 'discard') setSaid(returnValue)
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {said ? (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={FileEditIcon} />} iconPosition="start" onClick={() => setSaid(null)}>
+          {SAID[said]}
+        </GlassButton>
+      ) : (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={Cancel01Icon} />} iconPosition="start" onClick={() => void ask()}>
+          Close Draft
+        </GlassButton>
+      )}
+      <GlassDialog alert controller={close}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Save the changes to “Spring launch”?</GlassDialogTitle>
+          <GlassDialogDescription>If you don’t, they will be lost.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="destructive" value="discard">
+              Don’t Save
+            </GlassDialogClose>
+            <GlassDialogClose variant="solid" value="save">
+              Save
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+## Forms
+
+Put a `<form method="dialog">` in the pane and give the main action `type="submit"`: the form closes the dialog when it is submitted, and only once it is valid, so Enter in a field saves. The submit button's `value` comes back as `details.returnValue` in `onOpenChange`. Focus starts in the first field with its text selected; `initialFocus` on the content picks another place. The example at the top of the page is such a form.
+
+```tsx
+<GlassDialogContent>
+  <GlassDialogTitle>Rename Board</GlassDialogTitle>
+  <form method="dialog" onSubmit={(event) => rename(new FormData(event.currentTarget))}>
+    <input name="name" required defaultValue={name} />
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose type="submit" variant="solid">Save</GlassDialogClose>
+    </GlassDialogFooter>
+  </form>
+</GlassDialogContent>
+```
+
+## Opening it yourself
+
+A dialog does not need a trigger. Control it with `open` and `onOpenChange`, or create a controller and open it from anywhere: a menu item, a row of a table, your own code. `controller.open()` returns a Promise that resolves when the dialog closes, with the reason and the `returnValue`. Focus goes back to wherever it was before the dialog opened.
+
+```tsx
+import { createDialogController, GlassDialog, GlassDialogContent } from '@/components/liquid-glass/glass-dialog'
+
+const [rename] = useState(() => createDialogController())
+
+<GlassMenu>
+  <GlassMenuTrigger aria-label="More" className="w-12 px-0"><Ellipsis /></GlassMenuTrigger>
+  <GlassMenuContent>
+    <GlassMenuItem onSelect={() => rename.open()}>Rename…</GlassMenuItem>
+  </GlassMenuContent>
+</GlassMenu>
+
+<GlassDialog controller={rename}>
+  <GlassDialogContent>…</GlassDialogContent>
+</GlassDialog>
+```
+
+## A question that must be answered
+
+`alert` on `GlassDialog` makes it an alert dialog, for a question the visitor has to answer before anything happens: deleting something, leaving unsaved work. It is the same pane in the same glass. What changes is how it is left: a press outside does not close it, focus starts on the first Close part, so put the answer that loses nothing first, and screen readers hear it as an `alertdialog`. Escape still closes it, as that first answer would. `variant="destructive"` writes the Close part that destroys something in red.
+
+### Empty the trash?
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, RotateCcwIcon } from '@hugeicons/core-free-icons'
+import { useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { Checkbox } from '@/components/liquid-glass/controls/Checkbox'
+import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogIcon, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// A question that must be answered before anything is deleted. `alert` makes the dialog an
+// alert dialog: a press outside does not close it, and focus starts on Cancel, the answer that
+// loses nothing. It is asked from code: `ask()` opens the dialog below and resolves `true` only
+// when the Close part with `value="confirm"` closed it; Cancel and Escape resolve `false`.
+// Written as Apple's guidelines ask: the title says what will happen, the message only what it
+// cannot, and the answers are verbs. Emptying the trash is what the visitor set out to do, so the
+// answer that does it is the main action, not a red one. An alert that comes back every time
+// offers to stop asking: once ticked, the next press empties the trash at once.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [ask] = useState(() => createConfirm())
+  const [emptied, setEmptied] = useState(false)
+  const [suppress, setSuppress] = useState(false)
+  // Read once the answer is in: the box is ticked while the question is open.
+  const suppressed = useRef(false)
+  suppressed.current = suppress
+  const [asking, setAsking] = useState(true)
+  const empty = async () => {
+    if (!asking) return setEmptied(true)
+    if (!(await ask())) return
+    setEmptied(true)
+    if (suppressed.current) setAsking(false)
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      {emptied ? (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={RotateCcwIcon} />} iconPosition="start" onClick={() => setEmptied(false)}>
+          Put them back
+        </GlassButton>
+      ) : (
+        <GlassButton size="lg" icon={<HugeiconsIcon icon={Delete02Icon} />} iconPosition="start" onClick={() => void empty()}>
+          Empty Trash
+        </GlassButton>
+      )}
+      <GlassDialog alert controller={ask.controller}>
+        <GlassDialogContent>
+          <GlassDialogIcon>
+            <HugeiconsIcon icon={Delete02Icon} />
+          </GlassDialogIcon>
+          <GlassDialogTitle>Empty the trash?</GlassDialogTitle>
+          <GlassDialogDescription>Three boards will be deleted for good. You can’t undo this.</GlassDialogDescription>
+          {/* The box sits on the label's line and close to it: 2 px down, 8 px from the words. */}
+          <div className="flex [&>div]:gap-2 [&_[role=checkbox]]:translate-y-0.5">
+            <Checkbox label="Don’t ask again" size="sm" checked={suppress} onChange={setSuppress} />
+          </div>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="solid" value="confirm">
+              Empty Trash
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+To ask from code, create the question once with `createConfirm()`, give its `controller` to the dialog and `value="confirm"` to the Close part that agrees. Calling it opens the dialog and returns a Promise of the answer: `true` for that part, `false` for every other way out. Questions asked while one is open wait their turn.
+
+```tsx
+import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+
+const [ask] = useState(() => createConfirm())
+
+async function remove() {
+  if (await ask()) await deleteBoard()
+}
+
+<GlassDialog alert controller={ask.controller}>
+  <GlassDialogContent>
+    <GlassDialogTitle>Delete this board?</GlassDialogTitle>
+    <GlassDialogFooter>
+      <GlassDialogClose>Cancel</GlassDialogClose>
+      <GlassDialogClose variant="destructive" value="confirm">Delete</GlassDialogClose>
+    </GlassDialogFooter>
+  </GlassDialogContent>
+</GlassDialog>
+```
+
+## Inside a frame
+
+`inline` on `GlassDialogContent` keeps the pane and its dim inside the positioned box around the dialog instead of over the page: an app preview, a panel, a card. Pair it with `modal="trap-focus"`, which keeps Tab inside the pane and leaves the page around the frame usable.
+
+### An album in its own frame
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Link02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger } from '@/components/liquid-glass/glass-dialog'
+
+const photos = ['#0a84ff', '#ff6b3d', '#ffd60a', '#30d158', '#bf5af2', '#ff375f', '#64d2ff', '#ff9f0a']
+
+// An album in a frame of its own, as an app preview would be. `inline` keeps the dialog and its
+// dim inside the frame (the nearest positioned box), and `modal="trap-focus"` leaves the page
+// around it usable. The pane's rim bends the photos it covers: flat colour, plain DOM.
+// (The frame clips instead of hiding its overflow: a box that hides it can still be scrolled,
+// and focus moving to the button would scroll it by the few px its glass reaches past the edge.)
+export default function Demo() {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="relative isolate flex h-[26rem] w-full max-w-xl items-end justify-center overflow-clip rounded-[28px] bg-white pb-8 text-neutral-900 dark:bg-neutral-900 dark:text-white">
+      <div aria-hidden className="absolute inset-0 -z-10 flex flex-col p-5">
+        <div className="flex items-baseline justify-between px-1 pb-4">
+          <span className="text-lg font-semibold tracking-tight">Lisbon, May</span>
+          <span className="text-sm opacity-60">8 photos</span>
+        </div>
+        <div className="grid flex-1 grid-cols-4 gap-3">
+          {photos.map((colour) => (
+            <span key={colour} className="rounded-2xl" style={{ background: colour }} />
+          ))}
+        </div>
+      </div>
+      <GlassDialog modal="trap-focus">
+        <GlassDialogTrigger size="lg" icon={<HugeiconsIcon icon={Link02Icon} />} iconPosition="start">
+          {copied ? 'Link copied' : 'Share album'}
+        </GlassDialogTrigger>
+        <GlassDialogContent inline>
+          <GlassDialogTitle>Share This Album</GlassDialogTitle>
+          <GlassDialogDescription>Anyone with the link can see all 8 photos. You can turn it off at any time.</GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Not Now</GlassDialogClose>
+            <GlassDialogClose variant="solid" onClick={() => setCopied(true)}>
+              Copy Link
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+    </div>
+  )
+}
+```
+
+## Long content
+
+The pane is never a scroll box itself: the glass is drawn a little past its edge, and a scroll box would cut it. It is a column no taller than the screen, so give the part that should scroll `min-h-0 overflow-y-auto` and keep the title and the actions outside it.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean, details) => void` | — | On `GlassDialog`: control the dialog yourself, or let it keep its own state. `details.reason` says why it changed and `details.returnValue` what closed it. |
+| `alert` | `boolean` | `false` | An alert dialog: always modal, a press outside does not close it, focus starts on the first Close part, and its role is `alertdialog`. Its controller comes from `createAlertDialogController()` or `createConfirm()`. |
+| `modal` | `boolean \| 'trap-focus'` | `true` | `true`: the page is inert and does not scroll. `trap-focus`: Tab stays in the pane, the page still scrolls and takes presses. `false`: a pane beside the page, with no dim. |
+| `dismissible` | `boolean` | `true` | Whether Escape and a press outside close it. `false` while a form has unsaved changes; `onDismissAttempt` then tells you someone tried. |
+| `controller` | `DialogController` | — | From `createDialogController()`: opens and closes the dialog from anywhere, and connects triggers outside it. |
+| `GlassDialogTrigger material / size / icon / iconPosition / tint / pull` | `GlassButton props` | — | The trigger is a GlassButton: clear glass, `md`, by default. |
+| `GlassDialogTrigger asChild` | `boolean` | `false` | Put the trigger on its single child (your own button, a `GlassButtonGroupItem`) instead of a GlassButton. |
+| `GlassDialogTrigger shortcut` | `string` | — | Keys that open it, as `mod+k` (Command on Apple platforms, Control elsewhere). |
+| `GlassDialogContent dim` | `number` | `0.3` | How dark the page goes behind the pane, 0–1. `0` leaves it as it is. |
+| `GlassDialogContent tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The pane's glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `GlassDialogContent inline` | `boolean` | `false` | Keep the pane and its dim inside the positioned box around the dialog instead of over the page. |
+| `GlassDialogContent initialFocus / finalFocus` | `string \| Element \| () => Element` | — | Where focus goes as it opens (default: the first focusable element) and after it closes (default: where it was). |
+| `GlassDialogContent className` | `string` | — | Classes for the pane: `w-[min(28rem,calc(100%-2rem))]` (`20rem` for an alert), `rounded-[38px]`, `px-[22px] pt-[23px] pb-3.5`, `gap-4` by default. |
+| `GlassDialogIcon` | `className` | — | An icon over the title, at its leading edge: your app's mark or a symbol of what the pane is about. |
+| `GlassDialogTitle / GlassDialogDescription` | `className` | — | Name the dialog and say what it is for. |
+| `GlassDialogFooter stack` | `boolean` | — | The answers, written Cancel first. One or two share the row in one width; three, or two that do not fit, stack with the main action on top. `true` stacks them always, `false` keeps three in a row. |
+| `GlassDialogClose variant` | `'quiet' \| 'solid' \| 'destructive'` | `'quiet'` | A soft button in the pane's own tone (Cancel and every other answer), the main action in Apple's blue (systemBlue), or Apple's red (systemRed) in words on the soft button for an answer that destroys what the visitor did not set out to destroy. It closes the dialog; `onClick` runs as it does. |
+| `GlassDialogClose type / value / action` | `'submit' / string / () => unknown` | — | `type="submit"` submits the `<form method="dialog">` around it. `value` is reported as the `returnValue`. An `action` that returns a Promise keeps the dialog open, and the button pending, until it settles. |
+
+## Accessibility
+
+- A modal `dialog` (an `alertdialog` with `alert`) named by its title and described by its description: always give it a `GlassDialogTitle`.
+- Focus moves into the pane as it opens and Tab stays inside it; the rest of the page is inert and does not scroll.
+- Escape, a press outside and every Close part close it, and focus returns to the trigger, or to where it was. An alert dialog is not closed by a press outside.
+- An icon-only trigger or Close part needs an `aria-label`.
+- With reduced motion the pane only fades. Without WebGL2 it is a plain frosted panel.
+
+# GlassAccordion
+
+> A list of glass pills that each open into a card: the pill grows in width and height into a card with its content while the others make room, and up and down buttons step from card to card. A block of tiles that part is its other form.
+
+```tsx
+import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+const COLS = 15
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const pillars = [
+  { value: 'shahada', title: 'Shahada', text: 'The testimony that there is no god but Allah, and that Muhammad is His messenger.' },
+  { value: 'salah', title: 'Salah', text: 'Five prayers a day, at dawn, noon, afternoon, sunset and night, facing the Kaaba.' },
+  { value: 'zakat', title: 'Zakat', text: 'One fortieth of the savings held for a year, given to those in need.' },
+  { value: 'sawm', title: 'Sawm', text: 'The fast of Ramadan: no food or drink from dawn until sunset, for a month.' },
+  { value: 'hajj', title: 'Hajj', text: 'The pilgrimage to Mecca, once in a lifetime for those who are able to make it.' },
+]
+
+// Press a pill: it grows into a card with its text while the others make room. The arrows step
+// from card to card without closing one; the cross, or Escape, hands the card back to its pill.
+// Behind them, only the Press demo's fine grid on the page's own colour, centred on the list:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <GlassAccordion className="flex h-[34rem] max-w-xl items-center gap-4 px-4 sm:gap-6">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(15,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-5">
+        <GlassAccordionPrevious aria-label="Previous pillar" />
+        <GlassAccordionNext aria-label="Next pillar" />
+      </div>
+      <GlassAccordionList aria-label="The five pillars of Islam">
+        {pillars.map((pillar) => (
+          <GlassAccordionItem key={pillar.value} value={pillar.value}>
+            <GlassAccordionTrigger>{pillar.title}</GlassAccordionTrigger>
+            <GlassAccordionContent>
+              <p>
+                <span className="font-medium">{pillar.title}.</span> {pillar.text}
+              </p>
+            </GlassAccordionContent>
+          </GlassAccordionItem>
+        ))}
+      </GlassAccordionList>
+      <GlassAccordionClose aria-label="Close" className="absolute end-4 top-4" />
+    </GlassAccordion>
+  )
+}
+```
+
+**Use it for**
+
+- A short list of things to look at one at a time, each with a few lines to say: the five pillars of Islam, the features of a product on a landing page, the steps of a tour beside a picture.
+- Questions and answers, the sections of a settings page, the details of an order: use the tiles (`variant="tiles"`).
+
+**Not for**
+
+- Switching between views of the same thing, where one is always shown: use Tabs.
+- Actions, or a value to pick: use Menu, Dropdown Menu or Select.
+- Content everyone needs to read: do not hide it behind a press.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-accordion.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+- `glass-button.tsx`
+- `glass-layer.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import {
+  GlassAccordion,
+  GlassAccordionClose,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionList,
+  GlassAccordionNext,
+  GlassAccordionPrevious,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
+
+<GlassAccordion>
+  <GlassAccordionPrevious />
+  <GlassAccordionNext />
+
+  <GlassAccordionList>
+    <GlassAccordionItem value="salah">
+      <GlassAccordionTrigger>Salah</GlassAccordionTrigger>
+      <GlassAccordionContent>Five prayers a day, facing the Kaaba.</GlassAccordionContent>
+    </GlassAccordionItem>
+    <GlassAccordionItem value="sawm">
+      <GlassAccordionTrigger>Sawm</GlassAccordionTrigger>
+      <GlassAccordionContent>The fast of Ramadan, from dawn until sunset.</GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordionList>
+
+  <GlassAccordionClose />
+</GlassAccordion>
+```
+
+Closed, every item is a pill as wide as its label. Press one and it grows into a card over 0.45 s (0.3 s with `tempo="quick"`, shrinking back in 0.25 s), width and height together, while the pills above and below make room. Its label leaves at once; the content arrives once the card has room for it, rising a little. Press another pill and the two change places. The motion is that of Chánh Đại's Apple Accordion (MIT), written on the engine's frame so each pill's glass is drawn at the size the pill has on that frame.
+
+A card is closed by Escape, by `GlassAccordionClose`, or by opening another: its own label is gone while it is open. `GlassAccordionPrevious` and `GlassAccordionNext` open the item above or below without closing the card, and skip disabled items. The three buttons show only while a card is open and are yours to place, with classes; leave them out if you do not need them. The items go inside `GlassAccordionList`, and a card is at most 400 px wide and never wider than the accordion less 80 px. `value` and `onValueChange` say which card is open (a list, as UI SDK keeps it), to show something beside the list that goes with it.
+
+The pills wear the glass of everything that opens over the page, Dialog's pane among them: a 60% tint (white, or black on a dark page), a 10 px frost and a rim that bends the page close to the edge. So put the accordion over something: a picture, a coloured section, a page of text. `tint`, `blur` and `optics` on `GlassAccordion` set your own, and the text follows the tone of the glass.
+
+## Tiles
+
+### A block of tiles that part (variant="tiles")
+
+```tsx
+import { GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger } from '@/components/liquid-glass/glass-accordion'
+
+const COLS = 13
+const ROWS = 11
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const questions = [
+  {
+    value: 'hours',
+    question: 'When does the fast begin and end?',
+    answer: 'It begins at dawn, with the call to the fajr prayer, and ends at sunset, with the call to maghrib.',
+  },
+  {
+    value: 'excused',
+    question: 'Who may leave the fast?',
+    answer: 'The sick and the traveller may leave it and make up the days later. Those who cannot fast at all feed a person in need for each day.',
+  },
+  {
+    value: 'fitr',
+    question: 'What is zakat al-fitr?',
+    answer: 'A small charity given for every member of the household before the Eid prayer, so that no one goes without on the day of Eid.',
+  },
+  {
+    value: 'zakat',
+    question: 'How is zakat worked out?',
+    answer: 'One fortieth of the savings above the nisab that have been held for a lunar year.',
+  },
+]
+
+// Press a question: its tile steps away from the block, its corners round, and its height springs
+// open a little past its size while the answer clears from a blur. Press another and the two
+// move together. Behind the tiles, only the Press demo's fine grid on the page's own colour,
+// centred on them: plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  return (
+    <div className="relative isolate flex h-[30rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassAccordion variant="tiles" defaultValue={['hours']} className="max-w-md">
+        {questions.map((item) => (
+          <GlassAccordionItem key={item.value} value={item.value}>
+            <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
+            <GlassAccordionContent>{item.answer}</GlassAccordionContent>
+          </GlassAccordionItem>
+        ))}
+      </GlassAccordion>
+    </div>
+  )
+}
+```
+
+`variant="tiles"` is the accordion for questions and answers. Its items are the accordion's own children, with no list and no buttons. Closed, the tiles lie against each other as one block: only its outer corners are round. Press a question and its tile steps 10 px away from its neighbours, all four of its corners round, and the corners that face it round with them. Its height opens on a spring that goes about a tenth past its size and settles; closing, it sinks as far under its rest height and comes back. The answer clears from a 2 px blur as it fades in. Pressing the open tile closes it, and `bounce={false}` lets the height settle without going past its size.
+
+```tsx
+<GlassAccordion variant="tiles" defaultValue={['hours']}>
+  <GlassAccordionItem value="hours">
+    <GlassAccordionTrigger>When does the fast begin and end?</GlassAccordionTrigger>
+    <GlassAccordionContent>From dawn until sunset.</GlassAccordionContent>
+  </GlassAccordionItem>
+  <GlassAccordionItem value="fitr">
+    <GlassAccordionTrigger>What is zakat al-fitr?</GlassAccordionTrigger>
+    <GlassAccordionContent>A charity given before the Eid prayer.</GlassAccordionContent>
+  </GlassAccordionItem>
+</GlassAccordion>
+```
+
+## More than one open
+
+One item is open at a time. `multiple` lets several stay open: each pill is its own card, and each open tile stands apart. `collapsible={false}` keeps one item open at all times. `value` and `onValueChange` control it; the value is always a list of the open items.
+
+```tsx
+const [open, setOpen] = useState(['profile'])
+
+<GlassAccordion variant="tiles" multiple value={open} onValueChange={setOpen}>
+  <GlassAccordionItem value="profile">…</GlassAccordionItem>
+  <GlassAccordionItem value="billing">…</GlassAccordionItem>
+  <GlassAccordionItem value="team" disabled>…</GlassAccordionItem>
+</GlassAccordion>
+```
+
+## Content the page can find
+
+Closed content leaves the page. `keepMounted` keeps it in the HTML, hidden, so a crawler that runs no script still reads it; `hiddenUntilFound` also lets the browser's find in page match its text, and the item opens when it does. Set either on `GlassAccordion` for every item, or on one `GlassAccordionContent`.
+
+> Speed: the preview above has a Default / Quick switch. Quick plays Emil Kowalski's timings; the default is the speed the glass was made with. Set it on one component with `tempo`, or for the whole page once with `setGlassTempo('quick')`; the prop wins over the page. Nothing extra to install.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassAccordion`: `quick`: a card opens in 0.3 s and closes in 0.25 instead of 0.45, and the tiles move on a stiffer spring (Emil Kowalski's timings). Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
+| `variant` | `'pills' \| 'tiles'` | `'pills'` | Pills that each open into a card, or a block of tiles that part to let one open. |
+| `value / defaultValue / onValueChange` | `string[] / string[] / (value: string[], details) => void` | — | On `GlassAccordion`: the values of the open items. Control them yourself, or let the accordion keep its own state. |
+| `multiple` | `boolean` | `false` | Whether several items can be open at once. |
+| `collapsible` | `boolean` | `true` | Whether the open item can close. `false` keeps one open. |
+| `disabled` | `boolean` | `false` | Stops every item from opening or closing. On `GlassAccordionItem`: that item. |
+| `bounce` | `boolean` | `true` | Tiles: whether the height goes a little past its size before it settles. |
+| `tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `keepMounted / hiddenUntilFound` | `boolean` | `false` | Keep closed content in the page, hidden; let find in page open it. Also on `GlassAccordionContent`, for one item. |
+| `controller` | `AccordionController` | — | From `createAccordionController()`: opens, closes and toggles items from anywhere (`open(value)`, `closeAll()`). |
+| `GlassAccordionList className` | `string` | — | Pills: the column the items stand in (`flex flex-col items-start gap-3`). |
+| `GlassAccordionItem value` | `string` | — | Names the item in the accordion's `value`; the up and down buttons step only to items that have one. `onOpenChange` runs before it opens or closes. |
+| `GlassAccordionItem className` | `string` | — | Classes for the pill (its corners are 28 px; its size belongs to the motion) or for the tile (`px-6` by default; its 18 px corners and the 10 px around an open tile belong to the motion). |
+| `GlassAccordionTrigger / GlassAccordionContent className` | `string` | — | Classes for the label (a pill's: `h-14 ps-3.5 pe-8 text-base font-medium`) and for the content (a card's: `p-7 text-base`). |
+| `GlassAccordionPrevious / Next / Close` | `button props` | — | Pills: the kit's own `GlassButton`, as 36 px discs. `className` places them, `aria-label` names them in your language (default `Previous`, `Next`, `Close`), and `children` replaces the icon. |
+
+## Accessibility
+
+- Every label is a `<button>` inside a heading (`h3`), with `aria-expanded` and `aria-controls`; its content is a `region` named by the label.
+- Pills: focus moves into the card as it opens, and Escape or Close returns it to the pill. The up and down buttons keep focus, so pressing one again keeps stepping; at an end they are `aria-disabled`, not removed.
+- Tiles: Tab moves from question to question; Enter and Space open and close.
+- Closed content is out of the page, or hidden with `keepMounted`, so it is never read or focused while closed.
+- With reduced motion a card or a tile takes its size at once and the content only fades. Without WebGL2 the pills and the tiles are plain frosted panels.
+
+# GlassToaster
+
+> News that arrives on the page: the page leans in towards the place where a toast is about to stand, the toast comes up out of it, and a ripple runs out as the page lets go. Toasts pile up behind the newest one; press the pile and it opens into a list under a header of glass buttons that shows less or clears it. Each toast is swiped away.
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Notification01Icon } from '@hugeicons/core-free-icons'
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createToaster, GlassToaster } from '@/components/liquid-glass/glass-toast'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const NEWS = [
+  { title: 'Event created', description: 'Friday, June 12 at 10:00', action: 'Undo' },
+  { title: 'Message sent', description: 'To the whole design team', action: 'Undo' },
+  { title: 'Hollis joined the board', description: 'They can edit the launch plan', action: 'Open' },
+  { title: 'Invoice sent', description: 'Inès Moreau · $240.00', action: 'View' },
+]
+
+// Press it: at the top right of the screen the page leans in, a toast comes up out of it and a
+// ripple runs out as the page lets go. Press again and the toasts pile up behind the newest.
+// Press the pile and it opens into a list under its header: Show less folds it back, and the
+// cross opens into Clear under the pointer. Swipe a toast down, close it from its
+// corner, or wait: each leaves by itself after five seconds.
+// The toaster here is the demo's own (`createToaster`), so its toasts do not mix with the page's.
+// In an app, place `<GlassToaster />` once and call `toast()` from anywhere.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [toast] = useState(() => createToaster())
+  const count = useRef(0)
+  // The toasts leave with the demo.
+  useEffect(() => () => void toast.dismiss(), [toast])
+  const notify = () => {
+    const news = NEWS[count.current++ % NEWS.length]
+    toast(news.title, { description: news.description, action: { label: news.action } })
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassButton size="lg" icon={<HugeiconsIcon icon={Notification01Icon} />} iconPosition="start" onClick={notify}>
+        Notify
+      </GlassButton>
+      <GlassToaster toaster={toast} title="Notifications" />
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- News that asks nothing of the visitor, or offers one way back: saved, sent, copied, archived with an Undo.
+- The outcome of something that took a moment: an upload, a save over a slow connection. One toast loads, then turns into the result.
+- Something nobody pressed: a message from someone else, a payment that came in.
+
+**Not for**
+
+- A question that must be answered: use Dialog with `alert`. A toast leaves by itself.
+- What is wrong with one field of a form: say it beside the field, where it stays.
+- Every row checked or every key typed: the page leaning in marks a moment, and a moment that repeats is noise. Keep such toasts rare, or give the toaster `gather={false}`.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-toast.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+- `glass-button.tsx`
+- `glass-gather.ts`
+- `glass-layer.tsx`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (the queue and its timers, the top layer, the stack's measures, the swipe, F6 and Escape, the announcements to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+
+// Once, near the root of your app.
+<GlassToaster />
+
+// From anywhere: a component, a server action's callback, plain code.
+toast('Event created')
+toast.success('Changes saved', { description: 'Friday at 10:00' })
+toast('Message archived', { action: { label: 'Undo', onAction: restore } })
+```
+
+Place `GlassToaster` once and call `toast()` from anywhere; it returns the toast's id. As a toast arrives, the page around where it will stand is drawn in towards that place for a third of a second, softening in a ring around it. Half way through, the toast comes up out of it: it fades up as it grows from 80%, lands a little past its size and settles, on the spring Dialog's pane rises on. Then the page lets go and one crest runs outwards, leaving it flat. The toast wears the glass of every surface that opens over the page (Dialog's pane, a Popover, a Menu): a 60% tint, a 10 px frost and a rim that bends the page it covers, and its text follows the tone of the glass.
+
+The stack stands at the top right of the screen unless you place it elsewhere (`side`, `align`). Newer toasts come in front: the ones behind stand as tall as the newest, a little smaller each, and show 10 px under it. It looks the same wherever it stands, the newest on top and the rest under it: at the bottom of the screen the stack stands on its place, so the newest is lifted by the ones under it. Press the pile, or move the keyboard's focus into it, and it opens into a list, as a notification centre does: each toast under the one before it, below a header with the list's name (`title`) and two small glass buttons. The header's row only frosts the page behind it, with the toasts' own blur: no tint, no line, no bend and no edge. The frost has nowhere it begins: it grows from nothing well past the row to twice the toasts' blur under the name, so the name reads over whatever the list covers and no card stands behind it. Show less folds the list back into the pile. The other is a cross that opens into Clear while the pointer is on it, as Show less folds into an arrow, and dismisses every toast. The words are yours to translate (`labels`), `expanded` keeps the stack a list, and a list left with one toast closes by itself. The timers wait while the pointer or focus is in the stack. A toast leaves after five seconds (`duration`, in ms, on one toast or on a toaster made with `createToaster`; `Infinity` keeps it). It can be swiped towards the edge it stands on or the end it is aligned to, the glass following the finger over a picture of the page it already has, and the close button in its corner shows while the pointer is on it. However a toast is closed, it goes where it stands, as a notification does: within a seventh of a second what it says blurs away and the glass fades as it grows a little, so the page shows sharp through it before it has gone. A swiped one goes the same way on its way off to the side.
+
+## Types and promises
+
+`toast.success`, `.info`, `.warning`, `.error` and `.loading` set the toast's type: it brings its own icon, and decides how the toast is announced (an error interrupts, the others wait for a pause). `toast.promise()` shows a loading toast and turns the same toast into the result when the promise settles; each message is a string, or options with a description and an action. A loading toast stays until it is updated or dismissed.
+
+### Every type, and a promise
+
+```tsx
+import { useEffect, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createToaster, GlassToaster } from '@/components/liquid-glass/glass-toast'
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+/** An upload that takes two seconds, and fails every second time. */
+let uploads = 0
+const upload = () => new Promise<void>((resolve, reject) => setTimeout(++uploads % 2 ? resolve : () => reject(new Error('Network error')), 2000))
+
+// Each type brings its own icon, and says how the toast is announced: an error interrupts a
+// screen reader, the others wait for a pause. `toast.promise` shows one toast that loads, then
+// turns into the result in place: saved the first time, failed the second, with a way to retry.
+// The stack stands at the bottom of the screen, at its end (`side`, `align`).
+// Behind the buttons, only the Press demo's fine grid on the page's own colour, centred on them:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [toast] = useState(() => createToaster())
+  // The toasts leave with the demo.
+  useEffect(() => () => void toast.dismiss(), [toast])
+  const send = () => {
+    toast.promise(upload, {
+      loading: 'Uploading photos…',
+      success: { title: 'Photos uploaded', description: '12 photos added to Summer trip' },
+      error: { title: 'Upload failed', description: 'Check your connection and try again.', action: { label: 'Retry', onAction: send } },
+    })
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl items-center justify-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <div className="flex max-w-sm flex-wrap justify-center gap-3">
+        <GlassButton onClick={() => toast.success('Changes saved')}>Success</GlassButton>
+        <GlassButton onClick={() => toast.info('A new version is ready', { description: 'Reload the page to use it.' })}>Info</GlassButton>
+        <GlassButton onClick={() => toast.warning('Storage is almost full')}>Warning</GlassButton>
+        <GlassButton onClick={() => toast.error('Changes not saved', { description: 'You are offline. Reconnect, then try again.' })}>Error</GlassButton>
+        <GlassButton onClick={send}>Promise</GlassButton>
+      </div>
+      <GlassToaster toaster={toast} side="bottom" align="end" />
+    </div>
+  )
+}
+```
+
+## Actions
+
+An `action` is a soft pill at the end of the toast, like Undo; with an `href` it is a link. Pressing it runs `onAction` and closes the toast, and a Promise returned from it keeps the toast open and the button pending until it settles. A `cancel` is a second button, plain text beside the action, that only dismisses (`GlassToastClose` in a toast you render yourself). `onDismiss` tells you why a toast is closing (`timeout`, `swipe`, `close-press`, `escape-key`, `action`), and `dismissible: false` takes the swipe, Escape and the corner button away for a toast that has to be answered with its own button.
+
+```tsx
+const id = toast('Message archived', {
+  action: { label: 'Undo', onAction: async () => { await restore() } },
+  onDismiss: ({ reason }) => console.log(reason),
+})
+
+toast.update(id, { title: 'Message restored', type: 'success' })
+toast.dismiss(id) // or toast.dismiss() for every toast
+```
+
+## A toast of your own
+
+The toaster's children render each toast. `GlassToast` is the pane of glass; put `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction` and `GlassToastClose` in it, and anything of yours beside them. Empty, each part shows the text of the toast it is in. `icon` replaces the type's icon with an avatar or an app's mark, and whatever else a toast needs travels in `data`. `side` and `align` place the stack: `top` or `bottom`, and `start`, `center` or `end`; the page leans in wherever it stands.
+
+### Messages, at the bottom of the screen
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Mail01Icon } from '@hugeicons/core-free-icons'
+import { useEffect, useRef, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { createToaster, GlassToast, GlassToastAction, GlassToastDescription, GlassToastTitle, GlassToaster } from '@/components/liquid-glass/glass-toast'
+
+type Sender = { initials: string; color: string }
+
+const COLS = 13
+const ROWS = 7
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+const MESSAGES = [
+  { title: 'Hollis Grant', description: 'Can you review the draft before noon?', data: { initials: 'HG', color: '#2563eb' } },
+  { title: 'Inès Moreau', description: 'The invoice went out this morning.', data: { initials: 'IM', color: '#db2777' } },
+  { title: 'Tomás Rey', description: 'Lunch at one? The usual place.', data: { initials: 'TR', color: '#059669' } },
+]
+
+// A toast of your own: the toaster's children render each toast, and whatever else it needs
+// comes in `data`. Here every message carries its sender, drawn as a disc of flat colour before
+// the text, and the stack stands at the bottom of the screen, in the middle: the page leans in
+// towards it there. Swipe a message down to dismiss it.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
+export default function Demo() {
+  const [toast] = useState(() => createToaster({ duration: 8000 }))
+  const [replied, setReplied] = useState('')
+  const count = useRef(0)
+  // The toasts leave with the demo.
+  useEffect(() => () => void toast.dismiss(), [toast])
+  const receive = () => {
+    const message = MESSAGES[count.current++ % MESSAGES.length]
+    toast({ ...message, action: { label: 'Reply', onAction: () => setReplied(message.title) } })
+  }
+  return (
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-4">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassButton size="lg" icon={<HugeiconsIcon icon={Mail01Icon} />} iconPosition="start" onClick={receive}>
+        New message
+      </GlassButton>
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 dark:text-neutral-400">
+        {replied && `Replying to ${replied}`}
+      </p>
+      <GlassToaster toaster={toast} side="bottom" align="center" aria-label="Messages">
+        {(item) => {
+          const sender = item.data as Sender
+          return (
+            <GlassToast
+              icon={
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold text-white" style={{ background: sender.color }}>
+                  {sender.initials}
+                </span>
+              }
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <GlassToastTitle />
+                <GlassToastDescription />
+              </div>
+              <GlassToastAction />
+            </GlassToast>
+          )
+        }}
+      </GlassToaster>
+    </div>
+  )
+}
+```
+
+## The page leaning in
+
+The lean is `gatherPage()`, in `glass-gather.ts`, and it is ported from the page effect of glimm (glimm.dev, MIT): the gather that reads the page further out around a point, the ring of blur around it, and the crest and trough of the ripple are its, with its numbers, but for the ring, which is wider for a toast: 40 px of blur where glimm has 16 (Sweep's lean keeps 16). glimm moves the page itself, which takes HTML-in-Canvas (Chrome 157 and later). This moves a picture of the page, painted by the kit's own `dom-snapshot`, so it runs wherever WebGL2 does. The picture is of the field around the toast alone and is taken once (again every 120 ms only while something in it moves by itself), and it shows only where it moves the page: everywhere else, and before and after, the page under it is the page. A scroll or a resize lets go at once. It carries no colour band of its own.
+
+```tsx
+// The page stays still: toasts only come up.
+<GlassToaster gather={false} />
+
+// The lean by itself, for something of your own that arrives (a point of the viewport, CSS px).
+import { gatherPage } from '@/components/liquid-glass/glass-gather'
+
+gatherPage({ x: 640, y: 80 })
+
+// The lean alone, for a page that waits on something it was asked for: you say how far in it is
+// (0 to 1 is a toast's own lean; up to 2 is further in) and when it ends. `keep` is left as it
+// is while the page leans in around it. The ripple is yours to run too: where its crest is, as a
+// share of the field (0 to 1), and how strong.
+import { leanPage } from '@/components/liquid-glass/glass-gather'
+
+const page = leanPage({ x: 640, y: 400 }, { keep: button })
+page?.lean(1)
+page?.ripple(0.4, 1)
+page?.end()
+```
+
+An error (`toast.error`) is the same glass tinted red, pale on a light page and deep on a dark one, and its mark is red: it reads as a problem before a word of it is read.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `toast(message, options) / toast(options)` | `(…) => string` | — | Shows a toast and returns its id. `toast.success`, `.info`, `.warning`, `.error` and `.loading` set the type; `toast.promise(promise, { loading, success, error })` follows a promise; `toast.update(id, options)` changes one and `toast.dismiss(id?)` closes one, or all. |
+| `title / description` | `ReactNode` | — | On a toast: the main message, and more detail under it. |
+| `duration` | `number` | `5000` | On a toast, or in `createToaster({ duration })`: how long it shows, in ms. `Infinity` keeps it until it is dismissed. Timers wait while the pointer or focus is in the stack, and while the page is hidden. |
+| `action` | `{ label, onAction?, href?, dismiss? }` | — | On a toast: a button that does something, like Undo. A Promise from `onAction` keeps the toast open until it settles; `href` makes it a link. |
+| `cancel / dismissible / onDismiss` | `{ label, onCancel? } / boolean / (details) => void` | — | On a toast: a button that only dismisses it, whether the visitor can dismiss it (default `true`), and a callback with the reason it closes; `details.cancel()` keeps it. |
+| `id / type / priority / data` | `string / ToastType / 'polite' \| 'assertive' / unknown` | — | On a toast: an id of your own (a toast with an id that is showing is updated in place), its type, how it is announced, and anything else for your own rendering. |
+| `GlassToaster side / align` | `'top' \| 'bottom' / 'start' \| 'center' \| 'end'` | `'top' / 'end'` | Where the stack stands: the top right corner by default. On either side the newest is on top and the rest show under it. Swiping towards the side dismisses a toast and, unless it is centred, so does swiping towards the end it is aligned to. |
+| `GlassToaster gather` | `boolean` | `true` | The page leans in towards a toast as it arrives, and ripples as it lets go. `false` leaves the page still. |
+| `GlassToaster maxVisible / expanded` | `number / boolean` | `3 / false` | How many toasts show at once (the rest wait, with their timers stopped), and whether the stack is always a list (its header then has no Show less). |
+| `GlassToaster title / labels` | `ReactNode / { less?: string; clear?: string }` | `— / { less: 'Show less', clear: 'Clear' }` | The name of the open list, at the start of its header (left out: the two buttons alone), and the words on those buttons, in the page's language. |
+| `GlassToaster closeLabel` | `string` | `'Close'` | The name of the × in each toast's corner, for screen readers. Write it in the page's language. |
+| `GlassToaster offset` | `number` | `16` | How far the stack keeps from the edges of the screen, in px. |
+| `GlassToaster toaster` | `Toaster` | — | From `createToaster()`: a second queue, for a second toaster with its own toasts. |
+| `GlassToaster shortcut / aria-label` | `string \| null / string` | `'F6' / 'Notifications'` | The key that moves focus into the stack and back (`null` turns it off), and the name of the region: set it in the page's language. |
+| `GlassToaster tint / blur / optics` | `number / number / GlassOptics` | `0.6 / 10.25` | The toasts' glass, as on Card: how much tint covers the page, how much it is frosted (px), and the fine-tuning. |
+| `GlassToaster children` | `(toast, item) => ReactNode` | — | Renders each toast, with `GlassToast` and its parts. Left out, a toast shows its icon, title, description, cancel button and action. |
+| `GlassToast icon` | `ReactNode` | — | What stands before the text, in place of the type's icon. `null`: nothing. |
+| `GlassToast className` | `string` | — | Classes for the pane: `rounded-[22px]` by default. |
+| `GlassToastTitle / GlassToastDescription` | `children, className` | — | The toast's title and description; the toast's own text when they have no children. |
+| `GlassToastAction onAction / dismiss` | `(event, details) => unknown / boolean` | — | The action's button. `onAction` runs in place of the toast's own; `dismiss={false}` keeps the toast open after it. |
+| `GlassToastClose action` | `() => unknown` | — | A text button that closes the toast. Its `action` runs first; a Promise from it keeps the toast open until it settles. |
+
+## Accessibility
+
+- Every toast is announced once through a live region, without taking focus: politely, and an error at once. Keep messages short, and give one that has to stay `duration: Infinity`.
+- While it has toasts the stack is a landmark named Notifications: set `aria-label` in the page's language.
+- F6 moves focus to the newest toast and back, and the pile opens into a list as the keyboard's focus comes in; Tab goes through the header's buttons, the toasts and their buttons, and Escape dismisses the toast that has focus. The stack stays reachable over a modal dialog.
+- The timers wait while the pointer or focus is in the stack, while the page is hidden and while its window is inactive.
+- With reduced motion the page stays still and a toast only fades. Without WebGL2 it is a plain frosted panel, and the page stays still too.
+
+# GlassDateReel
+
+> A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK's Date Input, so the keyboard, typing and the form work as in any date field.
+
+```tsx
+import { createDateInputController } from '@ui-sdk/react/date-input'
+import { useId, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+
+/** Tomorrow at nine, and the next Monday at nine. */
+const at = (days: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  d.setHours(9, 0, 0, 0)
+  return iso(d)
+}
+const lang = () => document.documentElement.lang || undefined
+const nextMonday = () => (8 - new Date().getDay()) % 7 || 7
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+// Flick a reel: it glides on and lands on an entry. Drag the year past its end and it stretches
+// back. The buttons set the value through UI SDK's controller and the reels turn to it, one after
+// another; the orange and the green are tinted glass, the middle one clear. The band across the
+// reels is a flat fill, not glass, and nothing is drawn behind them. The reels, the buttons and the
+// line under them speak the page's language.
+export default function Demo() {
+  const label = useId()
+  const [send] = useState(createDateInputController)
+  const [value, setValue] = useState<string | null>(null)
+  // Set once a reel has come to rest, so only in the browser.
+  const when = value ? new Date(value) : null
+  return (
+    <div className="flex h-[26rem] w-full max-w-xl flex-col items-center justify-center gap-5">
+      <span id={label} className="sr-only">
+        <Say en="Send at" tr="Gönderim zamanı" />
+      </span>
+      <GlassDateReel aria-labelledby={label} controller={send} defaultValue={at(1)} minuteStep={5} onValueChange={setValue} />
+      <div className="flex flex-wrap justify-center gap-2">
+        <GlassButton size="sm" material="tinted" className="bg-orange-500 text-white" onClick={() => send.setValue(at(0).slice(0, 11) + pad(Math.min(23, new Date().getHours() + 1)) + ':00')}>
+          <Say en="In an hour" tr="Bir saat sonra" />
+        </GlassButton>
+        <GlassButton size="sm" onClick={() => send.setValue(at(1))}>
+          <Say en="Tomorrow, 9:00" tr="Yarın, 09:00" />
+        </GlassButton>
+        <GlassButton size="sm" material="tinted" className="bg-purple-600 text-white" onClick={() => send.setValue(at(nextMonday()))}>
+          <Say en="Monday, 9:00" tr="Pazartesi, 09:00" />
+        </GlassButton>
+      </div>
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 tabular-nums dark:text-neutral-400">
+        {when ? when.toLocaleString(lang(), { weekday: 'long', month: 'long', day: 'numeric', hour: lang() === 'tr' ? '2-digit' : 'numeric', minute: '2-digit' }) : ''}
+      </p>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A time that is near and roughly known: sending later, a reminder, a booking in the next weeks.
+- A time alone (`mode="time"`), with a minute step that matches what can be booked (`minuteStep`).
+- A touch screen, where turning a wheel is quicker than typing digits.
+
+**Not for**
+
+- A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK's Date Input.
+- Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.
+
+Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
+
+- `glass-date-reel.tsx`
+- `dom-snapshot.ts`
+- `engine.ts`
+
+Then add the packages they import:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+> The behaviour (the segments in the locale's order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK's Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+<GlassDateReel aria-label="Send at" defaultValue="2026-12-10T09:00" minuteStep={5} onValueChange={(value) => schedule(value)} />
+```
+
+The value is UI SDK's: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language's: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK's controller (`createDateInputController()`): the wheels turn to it one after another.
+
+The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the kit's own code (`DATE_REEL`): a row turns the drum 20° and narrows as it turns away, under the finger the drum's face moves with it, a flick slows by friction and is reshaped a little so that it lands on an entry exactly, and a wheel let go settles on a spring that does not bounce. The band across the wheels is a flat fill, not glass, and a sharp copy of the wheels above it shows what it holds.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `'datetime' \| 'date' \| 'time'` | `'datetime'` | Which wheels: the date and the time, the date alone, or the time alone (on UI SDK's Time Input). |
+| `value / defaultValue / onValueChange` | `string \| null` | — | As on UI SDK's Date Input, with the reason for each change. Left out, the wheels start at now. |
+| `min / max` | `string` | — | The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default). |
+| `minuteStep` | `1 \| 5 \| 10 \| 15 \| 30` | `1` | Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one. |
+| `hourCycle` | `12 \| 24` | — | A 12 or 24 hour clock. Defaults to the locale's: 12 in American English, 24 in Turkish. |
+| `locale` | `string` | — | The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page's language. |
+| `unavailable` | `DateMatchers` | — | Dates that can't be chosen, as in UI SDK's Calendar. |
+| `intro` | `boolean` | `true` | The wheels turn in one after another the first time the picker is seen. |
+| `controller` | `DateInputController` | — | UI SDK's controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way. |
+| `name / form / required / disabled / readOnly` | `UI SDK Date Input` | — | As on UI SDK's Date Input: the form submits the ISO value under `name`. |
+
+## Accessibility
+
+- It is UI SDK's group of spinbuttons, named by its Field's label or `aria-label`: each wheel is the input of its segment, named by its unit and read with its value.
+- Tab moves from wheel to wheel; the arrow keys, Page Up and Page Down, Home and End and digits change the focused one, and the wheel turns to what they set.
+- On a phone a press turns the wheel and brings up no keyboard.
+- With reduced motion the wheels go to their entry at once and only fade in.
 
 # GlassDatePicker
 
@@ -3656,9 +5261,9 @@ export default function Demo() {
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-date-picker.tsx`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-date-picker.tsx`
 - `glass-layer.tsx`
 - `glass-popup.tsx`
 
@@ -3709,80 +5314,88 @@ Type a date and press Enter or leave the field: it reads the order of the page's
 - Text that is not a date sets `aria-invalid` and the field's edge turns red; its form won't submit until it is a date again or empty.
 - With reduced motion the calendar opens and closes at once. Without WebGL2 it is a plain frosted field and calendar.
 
-# GlassToaster
+# sweepPage
 
-> The short message that rises after an action, such as "Saved" or "Could not refresh", on a pane of frosted glass. It stays a few seconds and goes; several gather into a stack that fans out under the pointer.
+> A page that turns behind a wave of colour: the page leans in towards where the wave will come from while the work runs and is struck further in when it is done, a wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
 
 ```tsx
-import { Download, RefreshCw, Bookmark } from 'lucide-react'
-import { useEffect, useId, useState, type CSSProperties } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowUp02Icon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
 
-import { GlassButton } from '@/components/liquid-glass'
-import { GlassToaster, createToaster } from '@/components/liquid-glass/glass-toast'
+import { GlassActionButton } from '@/components/liquid-glass'
 
-// A month of prices as bars of flat colour, and the three things a dashboard says afterwards:
-// Refresh (a loading toast that turns into its result), Save mark (a plain toast with Undo) and
-// Export (an error with Retry). Press them a few times: the toasts gather into a stack over the
-// bars, fan out under the pointer, and go after four seconds.
-const bars = [38, 52, 46, 61, 57, 70, 64, 78, 72, 85, 80, 92, 88, 74, 82, 96]
-const colours = ['#0a84ff', '#30d158', '#ff9f0a', '#ff375f', '#bf5af2']
+// The wave's four colours, from the back of it to its front: deep, vivid, light, pale.
+const GREEN = ['#009646', '#35ba00', '#8ceb5a', '#c4ff78']
 
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const COLS = 13
+const ROWS = 7
 
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Press it: the page leans in towards the button while the payment runs and is struck further in
+// when it is done; the button lands its success (the glass swells and turns green, a check draws
+// itself in) and a wave of colour opens from under it over the whole screen, with the next page
+// behind it.
+// The button is a GlassActionButton with `sweep`: its own action is the work the page waits on (a
+// timer stands in for the request here) and `change` is what turns the page. It runs inside a
+// view transition, so the new page has to be there when it returns: the button flushes the update.
+// `from: 'center'` is a ring out of the button; leave it out for a wave from the top of the screen.
+// `colors` makes the wave green, as the button turns: that green is the button's own class, read
+// from its `data-state`. `icon` is the droplet's arrow, pointing up here.
+// The button takes no second press until the turn is over: the sweep sees to that. Where nothing
+// can play (reduced motion, no WebGL, no view transitions) the page just turns.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
-  // In your app: one <GlassToaster /> near the root, and `toast` from the same file. Here the
-  // demo keeps a queue of its own, so its toasts never mix with another demo's.
-  const [toast] = useState(() => createToaster({ duration: 4000 }))
-  useEffect(() => () => void toast.dismiss(), [toast])
-  // The toasts rise over this stage (CSS anchor positioning); where a browser lacks it, they
-  // sit at the bottom of the window, as they would in an app.
-  const anchor = `--toasts-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
-  const [exports, setExports] = useState(0)
-
-  const refresh = () =>
-    toast.promise(() => wait(1400), { loading: 'Refreshing prices…', success: 'Prices refreshed', error: 'Could not refresh' })
-  const save = () =>
-    toast('Mark saved', {
-      description: 'AAPL at $231.40',
-      action: { label: 'Undo', onAction: () => void toast('Mark removed') },
-    })
-  // Every other export fails, so both outcomes show.
-  const exportCsv = () => {
-    const fails = exports % 2 === 0
-    setExports((n) => n + 1)
-    if (!fails) return void toast.success('Exported', { description: 'prices-november.csv' })
-    toast.error('Could not export', {
-      description: 'The file server did not answer.',
-      action: { label: 'Retry', onAction: () => void toast.success('Exported', { description: 'prices-november.csv' }) },
-    })
-  }
-
+  const [paid, setPaid] = useState(false)
+  // Changed to hand the button back: its droplet splits off again and the label morphs back.
+  const [order, setOrder] = useState(0)
   return (
-    <div className="relative isolate flex h-[30rem] w-full max-w-xl flex-col items-center overflow-hidden pt-14" style={{ anchorName: anchor } as CSSProperties}>
-      {/* The backdrop the glass bends: flat bars and a price, plain DOM. */}
-      <div aria-hidden className="absolute inset-x-6 bottom-0 -z-10 flex h-64 items-end gap-1.5">
-        {bars.map((height, i) => (
-          <span key={i} className="flex-1 rounded-t-md" style={{ height: `${height}%`, background: colours[i % colours.length] }} />
+    <div className="relative isolate flex h-[22rem] w-full max-w-xl flex-col items-center justify-center gap-6 text-center">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
         ))}
       </div>
-      <p aria-hidden className="text-5xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">$48,210.32</p>
-      <p aria-hidden className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Portfolio · November</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-        <GlassButton icon={<RefreshCw />} onClick={refresh}>
-          Refresh
-        </GlassButton>
-        <GlassButton icon={<Bookmark />} onClick={save}>
-          Save mark
-        </GlassButton>
-        <GlassButton icon={<Download />} onClick={exportCsv}>
-          Export
-        </GlassButton>
-      </div>
-      <GlassToaster
-        toaster={toast}
-        align="center"
-        style={{ positionAnchor: anchor, bottom: 'anchor(bottom)', left: 'anchor(center)' } as CSSProperties}
-      />
+      {/* As tall above the button as below it, so the button stays in the middle of the grid. */}
+      <p className="flex h-10 items-end text-4xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">{paid ? 'Paid' : '$48.00'}</p>
+      <GlassActionButton
+        resetKey={order}
+        size="lg"
+        material="tinted"
+        className="bg-neutral-900 text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] data-[state=success]:text-neutral-950 dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-neutral-950"
+        pendingLabel="Paying"
+        successLabel="Paid"
+        onAction={() => new Promise((done) => setTimeout(done, 600))}
+        icon={<HugeiconsIcon icon={ArrowUp02Icon} strokeWidth={2} />}
+        sweep={{ from: 'center', colors: GREEN, change: () => setPaid(true) }}
+      >
+        Pay now
+      </GlassActionButton>
+      <p className="h-10 text-sm text-neutral-600 dark:text-neutral-400">
+        {paid ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPaid(false)
+              setOrder((n) => n + 1)
+            }}
+            className="cursor-pointer underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white"
+          >
+            Back to the order
+          </button>
+        ) : (
+          'Two tickets, Friday at 20:00'
+        )}
+      </p>
     </div>
   )
 }
@@ -3790,162 +5403,260 @@ export default function Demo() {
 
 **Use it for**
 
-- Saying what an action did once it is done: Saved, Exported, Prices refreshed.
-- An error the person can carry on past, with one way to answer it: Retry, Undo, View.
-- Something slow that runs in the background: a loading toast that turns into its result.
+- The one step that changes everything on the screen: signing in, paying, opening the product from its landing page.
+- A page that has to wait for something first (a route that loads, a request): the lean is the wait, and the wave leaves when it is over.
+- The end of a Slide to Confirm: the page starts leaning in while the thumb is still being pulled (`pullPage`).
 
 **Not for**
 
-- A question that needs an answer before going on: use a dialog.
-- Something that must stay on screen: a toast goes by itself. Show it on the page, or give the toast `duration: Infinity`.
-- A label on a control: use Badge.
+- Every link and every tab: it takes the whole screen for two seconds. Ordinary navigation just navigates.
+- Something that changes a part of the page: a Dialog, a Popover or an Accordion opens where it is.
+- News nobody asked for: that is Toast. Its page leans in the same way, and stays the same page.
 
 Copy these files from https://github.com/StephenSHorton/ui-sdk-glass (`src/components/liquid-glass/`) into your project's `components/liquid-glass/`, byte for byte, keeping their folders:
 
+- `glass-sweep.ts`
 - `dom-snapshot.ts`
 - `engine.ts`
-- `glass-layer.tsx`
-- `glass-toast.tsx`
+- `glass-gather.ts`
+- `glass-wave-model.ts`
+- `glass-wave-renderer.ts`
 
-Then add the packages they import:
-
-```bash
-npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-```
-
-> The behaviour (the queue and its timers, the stack, swiping, the keyboard, and how each toast is announced to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+> Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.
 
 ## Usage
 
-Place `GlassToaster` once, near your app's root, and call `toast()` from anywhere: a click handler, a fetch, code outside React. Both come from `glass-toast` (and from the index).
-
 ```tsx
-import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { GlassButton } from '@/components/liquid-glass'
+import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
-// Once, near the root.
-<GlassToaster />
+function open(button: Element) {
+  const work = router.preloadRoute({ to: '/app' })      // what the page waits on
+  const change = () => router.navigate({ to: '/app' })  // what turns it
+  // false: nothing plays here (reduced motion, no WebGL, no view transitions).
+  if (!sweepPage({ ...sweepFrom(button), work, change })) work.then(change)
+}
 
-// Plain, with a line under it and one action.
-toast('Mark saved', {
-  description: 'AAPL at $231.40',
-  action: { label: 'Undo', onAction: undoMark },
-})
-
-// An error: red-tinted glass and a red mark, announced at once.
-toast.error('Could not refresh', { action: { label: 'Retry', onAction: refresh } })
-
-// Loading, then its result, in the same toast.
-toast.promise(refresh, {
-  loading: 'Refreshing prices…',
-  success: 'Prices refreshed',
-  error: 'Could not refresh',
-})
+<GlassButton onClick={(event) => open(event.currentTarget)}>Open the app</GlassButton>
 ```
 
-## Examples
+`sweepFrom(control)` gives the sweep what it needs from the control that was pressed: the point the page leans in towards, which is where the wave will come from (the place on that side of the screen in line with the control, or the control itself for a ring), and the control itself, which is left as it is while the page leans in. `work` is a promise the page waits on. The page leans in for as long as it takes, a second and a half at the least, and is struck further in when it settles. Then `change` runs, inside a view transition: whatever it does (a navigation, a state update flushed with `flushSync`), the new page has to be there when it returns or resolves. The wave crosses, with the old page still ahead of it and the new one behind, and a ripple leaves the control through the old page. The new page takes presses as soon as the wave's front has left the screen, and a press, a scroll or a key ends the turn at once. One sweep plays at a time, and what was pressed takes no second press until the turn is over (it is `inert` for that long). A `work` that fails lets the page go without turning it.
 
-### After Refresh, Save and Export
+## Where it comes from, and its colours
+
+`from` is where the wave comes from: `top` (the default), `bottom`, `left` or `right` send a front across the screen from that side; `center` opens a ring from under the control instead: the wave goes around the control, never over it, and the control stays in front until the ring has left it behind. The page leans in towards the same place the wave comes from, so the bend and the light are one thing. `colors` is four colours of your own, as hex; `null` is the kit's own palette (cyan, blue, indigo, purple). The wave runs through the four, read from its back to its front: deep, vivid, light, pale. The pale one rides ahead of the front, and the deep one trails it. Give them to one call, or set them once for the whole app on `SWEEP`, the object every sweep reads its defaults from. Choose below and play it: a set fills the four colours, and each of the four can be changed. What you see is what the call under the button gives you.
+
+### Choose a side and four colours, then play it
 
 ```tsx
-import { Download, RefreshCw, Bookmark } from 'lucide-react'
-import { useEffect, useId, useState, type CSSProperties } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
-import { GlassButton } from '@/components/liquid-glass'
-import { GlassToaster, createToaster } from '@/components/liquid-glass/glass-toast'
+import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { sweepFrom, sweepPage, type SweepFrom } from '@/components/liquid-glass/glass-sweep'
 
-// A month of prices as bars of flat colour, and the three things a dashboard says afterwards:
-// Refresh (a loading toast that turns into its result), Save mark (a plain toast with Undo) and
-// Export (an error with Retry). Press them a few times: the toasts gather into a stack over the
-// bars, fan out under the pointer, and go after four seconds.
-const bars = [38, 52, 46, 61, 57, 70, 64, 78, 72, 85, 80, 92, 88, 74, 82, 96]
-const colours = ['#0a84ff', '#30d158', '#ff9f0a', '#ff375f', '#bf5af2']
+// Sets of four to start from, each read from the back of the wave to its front.
+// `null` is the kit's own palette.
+const SETS: { name: string; colors: string[] | null }[] = [
+  { name: 'Kit', colors: null },
+  { name: 'Green', colors: ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc'] },
+  { name: 'Ocean', colors: ['#18c8ff', '#2f6bff', '#5b3dff', '#19e0c4'] },
+  { name: 'Sunset', colors: ['#ffc233', '#ff7a2f', '#ff3d6e', '#b45cff'] },
+  { name: 'Candy', colors: ['#ff5ac8', '#ffc233', '#30d5ff', '#8a5cff'] },
+  { name: 'Mono', colors: ['#f0f0f5', '#b9bcc8', '#f0f0f5', '#8f93a3'] },
+]
+/** What the four fields show while the kit's palette is on: its own colours, near enough. */
+const KIT = ['#35d6f2', '#2f7dff', '#5a4bff', '#9a4dff']
+const same = (a: string[] | null, b: string[] | null) => (a && b ? a.join() === b.join() : a === b)
 
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const COLS = 13
+const ROWS = 9
 
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// Choose where the wave comes from and what it is coloured with, then play it: what you see is
+// what `from` and `colors` give you. The wave bends and blurs the page as it passes and leaves its
+// colour on the edges. A side of the screen sends a front across it; Button (`center`) opens a
+// ring from under the button, and the page leans in towards the same place the wave comes from.
+// A set fills the four colours, and each of the four can be changed: they are read from the back
+// of the wave to its front (deep, vivid, light, pale). Kit is the kit's own palette
+// (`colors: null`).
+// The line under the button is the call as it stands, ready to copy.
+// Behind the button, only the Press demo's fine grid on the page's own colour, centred on it:
+// plain DOM, every cell draws its own top and left line, fainter towards the edge.
 export default function Demo() {
-  // In your app: one <GlassToaster /> near the root, and `toast` from the same file. Here the
-  // demo keeps a queue of its own, so its toasts never mix with another demo's.
-  const [toast] = useState(() => createToaster({ duration: 4000 }))
-  useEffect(() => () => void toast.dismiss(), [toast])
-  // The toasts rise over this stage (CSS anchor positioning); where a browser lacks it, they
-  // sit at the bottom of the window, as they would in an app.
-  const anchor = `--toasts-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
-  const [exports, setExports] = useState(0)
+  const [from, setFrom] = useState<SweepFrom>('top')
+  const [colors, setColors] = useState(SETS[2].colors)
+  const [turned, setTurned] = useState(false)
+  const turning = useRef(false)
 
-  const refresh = () =>
-    toast.promise(() => wait(1400), { loading: 'Refreshing prices…', success: 'Prices refreshed', error: 'Could not refresh' })
-  const save = () =>
-    toast('Mark saved', {
-      description: 'AAPL at $231.40',
-      action: { label: 'Undo', onAction: () => void toast('Mark removed') },
-    })
-  // Every other export fails, so both outcomes show.
-  const exportCsv = () => {
-    const fails = exports % 2 === 0
-    setExports((n) => n + 1)
-    if (!fails) return void toast.success('Exported', { description: 'prices-november.csv' })
-    toast.error('Could not export', {
-      description: 'The file server did not answer.',
-      action: { label: 'Retry', onAction: () => void toast.success('Exported', { description: 'prices-november.csv' }) },
-    })
+  const play = (button: Element) => {
+    if (turning.current) return
+    turning.current = true
+    const work = new Promise((done) => setTimeout(done, 300))
+    const change = () => {
+      turning.current = false
+      flushSync(() => setTurned((was) => !was))
+    }
+    if (!sweepPage({ ...sweepFrom(button, from), colors, work, change })) work.then(change)
   }
 
   return (
-    <div className="relative isolate flex h-[30rem] w-full max-w-xl flex-col items-center overflow-hidden pt-14" style={{ anchorName: anchor } as CSSProperties}>
-      {/* The backdrop the glass bends: flat bars and a price, plain DOM. */}
-      <div aria-hidden className="absolute inset-x-6 bottom-0 -z-10 flex h-64 items-end gap-1.5">
-        {bars.map((height, i) => (
-          <span key={i} className="flex-1 rounded-t-md" style={{ height: `${height}%`, background: colours[i % colours.length] }} />
+    // Three rows, the outer two as tall as each other: the button stays in the middle of the grid.
+    <div className="relative isolate grid h-[27rem] w-full max-w-xl grid-rows-[1fr_auto_1fr] justify-items-center text-neutral-900 dark:text-white">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
         ))}
       </div>
-      <p aria-hidden className="text-5xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">$48,210.32</p>
-      <p aria-hidden className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Portfolio · November</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-        <GlassButton icon={<RefreshCw />} onClick={refresh}>
-          Refresh
-        </GlassButton>
-        <GlassButton icon={<Bookmark />} onClick={save}>
-          Save mark
-        </GlassButton>
-        <GlassButton icon={<Download />} onClick={exportCsv}>
-          Export
-        </GlassButton>
+      <div className="flex flex-col items-center justify-end gap-3 pb-6">
+        <GlassTabs
+          aria-label="Where the wave comes from"
+          size="sm"
+          value={from}
+          onValueChange={setFrom}
+          options={[
+            { value: 'top', label: 'Top' },
+            { value: 'bottom', label: 'Bottom' },
+            { value: 'left', label: 'Left' },
+            { value: 'right', label: 'Right' },
+            { value: 'center', label: 'Button' },
+          ]}
+        />
+        <div role="group" aria-label="Colours" className="flex max-w-[13rem] flex-wrap justify-center gap-1 sm:max-w-none">
+          {SETS.map((set) => {
+            const on = same(colors, set.colors)
+            return (
+              <button
+                key={set.name}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setColors(set.colors)}
+                className={`h-7 rounded-full px-3 text-xs font-medium transition-colors ${on ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'bg-black/[0.05] text-neutral-600 hover:text-neutral-900 dark:bg-white/[0.08] dark:text-neutral-400 dark:hover:text-white'}`}
+              >
+                {set.name}
+              </button>
+            )
+          })}
+        </div>
+        {/* The four colours of the wave, from its back to its front. Each can be changed. */}
+        <div className="flex h-9 items-center gap-2">
+          {(colors ?? KIT).map((color, i) => (
+            <input
+              key={i}
+              type="color"
+              aria-label={`Colour ${i + 1}`}
+              value={color}
+              onChange={(event) => setColors((colors ?? KIT).map((was, j) => (j === i ? event.target.value : was)))}
+              className="size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+            />
+          ))}
+        </div>
       </div>
-      <GlassToaster
-        toaster={toast}
-        align="center"
-        style={{ positionAnchor: anchor, bottom: 'anchor(bottom)', left: 'anchor(center)' } as CSSProperties}
-      />
+      <GlassButton size="lg" onClick={(event) => play(event.currentTarget)}>
+        {turned ? 'Play it back' : 'Play'}
+      </GlassButton>
+      <div className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
+        <p className="text-sm font-medium">{turned ? 'Page two' : 'Page one'}</p>
+        <code className="max-w-full font-mono text-xs break-words text-neutral-600 dark:text-neutral-400">
+          sweepPage({'{'} ...sweepFrom(button, '{from}'), colors: {colors ? `['${colors.join("', '")}']` : 'null'}, work, change {'}'})
+        </code>
+      </div>
     </div>
   )
 }
 ```
 
-A toast comes up from the edge and fades in, stays four seconds here (five by default) and fades out. A new one comes in front and pushes the last one back, smaller, with only its glass peeking out above; three show at once (`maxVisible`) and the rest wait their turn, their timers stopped. Under the pointer or focus the stack fans out, each toast at its own height, and every timer waits. Swipe a toast down or towards the side it sits on to send it away; a short swipe springs back. This example keeps the stack over its own stage with CSS anchor positioning (`position-anchor` on the region); in an app it sits at the window's edge.
+```tsx
+import { SWEEP, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
-Each toast is Card's glass: the rim pulls what is behind towards the middle, a 5 px frost (`blur`) and a 70% tint (`tint`), white on a light page and black on a dark one, with a soft shadow. It is a surface, so it takes no light of its own; its action and its × light it where they are pressed. The glass follows the toast as the stack moves and as it is swiped, so it always bends what lies behind it now. An error is the same glass tinted red, pale on a light page and deep on a dark one, with a red mark; a success has a check that draws itself in, a loading toast a turning ring, a warning an amber mark. The type also reaches CSS as `data-type` on each toast.
+// From the back of the wake to its front: deep, vivid, light, pale.
+const GREEN = ['#0d4d1e', '#3fae2a', '#86d44a', '#e4f5dc']
+
+// For one call:
+sweepPage({ ...sweepFrom(button, 'left'), colors: GREEN, work, change })
+
+// Or once, for every sweep in the app:
+SWEEP.from = 'left'
+SWEEP.colors = GREEN
+```
+
+## After a slide
+
+A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide's `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb's shadow falls outside the track, and the picture of the page would cut it off there. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.
+
+```tsx
+import { useEffect, useRef } from 'react'
+
+import { GlassSlideToConfirm } from '@/components/liquid-glass'
+import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+const slide = useRef<HTMLDivElement>(null)
+const slider = () => slide.current?.querySelector('[role="slider"]')
+
+// The page leans in as the thumb is pulled. What it returns stops it.
+useEffect(() => {
+  const control = slider()
+  if (control) return pullPage(control)
+}, [])
+
+const open = () => {
+  const work = router.preloadRoute({ to: '/app' })
+  const change = () => router.navigate({ to: '/app' })
+  const control = slider()
+  if (!control || !sweepPage({ ...sweepFrom(control), work, change })) work.then(change)
+  return work  // the slide shows its spinner until then
+}
+
+// Room for the thumb's shadow: the page leans in around this box.
+<div ref={slide} data-sweep-keep="" className="rounded-[80px] px-8 pt-3 pb-16">
+  <GlassSlideToConfirm onConfirm={open}>Slide to open</GlassSlideToConfirm>
+</div>
+```
+
+## The numbers
+
+What crosses the screen is a wave (`SWEEP.look`, `'wave'`): it bends and blurs the page along its front, throws particles ahead and leaves its colour on the edges of the screen, and the new page is the page itself right behind it. It is Jakub Antalik's Distortion Waves (libraries.dev/waves, MIT), its two files taken whole into the kit (`glass-wave-model.ts`, `glass-wave-renderer.ts`); its own numbers go in `SWEEP.wave`, over the defaults of its type, and `SWEEP.letGo` is how long the page takes to let go as it leaves. Where there is no WebGL2 the band that came before it plays in its place. Everything else about the turn is a number on `SWEEP`, read as each sweep begins: how long the page leans in (`gather`), how far in it waits and how far the blow takes it (`hold`, `strike`), the ripple that leaves the control (`ripple`, `rippleRun`), how long the page takes to let go and the band to cross (`release`, `run`), how narrow and how curved the band is (`tight`, `curve`), its brightness on a light page and on a dark one (`brightness`, `dim`), the wake a band with colours of its own leaves, the line at its front and the specks of light in it (`wake`, `line`, `dots`; with `wake` at 0 that band is a crest like the palette's, its four colours run into one another), and how far a slide draws the page in (`drag`). Each is described in `glass-sweep.ts`. They are tuned together: change one at a time, and leave them alone if the turn already looks right. The motion is ported from glimm (glimm.dev, MIT); what was taken and what is different is written at the top of the file.
+
+## A turn of its own
+
+One turn in an app can differ from the rest without touching `SWEEP`: `tune` takes any of its numbers for that call alone. This site's theme switch is such a turn. It is glimm's "Toggle the theme" (glimm.dev/demos/theme, MIT), with that demo's numbers: the page leans in all the way in 620 ms with nothing to wait on, the theme changes, and a narrower band takes 2.7 s to come down, with the new theme behind it. A `hold` that is no less than `strike` leaves nothing for a blow: the page then softens and the band comes up to strength with the lean itself. Two numbers exist for a turn like this one, and are off by default. `soft` lets the old page run into the new one under the band (in half-widths of the band, either side of its crest; 0 cuts the old page along the crest), which a turn between a light page and a dark one needs: a cut shows as a line there. `dusk` darkens the rest of the page a little while it leans in. `palette` is the cosine palette the band reads when `colors` is `null`.
+
+```tsx
+import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
+
+// glimm's theme demo: a quick lean with no blow, a narrow band, a soft edge.
+const TURN = { gather: 620, hold: 1, strike: 1, snap: 440, release: 220, run: 2700, tight: 28, curve: 0.12, alpha: 1.1, brightness: 1.15, dim: 1.15, swell: 0.15, tones: 0, soft: 1.2, dusk: 0.09 }
+
+function turnTheme(next: 'light' | 'dark', button: Element) {
+  const change = () => document.documentElement.setAttribute('data-theme', next)
+  if (!sweepPage({ ...sweepFrom(button, 'top'), tune: TURN, work: Promise.resolve(), change })) change()
+}
+```
 
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `toast(title, options?)` | `(title, options) => string` | — | Shows a toast and returns its id. `toast.success`, `.error`, `.warning`, `.info` and `.loading` set its type; `toast.promise(promise, { loading, success, error })` turns a loading toast into its result. `toast.update(id, options)` and `toast.dismiss(id?)` change or close one, or every one. |
-| `options.description` | `ReactNode` | — | A line under the title. |
-| `options.action` | `{ label, onAction?, href? }` | — | One button, like Undo or Retry. A promise from `onAction` keeps the toast open, the button dimmed, until it settles; `href` makes it a link. |
-| `options.duration` | `number` | `5000` | How long it shows, in ms, while nothing pauses it. `Infinity` keeps it until it is dismissed. |
-| `options.dismissible` | `boolean` | `true` | `false` takes away its ×, the swipe and Escape; its timer still closes it. |
-| `options.priority` | `'polite' \| 'assertive'` | — | How screen readers announce it. Errors are assertive, the rest polite. |
-| `side / align` | `'bottom' \| 'top' / 'start' \| 'center' \| 'end'` | `'bottom' / 'end'` | On `GlassToaster`: where the stack sits. Start and end follow the writing direction. |
-| `maxVisible / expanded` | `number / boolean` | `3 / false` | How many toasts show at once, and whether the stack stays fanned out. |
-| `toaster` | `Toaster` | — | A queue of its own, from `createToaster()`. Left out, the region shows the toasts of the shared `toast`. |
-| `tint / blur` | `number` | `0.7 / 5` | The glass, as on Card: how much tint covers the backdrop (0–1), and its frost in px. |
-| `closeLabel / aria-label` | `string` | `'Dismiss' / 'Notifications'` | The × button's name and the region's, in your page's language. |
-| `shortcut` | `string \| null` | `'F6'` | The key that moves focus into the stack and back. `null` turns it off. |
-| `style / className` | `CSS` | — | For the region. Its size and spacing are CSS variables: `--glass-toast-width` (22rem), `--glass-toast-offset` from the edge (1rem), `--glass-toast-gap` (8px) and `--glass-toast-peek` (10px). |
-
-## Accessibility
-
-- Each toast is announced once through live regions, without taking focus: politely by default, at once for an error. The visible stack is not itself a live region, so nothing is read twice.
-- While it holds toasts the stack is a landmark named Notifications (`aria-label` to name it in your language). F6 moves focus to the newest toast and back; Tab walks the toasts and their buttons; Escape dismisses the focused one.
-- Timers wait while the pointer or focus is in the stack and while the page is hidden, so a toast is never gone before it can be read. Keep messages short; give one that must stay `duration: Infinity`.
-- With reduced motion toasts only fade, and the glass holds still. Without WebGL2 each is a plain frosted panel.
+| `sweepPage(options)` | `(options) => boolean` | — | Turns the page behind a wave. Returns `false` when nothing plays (reduced motion, no WebGL, no view transitions, a hidden page, or a sweep already on the screen): `change` is not called then. |
+| `work` | `Promise<unknown>` | — | What the page waits on. It leans in for as long as this takes (`SWEEP.gather` ms at the least), and the wave leaves when it settles. If it rejects, the page is let go and nothing turns. |
+| `change` | `() => unknown` | — | Turns the page. It runs inside the view transition, so what it returns is waited for, 200 ms at most: a page that takes longer is not held under a still picture, and the wave runs over it once it is there. |
+| `from` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'center'` | `SWEEP.from (top)` | Where the wave comes from: a side of the screen, or `center`, a ring that opens from `at`, from under the control. |
+| `colors` | `string[] \| null` | `SWEEP.colors (null)` | Four colours of your own (hex), read from the back of the wave to its front: deep, vivid, light, pale. `null` is the kit's palette. |
+| `at` | `{ x: number; y: number }` | — | The point of the viewport the page leans in towards, in CSS px. `sweepFrom` gives where the wave comes from: the place on that side of the screen in line with the control, or the control's middle for `center`. |
+| `keep` | `Element` | — | The element that was pressed: it is left as it is, live, while the page leans in around it, and takes no press until the turn is over. `sweepFrom` gives the control, or the box around it marked `data-sweep-keep`. |
+| `under` | `Element \| null` | `keep` | What a ring (`center`) comes out from under: the wave goes around it, and it stays in front until the ring has left it behind. `sweepFrom` gives the control itself. `null`: nothing is kept clear, and the ring crosses what was pressed too (for clear glass, which would otherwise be a hole in the wave). |
+| `span` | `number` | — | How far the lean reaches, in CSS px. Default: the shorter side of the screen. `sweepFrom` stops it short of anything above the control marked `data-sweep-above`. |
+| `above` | `number` | — | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`. |
+| `tune` | `Partial<typeof SWEEP>` | — | Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it. |
+| `sweepFrom(control, from?)` | `(Element, from?) => { at, keep, under, span, above, from }` | — | What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control's middle, or for a slide the far end of its track, where the slide ended. |
+| `pullPage(slider, from?)` | `(Element, from?) => () => void` | — | The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it. |
+| `warmSweep(control?, from?)` | `(Element?, from?) => () => void` | — | Makes what the first sweep needs ahead of it, while the page is idle: the lean's picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it. |
+| `SWEEP` | `object` | — | The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above). |

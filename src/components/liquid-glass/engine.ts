@@ -36,10 +36,18 @@ export type GlassLens = {
   hx: number
   hy: number
   radius: number
+  /** The radius of each corner where they differ: top left, top right, bottom right, bottom left (CSS px). Omit it and all four are `radius`. */
+  corners?: [number, number, number, number]
   /** Horizontal shift of the body (it pulls back while a droplet separates). */
   bodyX: number
   /** Separated droplet: centre x relative to the lens centre, radius, gooey bridge softness. */
   droplet?: { x: number; r: number; k: number }
+  /**
+   * More droplets, four at most, each melted into the shape before it (the body, then the
+   * droplets listed earlier), so a row of them buds off as one chain (see BUD): centre relative
+   * to the lens centre, radius and gooey bridge softness, in CSS px.
+   */
+  droplets?: { x: number; y: number; r: number; k: number }[]
   /**
    * A second rounded box melted into the body, in any direction: centre relative to the body's
    * centre, half size, corner radius and gooey bridge softness (all CSS px). Omit it and the
@@ -58,10 +66,13 @@ export type GlassLens = {
     fade?: { amount: number; reach: number }
     /**
      * The blob's own glass, when it is not the body's: tint cover (0–1), frost in CSS px, the
-     * bend's falloff and depth (as `tune.bendCurve` / `tune.bendDepth`) and a white rim line
+     * bend's falloff and depth (as `tune.bendCurve` / `tune.bendDepth`) and a rim line
      * (opacity, width in CSS px). It casts no shadow then, and the two glasses melt at the neck.
+     * `color` is its tint colour (left out: the body's `color`), `saturation` how vivid what
+     * shows through it is (left out: the lens's own) and `borderShade` the line's grey, from
+     * 0 black to 1 white (left out: white).
      */
-    material?: { frost: number; blur: number; bendCurve: number; bendDepth: number; borderAlpha: number; borderWidth: number }
+    material?: { frost: number; blur: number; bendCurve: number; bendDepth: number; borderAlpha: number; borderWidth: number; color?: Rgb; saturation?: number; borderShade?: number }
   }
   /** Bevel width (design units). */
   bevel: number
@@ -74,6 +85,8 @@ export type GlassLens = {
   shadow: number
   shadowSoftness: number
   shadowOffset: number
+  /** `true`: the drop shadow begins right at the glass's edge. Left out, it comes up a little way off the edge, as the kit's buttons cast it. */
+  shadowFlush?: boolean
   /** 0 = flat liquid (no light or shadow), 1 = full glass lighting. */
   strength: number
   color: Rgb
@@ -85,6 +98,8 @@ export type GlassLens = {
   borderAlpha?: number
   /** Width of the border line in CSS px (default 1). */
   borderWidth?: number
+  /** An outline: a second flat line on the very edge of the glass, `width` CSS px wide. The border line, if any, then lies just inside it. */
+  outline?: { color: Rgb; alpha: number; width: number }
   /** Textured lens: paints what lies beneath and bends it. */
   refraction?: {
     /**
@@ -110,6 +125,27 @@ export type GlassLens = {
      * and the frost blurs the bent picture. `refract`, `magnify` and the bend band are then unused.
      */
     radial?: number
+    /**
+     * Bezel bend, as Glisse's glass bends a picture (github.com/0kzh/glisse, MIT): a point a share
+     * x of the bevel's width in from the edge shows what lies `bend × (1 − √((2 − x) x))` further
+     * in, along the way in from the rim. `depth` is the bevel's width and `bend` the pull at the
+     * very edge, both in CSS px (a bevel as wide as half the glass is a dome: a lens; a negative
+     * bend pulls outwards). `zoom` magnifies about the centre (1 = not at all). `split` is how far
+     * apart the colours are read along the bend, as a share of it (Glisse: 0.2 × its dispersion).
+     * `shine` is the light on the rim, 0–1: a white line 1.2px wide, lit from the upper left and,
+     * as its echo, the lower right. `refract`, `magnify`, `radial` and the bend band are then unused.
+     */
+    bezel?: { depth: number; bend: number; zoom?: number; split?: number; shine?: number }
+    /**
+     * Glass that travels over a page changing under it (a slide's thumb over its track): the
+     * painter paints all of it on every frame, and the glass reads only what lies under its body,
+     * bent `refract` at most, and as far again as its blur gathers. Only that part of the
+     * picture is uploaded; the rest of the texture keeps what it last held, which the glass never
+     * reads (and once it would, the whole picture is painted again). Glass whose reading that does
+     * not bound (a bezel, a radial bend, a frost, a blob or droplets, glass melted into another)
+     * uploads its whole picture as before.
+     */
+    part?: boolean
   }
   /**
    * What the rim mirrors, while the glass is clear: the page around it (see MIRROR). `paint` draws it into a context
@@ -185,7 +221,7 @@ export type GlassView = {
    * Called on any scroll of the page or of a box in it, while this glass is on screen (the engine
    * listens once for every glass). Glass that reads the page behind it sets `repaint` here.
    */
-  scroll?: () => void
+  scroll?: (event: Event) => void
   /** The shape to draw, or null to clear. `refresh`: re-read sizes and colours. */
   lens: (refresh: boolean) => GlassLens | null
   /** The first frame reached the canvas. */
@@ -245,6 +281,32 @@ export type GlassEngine = {
   remove: (view: GlassView) => void
   /** Schedule a frame (call after changing state the springs read). */
   wake: () => void
+  /**
+   * Hands the engine a motion that resizes or moves glass from outside it (a spring on a host's
+   * height, written to the DOM). `step` is called at the start of every frame, before any glass
+   * is measured or drawn, with the seconds since the last one, and says whether it still moves:
+   * the glass is then drawn as its host is on that same frame. A loop of its own beside the
+   * engine's runs after the glass has drawn, and the glass shows the frame before. A motion
+   * that rests is let go of; the function returned lets go of it sooner.
+   */
+  drive: (step: (dt: number) => boolean) => () => void
+  /**
+   * Lights a glass at its centre with no press behind it, for one that answers what has ended by
+   * itself (see the rule above GLOW). A button takes the light of a press (GLOW: it comes up,
+   * holds a moment and fades as it spreads): GlassLayer calls it with the swell of a `pulse`. A
+   * surface takes the soft light of a choice made in it (GLOW's `select` values). `on`: the
+   * element the light is measured on when it is not the canvas's parent (a thumb in its track);
+   * `press: true` gives a surface the button's light, spilling past its edge as an open
+   * surface's does (a thumb that has ended a slide: white glass shows a light only around itself).
+   * `brief: true` times it by GLOW_BRIEF: it peaks at once and fades fast.
+   */
+  light: (view: GlassView, how?: { on?: HTMLElement; press?: boolean; brief?: boolean }) => void
+  /**
+   * Whether a light is still on this glass (a press's, or one `light` gave it). Glass that is only
+   * drawn while it moves (a lens that has landed) stays until this is false: taken away sooner,
+   * what is left of the light would go out in one frame.
+   */
+  lit: (view: GlassView) => boolean
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
   /**
@@ -303,6 +365,12 @@ export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: 
  *   `choices: false`.
  * - A button takes LIGHT too, beneath its GLOW. No light follows the pointer, and a pointer that
  *   only rests on the glass lights nothing.
+ * - A button that swells by itself at the end of something (GlassLayer's `pulse`: an action that
+ *   has succeeded) takes the same GLOW at its centre, as if pressed there once: the swell is a
+ *   press nobody made, and it is lit as one. So is the thumb of a slide that has ended in a
+ *   success. A surface that lands by itself (a lens arriving on an option, an accordion's item
+ *   that opens) takes the soft light of a choice at its centre. The engine does all of it
+ *   (`light`); a component says when it has landed, and never draws the light.
  *
  * A new component follows the rule by saying what it is: it never draws a light of its own.
  *
@@ -373,6 +441,14 @@ export const MIRROR = {
   gain: 1.8,
   /** How much a darker neighbour dims the rim (× the above; 0 = not at all). */
   dim: 0.65,
+  /**
+   * Glass that lies on a picture (a photo, a coloured block) mirrors what differs from that
+   * picture, not from the page: what is under it shows through and is no neighbour, so the tint
+   * covers the glass to its edge. The picture counts from this much difference from the page's
+   * surface (0–1; below it, it is a neighbour's colour reaching in), and in full from `underFull`.
+   */
+  under: 0.08,
+  underFull: 0.24,
   /** How far the rim's edge looks: this × the glass's height, between `reachMin` and `reachMax` px. */
   reach: 0.55,
   reachMin: 24,
@@ -392,6 +468,13 @@ export const MIRROR = {
  * light stays close to the press there, comes up slower and holds until the surface is half open.
  */
 export const GLOW_SMALL: typeof GLOW = { ...GLOW, reach: 0.7, spread: 0.7, riseSpeed: 24, coverUntil: 0.5 }
+
+/**
+ * The light of a glass lit once by itself and briefly (`light(view, { brief: true })`): the Tabs
+ * lens as it lands, a Slide to Confirm thumb that has ended in success. It peaks at once, holds
+ * barely and fades fast; these replace GLOW's timing for that one light, whatever the glass's size.
+ */
+export const GLOW_BRIEF = { hold: 0.05, riseSpeed: 90, fadeSpeed: 11, spreadSpeed: 10 }
 
 /** The light on a morphing control (Popover): GLOW's, staying longer and adding up a little further. */
 export const MORPH_GLOW: typeof GLOW = { ...GLOW, stack: 3.5, hold: 0.5 }
@@ -435,6 +518,10 @@ export const SPRINGS = {
   dropletOut: { omega: 5, zeta: 0.72 },
   /** The droplet melting back in (pointer leaves or presses). */
   dropletIn: { omega: 13, zeta: 0.7 },
+  /** A row of droplets budding off (BUD): the body pulling back, a droplet on its way out, and all of it going back in. */
+  budBody: { omega: 9, zeta: 0.6 },
+  budOut: { omega: 10.8, zeta: 0.75 },
+  budIn: { omega: 31.46, zeta: 1 },
   /** A lens sliding to the newly selected option. */
   slide: { omega: 14, zeta: 0.75 },
   /** A dragged lens following the finger. */
@@ -532,11 +619,86 @@ export function cohesionSoftness(height: number) {
 }
 
 /**
+ * Budding: a row of droplets let out of a body's end as one chain (GlassLayer with more than one
+ * `data-glass-drop`; GlassSearch's layers). The body pulls back, and its end leaves the first
+ * droplet behind where that one belongs: it swells there and pinches off. The others come out
+ * of the first one's far side as one small string, and grow as they spread to their places,
+ * letting go of each other on the way. Going back in is one quick motion (SPRINGS.budIn). Each
+ * droplet's own element rides with it (GlassLayer writes where it is and how far out). These
+ * values are the look: do not tune them casually.
+ */
+export const BUD = {
+  /**
+   * The body has pulled back for this long (seconds) before the first droplet shows. The others
+   * follow it together, `lead` later, each of them `stagger` after the one before: the first is
+   * out and free of the body while the rest are still a small cluster at its end.
+   */
+  wait: 0.117,
+  lead: 0.05,
+  stagger: 0.02,
+  /** Where the others start from: this share of the way from the first droplet's place to their own (0 = all out of the first, 1 = each in its place). */
+  from: 0.5,
+  /** A droplet's size as it comes out (× its own). It is full size this far along its way (0–1), each one after the first that much later. */
+  seed: 0.35,
+  grown: 0.55,
+  grownStep: 0.05,
+  /** The furthest a droplet swings past its place (× its way there). The canvas keeps room for it. */
+  overshoot: 0.06,
+  /** The bridge between a droplet and what it buds from: its softness at most, × the glass's height at rest. */
+  softness: 0.26,
+}
+
+/**
  * Presses the kit sends itself: GlassPopup keeps a press that would open its surface and hands it
  * on when it is let go. Such a press is no pointer holding the glass: nothing is pulled or lit by
  * it, and no release follows it. Whoever dispatches one adds it here first.
  */
 export const HANDED_ON = new WeakSet<Event>()
+
+/**
+ * The kit's two tempos. `default`: every motion at the time it was made with. `quick`: the same
+ * motions in less time, after Emil Kowalski's rules for interface motion: a list or a menu that opens
+ * is in place within 2% by 250 ms and gone by 200 (closing a little faster than opening), a
+ * disclosure by 300, a label that changes by 250. Only the time changes, never the shape. The page's tempo is `setGlassTempo`'s
+ * (it also marks <html data-glass-tempo>); a component's `tempo` prop overrides it for that one.
+ */
+export type GlassTempo = 'default' | 'quick'
+/** What `quick` plays the motions at. Popups: × their pace. Menu: its spring times (seconds). */
+export const QUICK = {
+  /** The stretch (Select, Dropdown Menu): 2.12 × as fast opening (in place by 250 ms), 1.12 × closing (gone by 200 ms). */
+  stretch: { open: 2.12, close: 1.12 },
+  /** The morph (Popover, Dropdown Menu `over`): the way down included, in place by 250 ms; back in by 200 ms. */
+  morph: { open: 3.4, close: 2.08 },
+  /** The growing menu (Menu): MENU.open and MENU.close in place of Glass HQ's 0.42 and 0.32. */
+  menu: { open: 0.4, close: 0.27 },
+}
+let tempoNow: GlassTempo = 'default'
+const tempoListeners = new Set<() => void>()
+/** The page's tempo. */
+export const glassTempo = () => tempoNow
+/** Sets the page's tempo, for every component that has no `tempo` of its own. */
+export function setGlassTempo(tempo: GlassTempo) {
+  tempoNow = tempo
+  if (typeof document !== 'undefined') {
+    if (tempo === 'quick') document.documentElement.dataset.glassTempo = 'quick'
+    else delete document.documentElement.dataset.glassTempo
+  }
+  tempoListeners.forEach((l) => l())
+}
+/** Told whenever the page's tempo changes (for React: useGlassTempo in glass-layer.tsx). */
+export function onGlassTempo(listener: () => void) {
+  tempoListeners.add(listener)
+  return () => void tempoListeners.delete(listener)
+}
+/** A component's tempo: its own `tempo` prop, else the page's. */
+export const tempoOf = (own?: GlassTempo) => own ?? tempoNow
+/**
+ * The CSS times `quick` changes, as custom properties: a label or an icon that changes (GlassSwap,
+ * Action Button's letters, a popup control's label). The nearest `data-glass-tempo` decides, so a
+ * component's own `tempo` wins over the page's.
+ */
+export const TEMPO_CSS = `[data-glass-tempo=quick]{--glass-swap-time:.25s;--glass-swap-ease:cubic-bezier(0.23,1,0.32,1);--glass-letter-time:.25s;--glass-letter-ease:cubic-bezier(0.23,1,0.32,1)}
+[data-glass-tempo=default]{--glass-swap-time:.38s;--glass-swap-ease:cubic-bezier(.2,.8,.2,1);--glass-letter-time:.4s;--glass-letter-ease:ease-out}`
 
 /** A rubber band: a short pull follows almost one to one, a long one nears `limit` and never reaches it. */
 export function rubberBand(offset: number, limit: number, resistance = 0.55) {
@@ -689,11 +851,14 @@ export const MORPH = {
  * are the look: do not tune them casually.
  */
 export const MENU = {
-  /** Opening takes about `open` seconds and lands a little past the menu (`openBounce`: 0 = not at all, towards 1 = more). */
-  open: 0.42,
+  /**
+   * The opening spring's period in seconds (`open`); it lands a little past the menu (`openBounce`:
+   * 0 = not at all, towards 1 = more). 0.94 settles in about 0.59 s, as Popover's shape does.
+   */
+  open: 0.94,
   openBounce: 0.18,
-  /** Closing: the same, on its own spring. */
-  close: 0.32,
+  /** Closing: the same, on its own spring. 0.56 settles in about 0.42 s, as Popover's closing does. */
+  close: 0.56,
   closeBounce: 0.1,
   /**
    * The side the menu lies on leads and the other follows, both as exponents: the leading side
@@ -746,6 +911,9 @@ export function surfaceColorOf(el: Element | null): string {
 /** The lens is designed 120 units tall; every optic below is in those units. */
 export const DESIGN_HEIGHT = 120
 
+/** The shader's uniforms for a row of droplets (GlassLens.droplets): four at most. */
+const DROP_NAMES = ['uDrops[0]', 'uDrops[1]', 'uDrops[2]', 'uDrops[3]']
+
 const VERTEX = `#version 300 es
 in vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }
@@ -755,24 +923,37 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize, uCenter, uHalf, uLightDir;
 uniform float uUnit, uDevicePx, uRadius, uBevel, uBodyX, uBand, uFieldRadius;
+// The body's four corners, where they differ (GlassLens.corners): top left, top right, bottom
+// right, bottom left. uCorners is their radius, uFieldCorners the radius the bend follows at each
+// (as uRadius and uFieldRadius, which all four equal on every other glass).
+uniform vec4 uCorners, uFieldCorners;
 uniform vec3 uDrop;
+// More droplets (GlassLens.droplets), four at most: centre, radius, bridge softness.
+uniform vec4 uDrops[4];
+uniform float uDropCount;
 uniform vec4 uBlob;
 uniform vec2 uBlobShape, uBlobNeck, uBlobFade;
 uniform float uRim, uCaustic, uInner, uTopRefl, uTopBase, uRimWidth, uFresnel;
-uniform float uShadow, uShadowSoft, uShadowOffset;
+uniform float uShadow, uShadowSoft, uShadowOffset, uShadowFlush;
 uniform float uLightMix, uEdgeClear;
 uniform vec3 uSurface, uColor, uBorder;
 uniform float uBorderWidth, uBorderAlpha;
+// An outline (GlassLens.outline): its colour and opacity, and its width.
+uniform vec4 uOutline;
+uniform float uOutlineWidth;
 uniform sampler2D uBack, uFront;
 uniform float uTextured, uRefract, uMag, uDisp, uBlurCenter, uBlurEdge, uBlurShift, uFrost, uFrostBlur, uFrostMix;
 uniform float uFrostEdge, uSaturation, uBendCurve, uEdgeBand;
 uniform vec2 uRadial;
+uniform vec4 uBezel;
+uniform float uBezelShine;
 uniform vec4 uGlow;
 uniform vec2 uGlowHalo;
 uniform float uGlowBlob;
 uniform vec4 uLight;
 uniform vec4 uBlobMat;
-uniform vec3 uBlobLine;
+uniform vec4 uBlobLine;
+uniform vec4 uBlobLook;
 // The frost of large glass, worked out beforehand at a fraction of the size (FROST_PASS in the
 // engine). uFrostPass.x: 0 = no such picture, the frost is worked out here as ever; 1 = this draw
 // is that picture; 2 = this draw reads it. Then how many pixels one of its texels covers each
@@ -789,6 +970,7 @@ uniform float uAroundScale, uReach;
 uniform vec4 uMirror, uSeen;
 uniform vec2 uBounce;
 uniform float uFall, uSoft;
+uniform vec2 uUnder;
 // The glass this one melts into (COHESION), up to four, in this glass's design units. uNear: centre
 // (from the lens centre) and half size. uNearShape: corner radius, the radius its bend follows (as
 // uFieldRadius), the bridge's softness, bevel. What the two share across the bridge: uNearTint
@@ -850,18 +1032,30 @@ float roundRect(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
+// The body: a rounded box with a radius of its own in each corner. (The four distances agree
+// where the quadrants meet: away from a corner, a rounded box does not depend on its radius.)
+float bodyRect(vec2 p, vec4 r) {
+  return roundRect(p, uHalf, p.x < 0.0 ? (p.y < 0.0 ? r.x : r.w) : (p.y < 0.0 ? r.y : r.z));
+}
 float melt(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
   return mix(a, b, h) - k * h * (1.0 - h);
 }
 // The glass shape: a pill body, smoothly unioned with a separating droplet.
 float bodyShape(vec2 p) {
-  float body = roundRect(p - vec2(uBodyX, 0.0), uHalf, uRadius);
-  if (uDrop.y <= 0.0) return body;
-  float d = length(p - vec2(uDrop.x, 0.0)) - uDrop.y;
-  float k = max(uDrop.z, 1e-3);
-  float h = clamp(0.5 + 0.5 * (d - body) / k, 0.0, 1.0);
-  return mix(d, body, h) - k * h * (1.0 - h);
+  float body = bodyRect(p - vec2(uBodyX, 0.0), uCorners);
+  if (uDrop.y > 0.0) {
+    float d = length(p - vec2(uDrop.x, 0.0)) - uDrop.y;
+    float k = max(uDrop.z, 1e-3);
+    float h = clamp(0.5 + 0.5 * (d - body) / k, 0.0, 1.0);
+    body = mix(d, body, h) - k * h * (1.0 - h);
+  }
+  // A row of droplets: each melts into the body and the droplets before it, so they leave as a chain.
+  for (int i = 0; i < 4; i++) {
+    if (float(i) >= uDropCount) break;
+    body = melt(length(p - uDrops[i].xy) - uDrops[i].z, body, max(uDrops[i].w, 1e-3));
+  }
+  return body;
 }
 // ...and with the optional second box (uBlobShape.y = its bridge softness, 0 = none).
 float blobSoft(vec2 p) {
@@ -904,7 +1098,7 @@ float caster(vec2 p) {
 }
 // The body with corners at least as round as the bend is deep (see uBand in main).
 float field(vec2 p) {
-  float f = roundRect(p - vec2(uBodyX, 0.0), uHalf, uFieldRadius);
+  float f = bodyRect(p - vec2(uBodyX, 0.0), uFieldCorners);
   if (uBlobShape.y > 0.0) f = melt(roundRect(p - uBlob.xy, uBlob.zw, uBlobShape.x), f, blobSoft(p));
   for (int i = 0; i < 4; i++) {
     if (float(i) >= uNearCount) break;
@@ -1079,7 +1273,8 @@ void main() {
 
   // Drop shadow: tight + ambient, kept near the glass, faded before the canvas edge.
   float vFade = smoothstep(-0.1, 0.9, ny) * 0.92 + 0.08;
-  float outside = smoothstep(-4.0 * scale, 14.0 * scale, dist);
+  // (uShadowFlush: the shadow is whole from the edge on, with no lighter band between it and the glass.)
+  float outside = mix(smoothstep(-4.0 * scale, 14.0 * scale, dist), 1.0, uShadowFlush);
   float near = 1.0 - smoothstep(-6.0 * scale, shadowSoft, caster(local - vec2(0.0, shadowOffset)));
   float far = 1.0 - smoothstep(-10.0 * scale, shadowSoft * 1.5, caster(local - vec2(0.0, shadowOffset * 1.6)));
   float border = min(min(px.x, px.y), min(uSize.x - px.x, uSize.y - px.y));
@@ -1095,7 +1290,7 @@ void main() {
     if (uGlowHalo.x > 0.5) {
       // Past that edge it brightens the page the same way: the page's own colour at its
       // brightest, laid over just thick enough to lift the surface colour to L^(1 / (1 + halo)).
-      float edgeDist = uGlowHalo.x > 1.5 ? roundRect(local - uBlob.xy, uBlob.zw, uBlobShape.x) : roundRect(local - vec2(uBodyX, 0.0), uHalf, uRadius);
+      float edgeDist = uGlowHalo.x > 1.5 ? roundRect(local - uBlob.xy, uBlob.zw, uBlobShape.x) : bodyRect(local - vec2(uBodyX, 0.0), uCorners);
       float halo = glowAt * uGlowHalo.y * exp(-max(edgeDist, 0.0) / 28.0) * smoothstep(0.0, 14.0, border);
       float pageL = max(dot(uSurface, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
       float pageMax = max(max(uSurface.r, uSurface.g), uSurface.b);
@@ -1136,7 +1331,7 @@ void main() {
   // The lighting belongs to the body. A melted blob takes none of it (no reflection, inner
   // shading, rim light or caustic): its face stays flat, and the light fades out where it begins.
   float lit = 1.0;
-  if (uBlobShape.y > 0.0) lit = 1.0 - smoothstep(-2.0, 8.0, roundRect(local - vec2(uBodyX, 0.0), uHalf, uRadius));
+  if (uBlobShape.y > 0.0) lit = 1.0 - smoothstep(-2.0, 8.0, bodyRect(local - vec2(uBodyX, 0.0), uCorners));
   // A blob with a glass of its own: its tint, frost and bend take over where the light leaves.
   float own = (1.0 - lit) * uBlobLine.z;
   float frostCover = mix(uFrost, uBlobMat.x, own);
@@ -1154,7 +1349,56 @@ void main() {
   vec2 dir = normalize(vec2(shape(local + vec2(e, 0.0)) - dist, shape(local + vec2(0.0, e)) - dist) + 1e-6);
 
   vec3 glass;
-  if (uTextured > 0.5 && (uRadial.x > 0.0 || uRadial.y > 0.0)) {
+  if (uTextured > 0.5 && uBezel.x > 0.0) {
+    // Bezel bend (Glisse's optics, MIT). uBezel: the bevel's width, the pull at the very edge
+    // (design units), the zoom, and how far apart the colours are read along the pull.
+    // The way in from the rim turns smoothly round each corner: that of a shape whose corners
+    // are at least as round as the bevel is wide (the field; see uFieldRadius).
+    float fd = field(local);
+    vec2 way = normalize(vec2(field(local + vec2(e, 0.0)) - fd, field(local + vec2(0.0, e)) - fd) + 1e-6);
+    float x = clamp(-dist / uBezel.x, 0.0, 1.0);
+    float pull = uBezel.y * (1.0 - sqrt((2.0 - x) * x));
+    vec2 middle = uCenter + vec2(uBodyX, 0.0);
+    vec2 base = middle + (local - vec2(uBodyX, 0.0)) / uBezel.z - way * pull;
+    vec2 spread = way * pull * uBezel.w;
+    // (Read apart by under a fifth of a device px, the colours are one reading.)
+    bool split = dot(spread, spread) * uUnit * uUnit >= 0.04;
+    if (frostBlur > 0.0 && dist < frostReach) {
+      // Frosted: each colour gathers its own patch, where the weight of its readings lies.
+      // (Deep in large glass it is read from the frost's own picture, as on every other bend.)
+      float deep = frostDeep(dist);
+      vec3 frost = deep > 0.0 ? frostPicture() : vec3(0.0);
+      if (deep < 1.0) {
+        vec3 here = split
+          ? vec3(frosted(base + spread * 0.7778, frostBlur).r, frosted(base, frostBlur).g, frosted(base - spread * 0.7778, frostBlur).b)
+          : frosted(base, frostBlur);
+        frost = mix(here, frost, deep);
+      }
+      if (pre) {
+        outColor = vec4(frost, 1.0);
+        return;
+      }
+      glass = frost;
+    } else if (split) {
+      // Seven readings along the bend: red weighted to the far end, blue to the near, green
+      // between, each as soft as the readings are apart, so the colours run into each other.
+      float wide = max(log2(max(length(spread) * uUnit / 3.0, 1.0)), 0.0);
+      vec3 a = backdrop(toUv(base + spread), wide);
+      vec3 b = backdrop(toUv(base + spread * 0.6667), wide);
+      vec3 c = backdrop(toUv(base + spread * 0.3333), wide);
+      vec3 d = backdrop(toUv(base), wide);
+      vec3 f = backdrop(toUv(base - spread * 0.3333), wide);
+      vec3 g = backdrop(toUv(base - spread * 0.6667), wide);
+      vec3 k = backdrop(toUv(base - spread), wide);
+      glass = vec3(
+        (a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
+        (b.g * 0.3333 + c.g * 0.6667 + d.g + f.g * 0.6667 + g.g * 0.3333) / 3.0,
+        (f.b * 0.3333 + g.b * 0.6667 + k.b) * 0.5);
+    } else {
+      glass = backdrop(toUv(base), 0.0);
+    }
+    if (uSaturation != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, uSaturation), 0.0);
+  } else if (uTextured > 0.5 && (uRadial.x > 0.0 || uRadial.y > 0.0)) {
     // Radial bend, then frost: the old SVG card's rim.
     float ratio = radialRatio(dist);
     float sharpLod = max(uBlurShift, 0.0);
@@ -1202,8 +1446,9 @@ void main() {
     } else {
       glass = bent(at, bend, split, lod);
     }
-    // Vibrancy: what shows through, more (or less) saturated.
-    if (uSaturation != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, uSaturation), 0.0);
+    // Vibrancy: what shows through, more (or less) saturated; a blob's own glass has its own.
+    float vivid = mix(uSaturation, uBlobLook.w, own);
+    if (vivid != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, vivid), 0.0);
   } else {
     // Tinted glass: its own colour in the middle, thinning towards the rim.
     glass = mix(uSurface, uColor, 1.0 - edge * uEdgeClear);
@@ -1222,7 +1467,7 @@ void main() {
   vec3 seenThrough = glass;
 
   // Frosted resting state: a still lens is the flat highlight colour.
-  glass = mix(glass, uColor, frostCover * step(0.5, uTextured));
+  glass = mix(glass, mix(uColor, uBlobLook.rgb, own), frostCover * step(0.5, uTextured));
   // Melted into a neighbour (COHESION), the glass turns into that one's tint or colour across the
   // bridge. Clear glass beside tinted turns all the way by the line, for the tinted side cannot
   // draw what lies behind: that one keeps its own look, and the clear side meets it there.
@@ -1286,15 +1531,30 @@ void main() {
   // where it is nearest and thinner as the rim turns away from it: a crescent on a round glass,
   // on a pill a band that tapers round the ends. Each point gathers a soft patch of the
   // surroundings (uSoft wide) at three places along its look, so the picture has no hard edge.
+  // What the glass lies on is gathered the same way on the rim's inner side, as far in as the
+  // look goes out (no further than the glass's shorter half): the mirror shows what differs from
+  // that, so a picture the glass lies on is not taken for a neighbour. It counts once it differs
+  // from the page's surface by more than a neighbour's colour can reach in through those soft
+  // patches (uUnder: from where, and where in full): on a plain page it is the surface itself.
   float into = clamp(-dist / mirrorShape.x, 0.0, 1.0);
   float look = mirrorShape.y * (1.0 - into);
   vec2 rimAt = uCenter + local - dir * dist;
   vec2 across = vec2(-dir.y, dir.x) * mirrorShape.z * 0.7;
+  bool mirrors = uMirror.x + uMirror.y > 0.0 && into < 1.0;
+  float inside = min(uHalf.x, uHalf.y);
   vec3 seen = vec3(0.0);
+  vec3 under = mirrors ? vec3(0.0) : uSurface;
   for (int i = 0; i < 3; i++) {
-    vec2 at = rimAt + dir * look * (0.4 + 0.3 * float(i));
+    float ahead = look * (0.4 + 0.3 * float(i));
+    vec2 at = rimAt + dir * ahead;
     seen += (around(at, mirrorShape.z) * 0.4 + around(at + across, mirrorShape.z) * 0.3 + around(at - across, mirrorShape.z) * 0.3) * uSeen[i];
+    if (mirrors) {
+      vec2 below = rimAt - dir * min(ahead, inside);
+      under += (around(below, mirrorShape.z) * 0.4 + around(below + across, mirrorShape.z) * 0.3 + around(below - across, mirrorShape.z) * 0.3) * uSeen[i];
+    }
   }
+  vec3 lies = abs(under - uSurface);
+  under = mix(uSurface, under, smoothstep(uUnder.x, uUnder.y, max(max(lies.r, lies.g), lies.b)));
   // The light is white where it lands; the far side and the bottom are lit by what bounces back
   // from the surroundings, and take their colour (white from anything dark or grey).
   float seenMax = max(max(seen.r, seen.g), seen.b);
@@ -1303,21 +1563,23 @@ void main() {
   rimCol = mix(rimCol, bounce * uBounce.x, back * 0.85);
   glass += rimCol * (rimLine * rimDir * uRim + fresnel * front * uFresnel * step(0.001, uRim)) * lit;
 
-  // Reflection: the rim mirrors what differs from the surface the glass sits on. A neighbour
-  // of another colour shows on the rim that faces it; a darker one dims it a little.
+  // Reflection: the rim mirrors what differs from what the glass lies on (the page's surface, or
+  // the picture under it). A neighbour of another colour shows on the rim that faces it; a darker
+  // one dims it a little. What lies under the glass itself shows through it and is mirrored
+  // nowhere: the tint covers the glass to its edge.
   // (uMirror: on the line, in the band inside it, that band's depth, the dimming. uSeen.w: the gain.)
-  // much: how far what is seen differs from the surface; hue: that difference at full strength.
-  vec3 differs = (seen - uSurface) * uSeen.w;
+  // much: how far what is seen differs from what is under; hue: that difference at full strength.
+  vec3 differs = (seen - under) * uSeen.w;
   float much = max(max(abs(differs.r), abs(differs.g)), abs(differs.b));
   vec3 hue = differs / max(much, 1e-4);
   much = min(much, 1.0);
   // On the rim it is the rim light's own line, no thicker; the band begins inside that line.
   float band = pow(1.0 - into, uFall) * uMirror.y * smoothstep(0.0, rimW * 1.8, -dist);
   float mirror = min(lit * max(rimLine * uMirror.x, band), 1.0) * much * mirrorShare;
-  // What it lacks of the surface's colour is taken out of the glass; then the glass is lifted
-  // towards the neighbour's colour: dark glass mirrors it on any page.
+  // What it lacks of the colour under the glass is taken out of the glass; then the glass is
+  // lifted towards the neighbour's colour: dark glass mirrors it on any page.
   glass *= 1.0 - max(-hue, 0.0) * mirror * uMirror.w;
-  glass += max(clamp(uSurface + hue, 0.0, 1.0) - glass, 0.0) * mirror;
+  glass += max(clamp(under + hue, 0.0, 1.0) - glass, 0.0) * mirror;
 
   // Glow: light let in at one point, fading smoothly with distance. It brightens whatever glass
   // is near, evenly from the middle to the rim, a melted blob included (the halo is above),
@@ -1339,8 +1601,19 @@ void main() {
 
   // Bordered body (outline buttons): a flat line just inside the edge.
   glass = mix(glass, lineColor, smoothstep(-lineWidth - aa, -lineWidth + aa, dist) * lineAlpha);
-  // ...and the white line of a blob with its own glass.
-  glass = mix(glass, vec3(1.0), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
+  // An outline on the very edge, over that line: what is left of the line shows just inside it.
+  if (uOutlineWidth > 0.0) glass = mix(glass, uOutline.rgb, smoothstep(-uOutlineWidth - aa, -uOutlineWidth + aa, dist) * uOutline.a);
+  // The light on a bezel's rim (Glisse's, as iOS draws it): a line brightest at the very edge
+  // and gone 1.22px in, slightly bowed. A light from the upper left lights the left side and the
+  // top, its echo the right side and the bottom; it fades out over the corners between and is a
+  // little wider on the two it faces.
+  if (uBezelShine > 0.0) {
+    float toLight = abs(dir.x + dir.y);
+    float along = max(-dist, 0.0) / (1.22 * uCssPx * sqrt(max(1.0, toLight)));
+    if (along < 1.0) glass = mix(glass, vec3(1.0), uBezelShine * pow(min(1.0, toLight), 1.5) * (1.0 - pow(along, 1.5)));
+  }
+  // ...and the line of a blob with its own glass, in its own shade.
+  glass = mix(glass, vec3(uBlobLine.w), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
   vec4 col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
   // Front layer (selected labels) sits on the frosted pill and fades as the lens clears.
   vec4 fg = texture(uFront, gl_FragCoord.xy / uSize) * mask * cover * uFrost * step(0.5, uTextured);
@@ -1409,13 +1682,21 @@ function createEngine(): GlassEngine | null {
   }
   /** A picture on the GPU, and the size its storage was made for (0 = none yet). */
   type Picture = { tex: WebGLTexture | null; w: number; h: number }
+  /** A part of a picture, in its px, the top row first. */
+  type Part = { x: number; y: number; w: number; h: number }
+  /** The part to upload, copied out of its canvas pixel for pixel (see `upload`). */
+  const strip = layer()
   /**
    * Puts a canvas into a picture, on the texture unit that is active. Its storage is made once
    * for a size (with every mip level, where the picture is seen blurred) and a canvas of that size
    * is then written into it in place: asking for a new image on every upload makes the GPU give
    * the texture new storage each time.
+   * With `part`, only that part of the canvas is written, once the storage is there: the part it
+   * wrote is returned, null for all of it. (The part is copied into a canvas of its own size and
+   * that one is uploaded: browsers do not agree on which part of a canvas a sub-rectangle upload
+   * takes once it is flipped, as these are.)
    */
-  const upload = (to: Picture, from: HTMLCanvasElement, mipmapped: boolean) => {
+  const upload = (to: Picture, from: HTMLCanvasElement, mipmapped: boolean, part?: Part | null): Part | null => {
     const w = from.width
     const h = from.height
     if (!to.tex || to.w !== w || to.h !== h) {
@@ -1426,9 +1707,30 @@ function createEngine(): GlassEngine | null {
       gl.texStorage2D(gl.TEXTURE_2D, mipmapped ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA8, w, h)
       to.w = w
       to.h = h
+      part = null
     } else gl.bindTexture(gl.TEXTURE_2D, to.tex)
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, from)
+    if (part && strip.ctx) {
+      // The canvas it is copied into only grows (a canvas given a new size is made anew): a part
+      // smaller than it is widened to its size, more of the picture and never less.
+      const sw = Math.min(w, Math.max(strip.canvas.width, part.w))
+      const sh = Math.min(h, Math.max(strip.canvas.height, part.h))
+      if (strip.canvas.width !== sw || strip.canvas.height !== sh) {
+        strip.canvas.width = sw
+        strip.canvas.height = sh
+      }
+      part = { x: Math.min(part.x, w - sw), y: Math.min(part.y, h - sh), w: sw, h: sh }
+      const c = strip.ctx
+      c.globalCompositeOperation = 'copy'
+      c.imageSmoothingEnabled = false
+      c.drawImage(from, part.x, part.y, part.w, part.h, 0, 0, part.w, part.h)
+      // Flipped, the part's bottom row lands as many rows up as there are beneath it.
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, part.x, h - part.y - part.h, gl.RGBA, gl.UNSIGNED_BYTE, strip.canvas)
+    } else {
+      part = null
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, from)
+    }
     if (mipmapped) gl.generateMipmap(gl.TEXTURE_2D)
+    return part ?? null
   }
   const back = layer()
   const front = layer()
@@ -1482,7 +1784,8 @@ function createEngine(): GlassEngine | null {
     const soft = Math.max(0, r.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr
     return soft > 0 ? clamp(Math.floor(Math.log2(soft * 0.8) - 0.5), 0, BACK_SKIP.most) : 0
   }
-  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number }
+  /** `held`: what of the page's picture its texture holds (refraction.part), null = all of it. */
+  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number; held: Part | null }
   const painted = new Map<GlassView, Painted>()
   // A third, small one for what surrounds a lens (its reflection), and each view's own texture of it:
   // where the picture was taken (the canvas's box then, CSS px) and how far past it it reaches.
@@ -1703,11 +2006,12 @@ function createEngine(): GlassEngine | null {
   // small the glass is (which set of values it takes), its height, and what holds it.
   // A surface keeps one too, for a choice pressed in it (`choice`): the same light with GLOW's
   // `select` values, measured in the choice's own height.
-  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean }
+  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean; halo: boolean; brief: boolean }
   /** What counts as a choice inside a surface. */
   const CHOICES = ':is([role=option],[role=menuitem],[data-glass-item],[data-glass-pick])'
   const flashes = new Map<GlassView, Flash>()
-  const flashTune = (small: number): typeof GLOW => {
+  const flashTune = (small: number, brief = false): typeof GLOW => {
+    if (brief) return { ...flashTune(small), ...GLOW_BRIEF }
     if (small <= 0) return GLOW
     if (small >= 1) return GLOW_SMALL
     const mixed = { ...GLOW }
@@ -1718,21 +2022,24 @@ function createEngine(): GlassEngine | null {
    * Light on this glass at this point (viewport px), or at its centre. Presses that land before
    * the last has faded add up. `choice`: the element chosen inside a surface, whose light it is.
    */
-  const flash = (v: GlassView, x?: number, y?: number, choice?: HTMLElement) => {
+  const flash = (v: GlassView, x?: number, y?: number, choice?: HTMLElement, on?: HTMLElement, halo = false, brief = false) => {
     const host = hostOf(v)
     if (!host) return null
     let f = flashes.get(v)
-    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false }))
+    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false, halo: false, brief: false }))
     const r = host.getBoundingClientRect()
     // A light that is still bright keeps spreading from where it is: only a fresh one starts small.
     if (f.glow.x < 0.08) f.spread.x = f.spread.v = 0
     f.x = x === undefined ? 0 : clamp(x - (r.left + r.width / 2), -r.width / 2, r.width / 2)
     f.y = y === undefined ? 0 : clamp(y - (r.top + r.height / 2), -r.height / 2, r.height / 2)
     f.choice = !!choice
-    f.height = (choice ?? host).offsetHeight
+    f.halo = halo
+    f.brief = brief
+    // (`on`: what the light is measured on, when that is not the host: a thumb in its track.)
+    f.height = (choice ?? on ?? host).offsetHeight
     // (A surface takes the wide set of values, whatever its own shape.)
-    f.small = choice ? 0 : 1 - smooth(2, 2.4, host.offsetWidth / Math.max(f.height, 1))
-    const tune = flashTune(f.small)
+    f.small = choice ? 0 : 1 - smooth(2, 2.4, (on ?? host).offsetWidth / Math.max(f.height, 1))
+    const tune = flashTune(f.small, f.brief)
     f.level = Math.min(Math.max(f.glow.x, 0) + (choice ? tune.select : 1), tune.stack)
     f.hold = tune.hold
     wake()
@@ -1750,7 +2057,7 @@ function createEngine(): GlassEngine | null {
     const lit = f.by !== -1 || f.key || f.hold > 0
     const holding = f.hold > 0
     f.hold = Math.max(0, f.hold - dt)
-    const tune = flashTune(f.small)
+    const tune = flashTune(f.small, f.brief)
     const a = stepSpring(f.glow, lit ? f.level : 0, { omega: lit ? tune.riseSpeed : tune.fadeSpeed, zeta: 1 }, dt)
     const b = stepSpring(f.spread, lit || f.glow.x > 0.004 ? 1 : 0, { omega: tune.spreadSpeed, zeta: 1 }, dt)
     // A press held still changes nothing: the loop rests until the hold runs out or the press ends.
@@ -1760,11 +2067,12 @@ function createEngine(): GlassEngine | null {
   const flashOf = (v: GlassView): GlassLens['glow'] => {
     const f = flashes.get(v)
     if (!f || f.glow.x <= 0.004) return undefined
-    const tune = flashTune(f.small)
+    const tune = flashTune(f.small, f.brief)
     const k = Math.max(0.5, v.grow ?? 1)
     const far = clamp(f.spread.x)
     const reach = f.choice ? tune.selectReach + tune.selectSpread * far : tune.reach + tune.spread * far
-    return { x: f.x / k, y: f.y / k, r: f.height * reach, amount: Math.max(0, f.glow.x) * tune.amount, blob: 1 }
+    // (A thumb's light spills past its edge, as an open surface's does: white glass has nothing left to brighten in itself.)
+    return { x: f.x / k, y: f.y / k, r: f.height * reach, amount: Math.max(0, f.glow.x) * tune.amount, blob: 1, halo: f.halo ? { around: 'body', amount: tune.halo } : undefined }
   }
 
   // Pull (PULL): glass a held pointer drags after itself, where the view asks for it (buttons).
@@ -2074,6 +2382,87 @@ function createEngine(): GlassEngine | null {
     if (any) wake()
   }
 
+  /**
+   * Where glass with `refraction.part` reads its picture of the page, in device px of its canvas:
+   * null where that is not bounded (see `part`), or is most of the canvas anyway.
+   * The shader reads the page (`bent` in FRAGMENT) only where the glass covers the pixel, within
+   * under 1.5 CSS px of its edge, at `uCenter + local / (uMag·h + 1)`, pushed `refract·(1 + 0.35
+   * uDisp)` design units at most, and down the mip levels to max(blurCenter, blurEdge) +
+   * uBlurShift: a reading of level k and its neighbours come from within 2^(k+2) px of level 0,
+   * on canvases of odd sizes too. The part is rounded out to PART.grain px, so that the canvas it
+   * is copied into (which only grows) reaches its size in a few steps.
+   */
+  const PART = { grain: 32, most: 0.85 }
+  const partOf = (v: GlassView, m: GlassLens, dpr: number, devW: number, devH: number, skip: number): Part | null => {
+    const r = m.refraction
+    if (!r?.part || skip || (r.blur ?? 0) > 0 || (r.radial ?? 0) > 0 || (r.bezel && r.bezel.depth > 0) || r.magnify <= -1) return null
+    if (m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
+    if (v.button === true && COHESION.on && nears.get(v)?.length) return null
+    const unit = m.unit
+    const s = r.magnify >= 0 ? 1 : 1 / (1 + r.magnify)
+    const hx = Math.max(m.hx, unit / 2) + 2
+    const hy = Math.max(m.hy, unit / 2) + 2
+    const push = Math.abs(r.refract) * (1 + 0.35 * Math.abs(r.dispersion)) * unit
+    const lod = Math.max(r.blurCenter, r.blurEdge) + Math.log2(Math.max((unit * dpr) / 2.27, 1e-3))
+    const reach = 2 ** (Math.ceil(Math.max(lod, 0)) + 2) + 4
+    // (A reading past the canvas is one of its edge.)
+    const span = (lo: number, hi: number, size: number) => {
+      const from = Math.max(0, Math.floor(clamp(lo * dpr, 0, size) - reach))
+      const to = Math.min(size, Math.ceil(clamp(hi * dpr, 0, size) + reach))
+      const length = Math.min(size, Math.ceil((to - from) / PART.grain) * PART.grain)
+      return [Math.max(0, Math.min(from, size - length)), length]
+    }
+    const [x, w] = span(m.cx + Math.min(0, s * (m.bodyX - hx)) - push, m.cx + Math.max(0, s * (m.bodyX + hx)) + push, devW)
+    const [y, h] = span(m.cy - s * hy - push, m.cy + s * hy + push, devH)
+    return w * h < PART.most * devW * devH ? { x, y, w, h } : null
+  }
+  /** The texture holds all of what the glass reads (a part of the picture, or all of it). */
+  const holds = (held: Part | null, part: Part | null) =>
+    !held || (!!part && held.x <= part.x && held.y <= part.y && held.x + held.w >= part.x + part.w && held.y + held.h >= part.y + part.h)
+
+  /**
+   * Where a frame of the glass is anything but empty, in device px of its canvas (the top row
+   * first): the body and the shadow it casts. Null: all of the canvas, or most of it anyway.
+   * Past the body's edge (under two device px of it, where the edge is smoothed) the shader writes
+   * the shadow alone, and the shadow is nothing where the body is further off than it reaches: its
+   * near part ends `shadowSoftness` design units from the body moved down by `shadowOffset`, its
+   * far part 1.5 × that from the body moved down by 1.6 × that (`near` and `far` in FRAGMENT; a
+   * rounded box is never nearer than the box around it). So only that much of the canvas is asked
+   * of the GPU and copied out: on a canvas much larger than its glass (a thumb that travels along
+   * a track) the rest was worked out pixel by pixel to come out empty.
+   * Not bounded this way: a halo (light past the edge), a blob or droplets (more than the body),
+   * glass melted into another.
+   */
+  const SHOWN = { pad: 3, most: 0.85 }
+  type Shown = { x: number; y: number; w: number; h: number }
+  const shownOf = (m: GlassLens, dpr: number, devW: number, devH: number, melted: number, halo: boolean): Shown | null => {
+    if (melted || halo || m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
+    const unit = m.unit
+    // (Design units, as the shader has them: uHalf, uShadowSoft, uShadowOffset.)
+    const hx = Math.max(m.hx / unit, 0.5)
+    const hy = Math.max(m.hy / unit, 0.5)
+    let side = hx
+    let up = hy
+    let down = hy
+    if (m.shadow * m.strength > 0) {
+      const soft = m.shadowSoftness
+      const off = m.shadowOffset
+      if (!(soft > 0) || !Number.isFinite(off)) return null
+      side = hx + 1.5 * soft
+      up = hy + Math.max(0, soft - off, 1.5 * soft - 1.6 * off)
+      down = hy + Math.max(0, soft + off, 1.5 * soft + 1.6 * off)
+    }
+    const k = unit * dpr
+    const cx = (m.cx + m.bodyX) / unit
+    const cy = m.cy / unit
+    const x0 = Math.max(0, Math.floor((cx - side) * k) - SHOWN.pad)
+    const x1 = Math.min(devW, Math.ceil((cx + side) * k) + SHOWN.pad)
+    const y0 = Math.max(0, Math.floor((cy - up) * k) - SHOWN.pad)
+    const y1 = Math.min(devH, Math.ceil((cy + down) * k) + SHOWN.pad)
+    if (!(x1 > x0 && y1 > y0)) return null
+    return (x1 - x0) * (y1 - y0) < SHOWN.most * devW * devH ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null
+  }
+
   const draw = (v: GlassView, refresh: boolean, repaint: boolean, read?: GlassLens | null) => {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
@@ -2119,12 +2508,16 @@ function createEngine(): GlassEngine | null {
     // A painter that takes only `back` has no front layer: none is cleared or uploaded.
     const fronted = !!r && r.paint.length > 1
     const skip = backSkipOf(m, dpr)
+    /** What of the page's picture the glass reads (`refraction.part`): null = all of it. */
+    const part = r?.part ? partOf(v, m, dpr, devW, devH, skip) : null
     if (r) {
       p = painted.get(v)
-      if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0 }))
+      if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0, held: null }))
       const now = performance.now()
       const sized = p.w === devW && p.h === devH && p.skip === skip
-      fresh = !repaint && sized && now - p.at < REPAINT_EVERY
+      // (A texture that holds only a part of the picture is painted again once the glass reads past it.)
+      const held = holds(p.held, part)
+      fresh = !repaint && sized && held && now - p.at < REPAINT_EVERY
       if (!fresh) {
         // The page's picture, smaller where the frost never reads it at full size (BACK_SKIP),
         // and fitted to its canvas, so that it covers the glass's canvas exactly as before.
@@ -2141,7 +2534,7 @@ function createEngine(): GlassEngine | null {
           l.front.ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
         }
         // A painter that says nothing changed keeps the textures it already has.
-        fresh = r.paint(l.back.ctx!, (l.front ?? front).ctx!) === false && sized
+        fresh = r.paint(l.back.ctx!, (l.front ?? front).ctx!) === false && sized && held
         if (!fresh) {
           layers = l
           p.w = devW
@@ -2161,9 +2554,11 @@ function createEngine(): GlassEngine | null {
     // button's tint does (0.6), less as the cover grows, and not at all once the glass is its
     // own colour (tinted glass, a lens frosted over at rest, a control painted in its fill).
     // Unlit glass mirrors nothing either. Glass that mirrors nothing takes no picture.
+    // (Unlit is a strength of 1e-4, never 0: the shadow is divided by it. A mirror that faint is
+    // under a thousandth of a level on screen, and its picture was a walk of the page for nothing.)
     const clear = r ? clamp((1 - r.frost) / 0.4) : 0
     const mirror = m.strength * Math.max(0, m.tune?.mirror ?? 1) * clear
-    const f = mirror > 0 ? m.reflection : undefined
+    const f = mirror > 1e-3 ? m.reflection : undefined
     if (refresh && m.reflection && !f) {
       const idle = mirrored.get(v)
       if (idle) idle.due = true
@@ -2243,6 +2638,10 @@ function createEngine(): GlassEngine | null {
     // Radial bend: a share of the viewport per axis, as the SVG card's map was.
     const radial = Math.max(0, r?.radial ?? 0)
     set('uRadial', (radial * window.innerWidth) / unit, (radial * window.innerHeight) / unit)
+    // Bezel bend: the bevel's width and the pull at the edge, in design units.
+    const bezel = r?.bezel && r.bezel.depth > 0 ? r.bezel : undefined
+    set('uBezel', bezel ? bezel.depth / unit : 0, bezel ? bezel.bend / unit : 0, bezel ? clamp(bezel.zoom ?? 1, 0.25, 8) : 1, bezel ? Math.max(0, bezel.split ?? 0) : 0)
+    set('uBezelShine', bezel ? clamp(bezel.shine ?? 0) : 0)
     set('uCssPx', 1 / unit)
     set('uSize', devW, devH)
     set('uUnit', unit * dpr)
@@ -2251,11 +2650,21 @@ function createEngine(): GlassEngine | null {
     set('uHalf', Math.max(m.hx / unit, 0.5), Math.max(m.hy / unit, 0.5))
     const radius = Math.max(0, Math.min(m.radius, m.hx - 0.5, m.hy - 0.5) / unit)
     set('uRadius', radius)
-    const band = r ? (m.band ?? 0) : 0
+    // (A bezel turns its way in round corners at least as round as it is wide.)
+    const band = r ? (bezel ? bezel.depth / unit : (m.band ?? 0)) : 0
     set('uBand', band)
-    set('uFieldRadius', Math.min(Math.max(radius, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit)))
+    const field = (corner: number) => Math.min(Math.max(corner, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit))
+    set('uFieldRadius', field(radius))
+    // Each corner's own radius, where the lens gives one; the body's radius in all four otherwise.
+    const [tl, tr, br, bl] = m.corners ? m.corners.map((corner) => Math.max(0, Math.min(corner, m.hx - 0.5, m.hy - 0.5) / unit)) : [radius, radius, radius, radius]
+    set('uCorners', tl, tr, br, bl)
+    set('uFieldCorners', field(tl), field(tr), field(br), field(bl))
     set('uBodyX', m.bodyX / unit)
     set('uDrop', (m.droplet?.x ?? 0) / unit, (m.droplet?.r ?? 0) / unit, (m.droplet?.k ?? 0) / unit)
+    const drops = m.droplets
+    const dropCount = drops ? Math.min(DROP_NAMES.length, drops.length) : 0
+    set('uDropCount', dropCount)
+    for (let i = 0; i < dropCount; i++) set(DROP_NAMES[i], drops![i].x / unit, drops![i].y / unit, drops![i].r / unit, drops![i].k / unit)
     const blob = m.blob
     set('uBlob', (blob?.x ?? 0) / unit, (blob?.y ?? 0) / unit, (blob?.hx ?? 0) / unit, (blob?.hy ?? 0) / unit)
     set('uBlobShape', (blob?.r ?? 0) / unit, (blob?.k ?? 0) / unit)
@@ -2263,7 +2672,10 @@ function createEngine(): GlassEngine | null {
     set('uBlobFade', blob?.fade?.amount ?? 0, blob?.fade?.reach ?? 0.5)
     const mat = blob?.material
     set('uBlobMat', clamp(mat?.frost ?? 0), Math.max(0, mat?.blur ?? 0) / unit, Math.max(0.05, mat?.bendCurve ?? 1.6), 0.35 * Math.max(0.05, mat?.bendDepth ?? 1))
-    set('uBlobLine', Math.max(0, mat?.borderWidth ?? 0) / unit, clamp(mat?.borderAlpha ?? 0), mat ? 1 : 0)
+    set('uBlobLine', Math.max(0, mat?.borderWidth ?? 0) / unit, clamp(mat?.borderAlpha ?? 0), mat ? 1 : 0, clamp(mat?.borderShade ?? 1))
+    // (Without a colour or a saturation of its own, the blob's glass has the body's.)
+    const look = mat?.color ?? m.color
+    set('uBlobLook', look[0], look[1], look[2], Math.max(0, mat?.saturation ?? m.tune?.saturation ?? 1))
     set('uBevel', Math.max(m.bevel, 2))
     const k = m.tune ?? {}
     set('uRim', 0.55 * m.strength * (k.rim ?? 1))
@@ -2283,6 +2695,7 @@ function createEngine(): GlassEngine | null {
     // The far side of the rim light takes the surroundings' colour on clear glass only.
     set('uBounce', Math.max(0, MIRROR.bounce), clamp(MIRROR.tint) * clear)
     set('uFall', Math.max(0.05, MIRROR.fall))
+    set('uUnder', Math.max(0, MIRROR.under), Math.max(MIRROR.under + 1e-3, MIRROR.underFull))
     set('uBendCurve', Math.max(0.05, k.bendCurve ?? 1.6))
     set('uEdgeBand', 0.35 * Math.max(0.05, k.bendDepth ?? 1))
     set('uSaturation', Math.max(0, k.saturation ?? 1))
@@ -2290,11 +2703,16 @@ function createEngine(): GlassEngine | null {
     set('uShadow', m.shadow * m.strength)
     set('uShadowSoft', m.shadowSoftness)
     set('uShadowOffset', m.shadowOffset)
+    set('uShadowFlush', m.shadowFlush ? 1 : 0)
     set('uSurface', ...m.surface)
     set('uColor', ...m.color)
     set('uEdgeClear', m.edgeClear)
     set('uBorder', ...(m.border ?? m.color))
-    set('uBorderWidth', m.border ? Math.max(0, m.borderWidth ?? 1) / unit : 0)
+    // Under an outline the border line is as much wider as the outline covers of it.
+    const outlined = m.outline && m.outline.alpha > 0 ? Math.max(0, m.outline.width) : 0
+    set('uBorderWidth', m.border ? (Math.max(0, m.borderWidth ?? 1) + outlined) / unit : 0)
+    set('uOutline', ...(m.outline?.color ?? m.color), outlined ? clamp(m.outline!.alpha) : 0)
+    set('uOutlineWidth', outlined / unit)
     set('uBorderAlpha', clamp(m.borderAlpha ?? 1))
     const { aim, mix: lightMix } = aimOf(m)
     set('uLightDir', Math.cos(aim), Math.sin(aim))
@@ -2363,7 +2781,7 @@ function createEngine(): GlassEngine | null {
     // What lies beneath, what rides on top and what surrounds the glass: the pictures taken on
     // this frame are uploaded, the others are the ones this view already has.
     gl.activeTexture(gl.TEXTURE0)
-    if (p && layers) upload(p.back, layers.back.canvas, true)
+    if (p && layers) p.held = upload(p.back, layers.back.canvas, true, part)
     else gl.bindTexture(gl.TEXTURE_2D, p?.back.tex ?? blank.back)
     gl.activeTexture(gl.TEXTURE1)
     if (p && layers?.front && fronted) upload(p.front, layers.front.canvas, false)
@@ -2399,10 +2817,46 @@ function createEngine(): GlassEngine | null {
       gl.uniform4f(frostPassAt, 0, 1, 0, 0)
       frostPassHeld = 0
     }
+    // Only where this frame is anything but empty (see `shownOf`): the rest of the canvas is cleared.
+    const only = shownOf(m, dpr, devW, devH, count, !!glow?.halo)
+    if (only) {
+      gl.enable(gl.SCISSOR_TEST)
+      gl.scissor(only.x, devH - only.y - only.h, only.w, only.h)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     v.ctx.clearRect(0, 0, devW, devH)
-    v.ctx.drawImage(glCanvas, 0, glCanvas.height - devH, devW, devH, 0, 0, devW, devH)
+    if (only) {
+      gl.disable(gl.SCISSOR_TEST)
+      v.ctx.drawImage(glCanvas, only.x, glCanvas.height - devH + only.y, only.w, only.h, only.x, only.y, only.w, only.h)
+    } else v.ctx.drawImage(glCanvas, 0, glCanvas.height - devH, devW, devH, 0, 0, devW, devH)
     v.drawn?.()
+  }
+
+  /** Motion handed over from outside (see `drive` on GlassEngine): stepped first on every frame, until it rests. */
+  const drivers = new Set<(dt: number) => boolean>()
+  const stepDrivers = (dt: number) => {
+    let moving = false
+    for (const step of [...drivers]) {
+      if (step(dt)) moving = true
+      else drivers.delete(step)
+    }
+    return moving
+  }
+  // Without the engine (its context is lost) that motion goes on, on frames of its own: nothing
+  // draws, but the hosts still have to get where they were going.
+  let coasting = false
+  let coastedAt = 0
+  const coast = (now: number) => {
+    const dt = coastedAt ? Math.min((now - coastedAt) / 1000, 1 / 30) : 1 / 60
+    coastedAt = now
+    coasting = stepDrivers(dt)
+    if (coasting) requestAnimationFrame(coast)
+    else coastedAt = 0
+  }
+  const startCoast = () => {
+    if (coasting || !drivers.size) return
+    coasting = true
+    requestAnimationFrame(coast)
   }
 
   let raf = 0
@@ -2421,6 +2875,8 @@ function createEngine(): GlassEngine | null {
     pointer.moved = false
     let running = pointer.mix !== target
     busy = ranLast || running
+    // Motion from outside the engine first: the glass it moves is measured and drawn after it, on this frame.
+    if (stepDrivers(dt)) running = busy = true
     // Buttons melt into each other (COHESION): they are drawn after the rest, once every one has
     // been measured, so each melts into the others as they are on this frame.
     const melting = COHESION.on
@@ -2745,15 +3201,16 @@ function createEngine(): GlassEngine | null {
       if (host && p.scaled) host.style.scale = ''
     }
     pulls.clear()
+    startCoast()
     engine = undefined
   })
 
   // One scroll listener for every glass (GlassView.scroll), heard by the glass on screen.
   window.addEventListener(
     'scroll',
-    () => {
+    (e) => {
       listsDue()
-      for (const v of views) if (v.visible && v.scroll) v.scroll()
+      for (const v of views) if (v.visible && v.scroll) v.scroll(e)
     },
     { passive: true, capture: true },
   )
@@ -2923,6 +3380,18 @@ function createEngine(): GlassEngine | null {
       gl.deleteTexture(p.front.tex)
     },
     wake,
+    light: (v, how) => {
+      // (Not asked whether it takes presses: a button that has just finished its action takes none, and is the one this is for.)
+      if (v.button === true || how?.press) flash(v, undefined, undefined, undefined, how?.on, how?.press === true && v.button !== true, how?.brief)
+      else flash(v, undefined, undefined, how?.on ?? hostOf(v) ?? undefined, undefined, false, how?.brief)
+    },
+    lit: (v) => (flashes.get(v)?.glow.x ?? 0) > 0.004 || (lights.get(v)?.glow.x ?? 0) > 0.004,
+    drive: (step) => {
+      drivers.add(step)
+      if (dead) startCoast()
+      else wake()
+      return () => void drivers.delete(step)
+    },
     resolveColor,
   }
 }

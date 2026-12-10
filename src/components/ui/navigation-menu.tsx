@@ -1,4 +1,5 @@
-import { ChevronDown } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { NavigationMenu as NavigationMenuPrimitive } from 'radix-ui'
 import * as React from 'react'
 
@@ -35,13 +36,13 @@ function NavigationMenuItem(props: React.ComponentProps<typeof NavigationMenuPri
 
 /** A dock item: triggers and the plain links beside them look the same. */
 const navigationMenuTriggerStyle = () =>
-  'relative z-10 flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 text-ui whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground data-[state=open]:text-foreground'
+  'relative z-10 flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 press text-ui whitespace-nowrap text-muted-foreground hover:text-foreground data-[state=open]:text-foreground'
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
   return (
     <NavigationMenuPrimitive.Trigger data-slot="navigation-menu-trigger" className={cn(navigationMenuTriggerStyle(), 'group', className)} {...props}>
       {children}
-      <ChevronDown aria-hidden className="size-3 opacity-60 group-data-[state=open]:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
+      <HugeiconsIcon icon={ChevronDownIcon} aria-hidden className="size-3 opacity-60 group-data-[state=open]:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
     </NavigationMenuPrimitive.Trigger>
   )
 }

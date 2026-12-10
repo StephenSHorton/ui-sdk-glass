@@ -1,11 +1,12 @@
 // Site chrome strings (navigation, buttons, landing copy). Docs text lives in src/docs/content.ts.
 export const UI = {
   en: {
-    nav: { docs: 'Docs', components: 'Components', ai: 'For AI', changelog: 'Changelog', github: 'GitHub', stars: 'stars', skip: 'Skip to content', menu: 'Menu', close: 'Close', primary: 'Primary', whatsNew: 'What\'s new', allComponents: 'All components', llms: 'Plain text for language models' },
+    nav: { docs: 'Docs', components: 'Components', ai: 'For AI', sponsors: 'Sponsors', github: 'GitHub', stars: 'stars', skip: 'Skip to content', menu: 'Menu', close: 'Close', primary: 'Primary', whatsNew: 'What\'s new', allComponents: 'All components', llms: 'Plain text for language models' },
     band: { text: 'Save Children', label: 'Save Children: donate to Gaza through IHH (opens in a new tab)' },
     lang: { label: 'Language', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Toggle theme', light: 'Light', dark: 'Dark' },
     code: { copy: 'Copy', copied: 'Copied', preview: 'Preview', code: 'Code', packageManager: 'Package manager', example: 'Example' },
+    tempo: { label: 'Speed', default: 'Default', quick: 'Quick', quickHint: 'Emil Kowalski\'s timings: in by 250 ms, out by 200' },
     docs: {
       pagination: 'Previous and next page',
       onThisPage: 'On this page',
@@ -37,8 +38,9 @@ export const UI = {
       lines: ['Glass that bends', 'the page.'],
       release: 'Glass components, one engine',
       subtitle: 'React components drawn in WebGL2.',
-      primary: 'Read the docs',
-      secondary: 'GitHub',
+      search: 'Open-source liquid glass components for React: buttons, tabs, cards, sliders and menus drawn in WebGL2 with real refraction. Install with the shadcn CLI.',
+      slide: 'Slide to explore',
+      opening: 'Opening',
     },
     set: {
       title: 'The components.',
@@ -76,18 +78,42 @@ export const UI = {
       filters: 'Filter changes',
       markdown: 'Markdown',
     },
-    brand: { title: 'Brand', description: 'The logo, the symbol, the colours and the type of Liquid Glass UI, with the files and the rules for using them.' },
+    sponsors: {
+      title: 'Sponsors',
+      short: 'The companies and people who pay for the work, and where their logos appear.',
+      description: 'Liquid Glass is free and MIT licensed, built and maintained by one person. Sponsors pay for the time that goes into new components, fixes and these docs. Each tier says where a sponsor\'s logo appears.',
+      cta: 'Sponsor on GitHub',
+      slot: 'Your logo here',
+      tiers: {
+        platinum: {
+          name: 'Platinum',
+          perks: ['The largest logo, first in the sponsor panel beside every docs page.', 'First on this page and in the README on GitHub.', 'Your issues and questions are answered first.'],
+        },
+        gold: {
+          name: 'Gold',
+          perks: ['Your logo in the sponsor panel pinned beside every docs page on desktop.', 'A larger logo, above Silver on this page and in the README on GitHub.'],
+        },
+        silver: {
+          name: 'Silver',
+          perks: ['Your logo at the end of every docs page.', 'Your logo on this page and in the README on GitHub, with a link to your site.'],
+        },
+      },
+      backers: 'Individual sponsors',
+      backersEmpty: 'Everyone who sponsors, at any amount, is listed here by their GitHub name.',
+      note: ['Liquid Glass is built and maintained by one person. If it saves you time, you can ', 'sponsor the work', '.'],
+    },
     footer: 'MIT licensed. Started by',
     footerFrom: 'from Türkiye 🇹🇷',
     stack: 'React · WebGL2 · UI SDK',
     notFound: { title: 'Page not found', body: 'The page you are looking for does not exist.', home: 'Back to home' },
   },
   tr: {
-    nav: { docs: 'Doküman', components: 'Bileşenler', ai: 'Yapay zekâ', changelog: 'Sürüm notları', github: 'GitHub', stars: 'yıldız', skip: 'İçeriğe geç', menu: 'Menü', close: 'Kapat', primary: 'Ana menü', whatsNew: 'Yenilikler', allComponents: 'Tüm bileşenler', llms: 'Dil modelleri için düz metin' },
+    nav: { docs: 'Doküman', components: 'Bileşenler', ai: 'Yapay zekâ', sponsors: 'Sponsorlar', github: 'GitHub', stars: 'yıldız', skip: 'İçeriğe geç', menu: 'Menü', close: 'Kapat', primary: 'Ana menü', whatsNew: 'Yenilikler', allComponents: 'Tüm bileşenler', llms: 'Dil modelleri için düz metin' },
     band: { text: 'Çocukları kurtar', label: 'Çocukları kurtar: İHH üzerinden Gazze\'ye bağış yap (yeni sekmede açılır)' },
     lang: { label: 'Dil', en: 'English', tr: 'Türkçe' },
     theme: { label: 'Temayı değiştir', light: 'Açık', dark: 'Koyu' },
     code: { copy: 'Kopyala', copied: 'Kopyalandı', preview: 'Önizleme', code: 'Kod', packageManager: 'Paket yöneticisi', example: 'Örnek' },
+    tempo: { label: 'Hız', default: 'Varsayılan', quick: 'Hızlı', quickHint: 'Emil Kowalski\'nin süreleri: 250 ms\'de açılır, 200 ms\'de kapanır' },
     docs: {
       pagination: 'Önceki ve sonraki sayfa',
       onThisPage: 'Bu sayfada',
@@ -119,8 +145,9 @@ export const UI = {
       lines: ['Sayfayı büken', 'cam.'],
       release: 'Cam bileşenler, tek motor',
       subtitle: 'WebGL2 ile çizilen React bileşenleri.',
-      primary: 'Dokümanı oku',
-      secondary: 'GitHub',
+      search: 'React için açık kaynak liquid glass (sıvı cam) bileşenleri: WebGL2 ile çizilen, arkasını gerçekten kıran düğmeler, sekmeler, kartlar, kaydırıcılar ve menüler. shadcn CLI ile kur.',
+      slide: 'Kaydır, keşfet',
+      opening: 'Açılıyor',
     },
     set: {
       title: 'Bileşenler.',
@@ -158,7 +185,30 @@ export const UI = {
       filters: 'Değişiklikleri filtrele',
       markdown: 'Markdown',
     },
-    brand: { title: 'Marka', description: 'Liquid Glass UI\'ın logosu, sembolü, renkleri ve yazı tipleri; dosyaları ve kullanım kurallarıyla.' },
+    sponsors: {
+      title: 'Sponsorlar',
+      short: 'İşin karşılığını ödeyen şirketler ve kişiler; logoları nerede görünüyor.',
+      description: 'Liquid Glass ücretsiz ve MIT lisanslı; tek kişi geliştiriyor ve bakımını yapıyor. Sponsorlar yeni bileşenlere, düzeltmelere ve bu dokümana giden zamanı karşılıyor. Her kademe, sponsorun logosunun nerede göründüğünü söyler.',
+      cta: 'GitHub\'da sponsor ol',
+      slot: 'Logonuz burada',
+      tiers: {
+        platinum: {
+          name: 'Platin',
+          perks: ['En büyük logo, her doküman sayfasının yanındaki sponsor panelinde ilk sırada.', 'Bu sayfada ve GitHub\'daki README\'de ilk sırada.', 'Sorularınız ve bildirdiğiniz sorunlar önce yanıtlanır.'],
+        },
+        gold: {
+          name: 'Altın',
+          perks: ['Logonuz, masaüstünde her doküman sayfasının yanında sabit duran sponsor panelinde.', 'Daha büyük bir logo; bu sayfada ve GitHub\'daki README\'de Gümüş\'ün üstünde.'],
+        },
+        silver: {
+          name: 'Gümüş',
+          perks: ['Logonuz her doküman sayfasının sonunda.', 'Logonuz bu sayfada ve GitHub\'daki README\'de, sitenize bağlantıyla.'],
+        },
+      },
+      backers: 'Bireysel sponsorlar',
+      backersEmpty: 'Hangi tutarda olursa olsun sponsor olan herkes burada GitHub adıyla yer alır.',
+      note: ['Liquid Glass\'ı tek kişi geliştiriyor ve bakımını yapıyor. İşine yaradıysa ', 'sponsor olabilirsin', '.'],
+    },
     footer: 'MIT lisanslı. Başlatan:',
     footerFrom: "Türkiye'den 🇹🇷",
     stack: 'React · WebGL2 · UI SDK',

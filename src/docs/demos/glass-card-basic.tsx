@@ -1,4 +1,5 @@
-import { Cloud, Navigation } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CloudIcon, NavigationIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useState, type CSSProperties } from 'react'
 
 import { GlassCard } from '@/components/liquid-glass'
@@ -51,8 +52,8 @@ function useToday() {
 export default function Demo() {
   const today = useToday()
   const events = [
-    { title: 'Visit my GitHub', note: 'github.com/bilalgursen', href: 'https://github.com/bilalgursen', colour: '#0a84ff' },
-    { title: 'Star liquid-glass', note: 'Leave a star on the repo', href: 'https://github.com/bilalgursen/liquid-glass', colour: '#ff6b3d' },
+    { title: 'Design review', note: '10:00 · Studio', colour: '#0a84ff' },
+    { title: 'Team standup', note: '14:30 · Room 4', colour: '#ff6b3d' },
   ]
   return (
     // Where the two cards do not fit side by side (a phone), only the first one shows, centred on the two rows.
@@ -67,12 +68,12 @@ export default function Demo() {
         <div>
           <p className="flex items-center gap-1 text-[13px] font-semibold">
             Istanbul
-            <Navigation className="size-2.5 fill-current" />
+            <HugeiconsIcon icon={NavigationIcon} className="size-2.5 fill-current" />
           </p>
           <p className="mt-0.5 text-[44px] leading-none font-light tracking-[-0.04em]">16°</p>
         </div>
         <div className="text-[12px] leading-snug font-semibold">
-          <Cloud className="mb-1 size-4 fill-current" />
+          <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
           <p className="opacity-60">H:19° L:15°</p>
         </div>
@@ -85,14 +86,12 @@ export default function Demo() {
         </div>
         <ul className="flex flex-col gap-2">
           {events.map((e) => (
-            <li key={e.title}>
-              <a href={e.href} target="_blank" rel="noreferrer" className="flex items-stretch gap-2.5 rounded-sm">
-                <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
-                <span>
-                  <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
-                  <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
-                </span>
-              </a>
+            <li key={e.title} className="flex items-stretch gap-2.5">
+              <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
+              <span>
+                <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
+                <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
+              </span>
             </li>
           ))}
         </ul>

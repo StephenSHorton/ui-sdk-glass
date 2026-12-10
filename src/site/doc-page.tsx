@@ -1,11 +1,15 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, FileText, Minus } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft02Icon, ArrowRight02Icon, ArrowUp02Icon, ArrowUpRight01Icon, CheckIcon, CopyIcon, FileTextIcon, MinusIcon } from '@hugeicons/core-free-icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { setGlassTempo } from '@/components/liquid-glass/engine'
+import { useGlassTempo } from '@/components/liquid-glass/glass-layer'
 import { GROUPS, PAGES, REGISTRY, badgeOf, pageBySlug, type Block, type DocPage, type PropRow } from '@/docs/content'
 import { DEMOS } from '@/docs/demos'
 import { cn } from '@/lib/utils'
@@ -13,9 +17,10 @@ import { cn } from '@/lib/utils'
 import { GitHubMark, Inline, Stage, column } from './chrome'
 import { CodeBlock, InstallCommand } from './code'
 import { ComponentGrid } from './component-grid'
-import { REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, localizedPath, type L, type Locale } from './i18n'
+import { REPO_URL, SITE_ORIGIN, alternateLinks, localeFromParam, localeParam, localizedPath, shareMeta, type L, type Locale } from './i18n'
 import { DocLink, exactActive } from './links'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
+import { DocSponsors, SponsorRail } from './sponsors'
 import { UI } from './ui'
 
 export function docHead(page: DocPage, param: string | undefined, path: string) {
@@ -27,6 +32,7 @@ export function docHead(page: DocPage, param: string | undefined, path: string) 
       { name: 'description', content: page.description[locale] },
       { property: 'og:title', content: title },
       { property: 'og:description', content: page.description[locale] },
+      ...shareMeta(path, locale),
     ],
     links: [...alternateLinks(path, locale), { rel: 'alternate', type: 'text/markdown', href: `${SITE_ORIGIN}${markdownPath(page, locale)}` }],
   }
@@ -57,14 +63,15 @@ const row = (active: boolean) =>
 export function DocsSidebar({ locale }: { locale: Locale }) {
   const pathname = useLocation({ select: (l) => l.pathname })
   const onChangelog = /\/changelog\/?$/.test(pathname)
+  const onSponsors = /\/sponsors\/?$/.test(pathname)
   return (
-    <aside className="sticky top-16 hidden h-[calc(100dvh-4rem-var(--band))] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
+    <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
       <nav aria-label={UI[locale].nav.docs} className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain text-ui [scrollbar-width:thin]">
         {GROUPS.map((g) => (
           <div key={g.id} className="flex flex-col gap-0.5">
             <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{g.title[locale]}</p>
             {PAGES.filter((p) => p.group === g.id).map((p) => {
-              const active = !onChangelog && isCurrent(pathname, p.slug)
+              const active = !onChangelog && !onSponsors && isCurrent(pathname, p.slug)
               const badge = badgeOf(p.slug)
               return (
                 <DocLink key={p.slug} page={p} locale={locale} className={row(active)}>
@@ -83,6 +90,9 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
           <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{UI[locale].docs.resources}</p>
           <Link to="/{-$locale}/changelog" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={row(onChangelog)}>
             {UI[locale].changelog.title}
+          </Link>
+          <Link to="/{-$locale}/sponsors" params={{ locale: localeParam(locale) }} activeOptions={exactActive} className={row(onSponsors)}>
+            {UI[locale].sponsors.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={row(false)}>
             <span className="font-mono text-caption">llms.txt</span>
@@ -109,11 +119,37 @@ export function DocsShell({ locale, children }: { locale: Locale; children: Reac
 // ── Blocks ──
 
 /** A live demo with a Preview / Code switch (shadcn Tabs). The code is the demo file itself. */
-export function Preview({ id, locale, title, className = '' }: { id: string; locale: Locale; title?: string; className?: string }) {
+/**
+ * The kit's own Switch for the kit's `tempo` (off: default, on: quick, in orange): it sets the page's tempo (`setGlassTempo`), so every
+ * preview on the page plays it, and leaving the page puts it back to the default.
+ */
+function TempoSwitch({ locale }: { locale: Locale }) {
+  const t = UI[locale].tempo
+  const tempo = useGlassTempo()
+  useEffect(() => () => setGlassTempo('default'), [])
+  return (
+    <div title={t.quickHint} className="flex items-center pr-1">
+      <Switch size="sm" color="#ff9500" label={t.quick} checked={tempo === 'quick'} onChange={(on) => setGlassTempo(on ? 'quick' : 'default')} />
+    </div>
+  )
+}
+
+/**
+ * A demo's code as it reads with the Quick switch on: `tempo="quick"` on the first glass component
+ * the demo renders, which is the one that takes it. The switch itself sets the page's tempo; the
+ * code shows what to write to get the same.
+ */
+const quickSource = (source: string) => {
+  const body = source.indexOf('export default function')
+  return source.slice(0, body) + source.slice(body).replace(/<Glass[A-Za-z]+/, '$& tempo="quick"')
+}
+
+export function Preview({ id, locale, title, tempo = false, className = '' }: { id: string; locale: Locale; title?: string; tempo?: boolean; className?: string }) {
   const demo = DEMOS[id]
   if (!demo) throw new Error(`Unknown demo "${id}"`)
   const { Component, source } = demo
   const t = UI[locale].code
+  const quick = useGlassTempo() === 'quick' && tempo
   return (
     <Tabs defaultValue="preview" className={cn('overflow-hidden rounded-2xl border border-border bg-background', className)}>
       <div className="flex h-11 items-center gap-1 border-b border-border px-2">
@@ -121,7 +157,12 @@ export function Preview({ id, locale, title, className = '' }: { id: string; loc
           <TabsTrigger value="preview">{t.preview}</TabsTrigger>
           <TabsTrigger value="code">{t.code}</TabsTrigger>
         </TabsList>
-        <span className="ml-auto truncate pr-2 font-mono text-micro text-muted-foreground">{id}.tsx</span>
+        <span className={cn('ml-auto truncate pr-2 font-mono text-micro text-muted-foreground', tempo && 'max-sm:hidden')}>{id}.tsx</span>
+        {tempo && (
+          <div className="max-sm:ml-auto">
+            <TempoSwitch locale={locale} />
+          </div>
+        )}
       </div>
       {/* The preview stays mounted so the glass keeps its state when you peek at the code. */}
       <TabsContent value="preview" forceMount className="data-[state=inactive]:hidden">
@@ -131,7 +172,7 @@ export function Preview({ id, locale, title, className = '' }: { id: string; loc
         </Stage>
       </TabsContent>
       <TabsContent value="code">
-        <CodeBlock code={source} locale={locale} bare />
+        <CodeBlock code={quick ? quickSource(source) : source} locale={locale} bare />
       </TabsContent>
     </Tabs>
   )
@@ -165,7 +206,7 @@ function When({ use, avoid, locale }: { use: L[]; avoid: L[]; locale: Locale }) 
       <ul className="flex flex-col gap-2.5">
         {items.map((i, n) => (
           <li key={n} className="flex gap-2.5 text-body-sm leading-relaxed text-muted-foreground">
-            {good ? <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-kind-new" /> : <Minus aria-hidden className="mt-1 size-3.5 shrink-0 text-faint" />}
+            {good ? <HugeiconsIcon icon={CheckIcon} aria-hidden className="mt-1 size-3.5 shrink-0 text-kind-new" /> : <HugeiconsIcon icon={MinusIcon} aria-hidden className="mt-1 size-3.5 shrink-0 text-faint" />}
             <span>
               <Inline text={i[locale]} />
             </span>
@@ -267,7 +308,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
     case 'props':
       return <PropsTable rows={block.rows} locale={locale} />
     case 'index':
-      return <ComponentGrid locale={locale} variant="docs" />
+      return <ComponentGrid locale={locale} />
   }
 }
 
@@ -283,6 +324,7 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
 const EXAMPLES_HIDDEN = true
 const EXAMPLES_SHOWN: Record<string, 'all' | string[]> = {
   'slide-to-confirm': 'all',
+  tabs: ['glass-tabs-vertical'],
   button: ['glass-button-props'],
   table: 'all',
 }
@@ -314,8 +356,9 @@ function tocOf(page: DocPage, locale: Locale) {
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-/** "On this page": one marker slides along the rail to the section in view. */
-export function Toc({ items, locale }: { items: { id: string; label: string }[]; locale: Locale }) {
+/** "On this page": one marker slides along the rail to the section in view. `after` stays
+ * under it as the page scrolls (the sponsor panel of a docs page). */
+export function Toc({ items, locale, after }: { items: { id: string; label: string }[]; locale: Locale; after?: ReactNode }) {
   const [active, setActive] = useState<string | null>(null)
   const [mark, setMark] = useState<{ y: number; h: number } | null>(null)
   const list = useRef<HTMLUListElement>(null)
@@ -340,7 +383,8 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
   if (items.length < 2) return null
   const t = UI[locale].docs
   return (
-    <aside className="sticky top-16 hidden h-fit w-[200px] shrink-0 py-10 md:py-14 xl:block">
+    // No taller than the screen under the header: a long list (the changelog's releases) scrolls inside it. The 4px at each side keep the focus ring clear of that clip.
+    <aside className="sticky top-16 -mx-1 hidden h-fit max-h-[calc(100dvh-4rem)] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
       <p className="pb-3 text-caption font-medium text-faint">{t.onThisPage}</p>
       <ul ref={list} className="relative flex flex-col border-l border-border text-ui">
         {mark && (
@@ -364,9 +408,10 @@ export function Toc({ items, locale }: { items: { id: string; label: string }[];
         ))}
       </ul>
       <a href="#content" className="mt-5 inline-flex items-center gap-1.5 text-caption text-faint transition-colors hover:text-foreground">
-        <ArrowUp aria-hidden className="size-3" />
+        <HugeiconsIcon icon={ArrowUp02Icon} aria-hidden className="size-3" />
         {t.backToTop}
       </a>
+      {after}
     </aside>
   )
 }
@@ -398,8 +443,8 @@ function CopyPage({ page, locale }: { page: DocPage; locale: Locale }) {
     <>
       <Button variant="outline" size="xs" onClick={copy} className={meta}>
         <span aria-hidden className="icon-swap">
-          <Copy data-shown={!done} />
-          <Check data-shown={done} />
+          <HugeiconsIcon icon={CopyIcon} data-shown={!done} />
+          <HugeiconsIcon icon={CheckIcon} data-shown={done} />
         </span>
         {t.copyPage}
       </Button>
@@ -430,14 +475,14 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
               {prev && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
                   <DocLink page={prev} locale={locale} aria-label={`${t.prev}: ${prev.title[locale]}`}>
-                    <ArrowLeft aria-hidden />
+                    <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden />
                   </DocLink>
                 </Button>
               )}
               {next && (
                 <Button asChild variant="outline" size="icon-sm" className={meta}>
                   <DocLink page={next} locale={locale} aria-label={`${t.next}: ${next.title[locale]}`}>
-                    <ArrowRight aria-hidden />
+                    <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden />
                   </DocLink>
                 </Button>
               )}
@@ -452,7 +497,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
             <CopyPage page={page} locale={locale} />
             <Button asChild variant="outline" size="xs" className={meta}>
               <a href={markdownPath(page, locale)}>
-                <FileText aria-hidden />
+                <HugeiconsIcon icon={FileTextIcon} aria-hidden />
                 {t.markdown}
               </a>
             </Button>
@@ -461,20 +506,21 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
                 <a href={`${REPO_URL}/blob/main/${REGISTRY.find((r) => r.name === page.slug)?.entries[0] ?? `src/components/liquid-glass/${page.slug}.tsx`}`} target="_blank" rel="noreferrer">
                   <GitHubMark className="size-3.5" />
                   {t.source}
-                  <ArrowUpRight aria-hidden className="size-3" />
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden className="size-3" />
                 </a>
               </Button>
             )}
           </div>
         </header>
         {page.group === 'components' && <ComponentNews slug={page.slug} locale={locale} />}
-        {page.hero && <Preview id={page.hero} locale={locale} />}
+        {page.hero && <Preview id={page.hero} locale={locale} tempo={page.tempo} />}
         {withoutExamples(page.blocks, page.slug).map((b, k) => <BlockView key={k} block={b} locale={locale} />)}
-        <nav aria-label={t.pagination} className="mt-12 grid grid-cols-2 gap-3 text-ui">
+        <DocSponsors locale={locale} />
+        <nav aria-label={t.pagination} className="mt-7 grid grid-cols-2 gap-3 text-ui">
           {prev ? (
             <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
-                <ArrowLeft aria-hidden className="size-3.5" />
+                <HugeiconsIcon icon={ArrowLeft02Icon} aria-hidden className="size-3.5" />
                 {t.prev}
               </span>
               <span className="font-medium text-foreground">{prev.title[locale]}</span>
@@ -486,14 +532,14 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
             <DocLink page={next} locale={locale} className="flex flex-col items-end gap-1 rounded-xl border border-border p-4 text-right transition-colors hover:bg-muted">
               <span className="flex items-center gap-1 text-muted-foreground">
                 {t.next}
-                <ArrowRight aria-hidden className="size-3.5" />
+                <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-3.5" />
               </span>
               <span className="font-medium text-foreground">{next.title[locale]}</span>
             </DocLink>
           )}
         </nav>
       </article>
-      <Toc items={toc} locale={locale} />
+      <Toc items={toc} locale={locale} after={<SponsorRail locale={locale} />} />
     </div>
   )
 }

@@ -26,7 +26,7 @@ export default function Demo() {
             <span key={i} className="size-14 shrink-0 rounded-2xl" style={{ background: colour }} />
           ))}
         </div>
-        <GlassInput label="Merchant" type="search" placeholder="Search merchants" value={query} onValueChange={setQuery} />
+        <GlassInput label="Merchant" type="search" size="lg" placeholder="Search merchants" value={query} onValueChange={setQuery} />
         <GlassSelect label="Category" options={categories} value={category} onValueChange={setCategory} className="w-48" />
       </div>
       <p className="text-[13px] font-medium text-neutral-600 tabular-nums dark:text-neutral-400">

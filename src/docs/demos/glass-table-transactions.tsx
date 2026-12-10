@@ -1,4 +1,5 @@
-import { Check, Paperclip } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Attachment01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { useState } from 'react'
 
 import {
@@ -118,11 +119,11 @@ export default function Demo() {
               <GlassTableCell>
                 {r.receipt ? (
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium opacity-60">
-                    <Check className="size-3.5" aria-hidden />
+                    <HugeiconsIcon icon={Tick02Icon} className="size-3.5" aria-hidden />
                     Attached
                   </span>
                 ) : (
-                  <GlassButton size="sm" icon={<Paperclip />} aria-label={`Attach a receipt to ${r.payee}, ${day(r.date)}`} onClick={() => update(r.id, { receipt: true })}>
+                  <GlassButton size="sm" icon={<HugeiconsIcon icon={Attachment01Icon} />} aria-label={`Attach a receipt to ${r.payee}, ${day(r.date)}`} onClick={() => update(r.id, { receipt: true })}>
                     Attach
                   </GlassButton>
                 )}

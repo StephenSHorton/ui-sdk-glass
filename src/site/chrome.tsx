@@ -18,7 +18,7 @@ export function Inline({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         p.startsWith('`') ? (
-          <code key={i} className="rounded-[5px] border border-border bg-muted px-1 py-px font-mono text-[0.86em] text-foreground">
+          <code key={i} className="rounded-[5px] border border-border bg-muted px-1 py-px font-mono wrap-anywhere text-[0.86em] text-foreground">
             {p.slice(1, -1)}
           </code>
         ) : p.startsWith('**') ? (
@@ -51,6 +51,18 @@ export const LOGO_MARK = [
   'M140.496 239.86C141.918 239.003 143.312 238.239 144.402 236.941C148.369 232.209 151.543 226.524 154.958 221.382C161.087 212.149 167.342 203.004 173.433 193.745C178.009 186.79 187.061 176.266 189.588 168.807C194.007 155.763 182.83 144.568 169.804 146.654C166.317 147.677 163.111 149.246 160.782 152.148C158.599 154.876 157.111 158.395 155.462 161.462C151.921 168.045 148.209 174.536 144.669 181.123C139.278 191.154 133.705 201.126 128.095 211.041C125.668 215.322 121.812 220.382 120.921 225.273C119.965 230.517 122.316 236.264 126.886 239.082C131.263 241.778 135.857 241.681 140.496 239.86Z',
   'M109.132 139.489C111.321 139.056 113.568 138.308 115.852 138.775C126.611 140.981 125.816 158.509 123.588 166.468C122.116 171.721 119.608 176.597 116.378 180.978C109.282 190.619 99.7088 195.64 89.5894 201.354C87.178 209.724 91.4348 219.561 101.104 220.505C105.536 220.938 110.111 219.823 113.345 216.598C116.572 213.383 118.433 208.53 120.614 204.579C124.744 197.099 128.942 189.656 133.009 182.14C137.242 174.316 141.631 166.566 145.928 158.778C152.986 145.994 161.622 134.04 149.819 120.868C145.775 116.354 138.998 114 133.011 114.549C123.615 115.416 118.914 121.619 114.517 129.255C112.596 132.592 110.569 136.015 109.132 139.489Z',
 ]
+
+/** The name as it is written in the header: "Liquid" light, "Glass" heavy, run together with
+ *  no space, a capital on each. Geist, in the text colour. The drawn logo (below) is for
+ *  the footer. */
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`text-[1.3125rem] leading-none tracking-[-0.03em] ${className}`}>
+      <span className="font-light">Liquid</span>
+      <span className="font-semibold">Glass</span>
+    </span>
+  )
+}
 
 /** The logo. It takes the text colour, so it follows the theme. */
 export function Logo({ className = 'h-10 w-auto', style }: { className?: string; style?: CSSProperties }) {
@@ -147,7 +159,7 @@ function LangSwitch({ locale }: { locale: Locale }) {
               localStorage.setItem(LOCALE_KEY, l)
             } catch {}
           }}
-          className={`flex h-6 items-center rounded-full px-2.5 transition-colors duration-150 ${
+          className={`press flex h-6 items-center rounded-full px-2.5 ${
             l === locale ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -165,12 +177,16 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const link = 'text-ui text-muted-foreground transition-colors duration-150 hover:text-foreground'
   return (
     <footer className="w-full border-t border-rail">
-      <div className={`${column} grid gap-10 px-6 pt-14 pb-10 sm:grid-cols-2 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
+      {/* Below lg the name runs across the top, and the short lists (Docs, Resources) share a row
+          above the long one: Resources sits beside Docs, not under Components with nothing next to it.
+          On lg the four are columns, Components before Resources. */}
+      <div className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}>
         <Rivets />
-        <div className="flex flex-col items-start gap-4">
-          <Link to="/{-$locale}" params={p} activeOptions={exactActive} aria-label="Liquid Glass UI" className="flex items-center text-foreground">
+        <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
+          {/* The logo is OneMoreThink's, the studio behind the kit: it goes to its site. */}
+          <a href="https://onemorethink.dev/" aria-label="OneMoreThink" className="flex items-center text-foreground">
             <Logo className="h-14 w-auto" />
-          </Link>
+          </a>
           <p className="max-w-[30ch] text-ui leading-relaxed text-muted-foreground">{t.hero.subtitle}</p>
           <Badge asChild size="lg" className="press h-7 gap-2 pr-3 pl-2.5 text-caption">
             <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive}>
@@ -191,21 +207,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </DocLink>
           ))}
         </nav>
-        <nav aria-label={t.nav.components} className="flex flex-col gap-2">
-          <p className={head}>{t.nav.components}</p>
-          {CATALOG.map((x) => (
-            <DocLink key={x.slug} page={x} locale={locale} className={link}>
-              {x.title[locale]}
-            </DocLink>
-          ))}
-        </nav>
-        <nav aria-label={t.docs.resources} className="flex flex-col gap-2">
+        <nav aria-label={t.docs.resources} className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1">
           <p className={head}>{t.docs.resources}</p>
           <Link to="/{-$locale}/changelog" params={p} activeOptions={exactActive} className={link}>
             {t.changelog.title}
           </Link>
-          <Link to="/{-$locale}/brand" params={p} activeOptions={exactActive} className={link}>
-            {t.brand.title}
+          <Link to="/{-$locale}/sponsors" params={p} activeOptions={exactActive} className={link}>
+            {t.sponsors.title}
           </Link>
           <a href={`${SITE_ORIGIN}/llms.txt`} className={link}>
             llms.txt
@@ -213,6 +221,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <a href={REPO_URL} target="_blank" rel="noreferrer" className={link}>
             GitHub
           </a>
+        </nav>
+        <nav aria-label={t.nav.components} className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1">
+          <p className={head}>{t.nav.components}</p>
+          {CATALOG.map((x) => (
+            <DocLink key={x.slug} page={x} locale={locale} className={link}>
+              {x.title[locale]}
+            </DocLink>
+          ))}
         </nav>
       </div>
       <div className="border-t border-rail">

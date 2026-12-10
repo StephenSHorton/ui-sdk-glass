@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { Paperclip } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Attachment01Icon } from '@hugeicons/core-free-icons'
 import { useMemo, useState } from 'react'
 
 import { GlassButton, GlassTable, GlassTableBody, GlassTableCell, GlassTableHead, GlassTableHeader, GlassTableRow, GlassTabs, sortRows, type GlassTableSort } from '@/components/liquid-glass'
@@ -119,7 +120,7 @@ function TableLab() {
               </GlassTableCell>
               <GlassTableCell>
                 {plainButtons ? <button type="button" className="h-8 rounded-full border px-4 text-[13px]">Attach</button> : (
-                <GlassButton size="sm" icon={<Paperclip />} aria-label={`Attach a receipt to ${r.payee}, ${r.date}`}>
+                <GlassButton size="sm" icon={<HugeiconsIcon icon={Attachment01Icon} />} aria-label={`Attach a receipt to ${r.payee}, ${r.date}`}>
                   Attach
                 </GlassButton>
                 )}

@@ -3536,6 +3536,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.3',
+    date: '2026-12-10',
+    title: t('Sweep\'s wave draws the same on every graphics card.', 'Sweep\'in dalgası her ekran kartında aynı çiziliyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'sweep',
+        text: t(
+          'The wave\'s colour took three squares through `pow()` of a number that can be negative, which GLSL leaves undefined, so some graphics cards could draw its fringes wrong. They now go through `abs()` first, as in Distortion Waves itself; the value is the same.',
+          'Dalganın rengi, negatif olabilen bir sayının `pow()` ile üç karesini alıyordu; GLSL bunu tanımsız bırakır, bu yüzden bazı ekran kartları kenarlarını yanlış çizebiliyordu. Artık Distortion Waves\'in kendisindeki gibi önce `abs()`\'den geçiyorlar; değer aynı.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.2',
     date: '2026-12-10',
     title: t('Input takes a label, Toast an error colour, and focus rings show on the newest components.', 'Input etiket alıyor, Toast hata rengi, en yeni bileşenlerde odak halkaları görünüyor.'),
